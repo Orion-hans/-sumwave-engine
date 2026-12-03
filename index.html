@@ -263,6 +263,8 @@ const RULES={
     /* 가락 악기에 붙는 꾸밈 음판: 긴 음은 농현(가야금 거문고), 양금은 트릴 */
     /* 피아노 뉴에이지: 구절마다 화음 넷(마디마다 하나). 왼손 8분 펼침은 근음 5도 8도 9도 12도(3도와 6도 없이 열린 화음). 끝음은 5도 2도 4도, 마지막 구절만 중심음 */
     piano:{prog:{A:[0,5,0,7], A2:[0,5,7,0], B:[5,10,5,7], A3:[0,5,7,0]}, arp:[0,7,12,14,19,14,12,7], eighth:0.5, lhLo:48, lhHi:59, lhVel:[0.22,0.05], endOn:{A:[7,2], A2:[7,5], B:[2,7]}, why:'A I IV I V, A2 I IV V I, B IV bVII IV V, A3 I IV V I. 음계에 없는 화음 근음은 가장 가까운 음계 음으로'},
+    /* 공용공간에서 가락 악기가 피아노면 짧은 구절 대신 로비 피아노 곡 한 곡(2분 반에서 3분 반)을 통째로. 끝나면 다른 악기로 */
+    pianoPiece:{places:['public'], db:0, why:'형 12월 3일 "바꾸자": 공용공간도 라운지처럼 피아노는 길게'},
     orn:{'가야금':'가야금농현', '거문고':'거문고농현', '양금':'양금트릴', '핸드팬':'핸드팬탁'}, ornMin:2,
     saeng:{patch:'DecentSampler > Saenghwang', lo:69, hi:88, ks:60, n:12, slot:30},
     gen:{why:'가락 짓기: 4마디 구절(1박 1초), 물음 되풀이 높게 닫음 차례. 음은 음계 틀 안에서 한 칸씩 움직이고, 구절 첫 음과 긴 음은 중심음이나 5도, 셋째 마디가 가장 높고, 닫는 구절은 중심음으로 맺음. 세기는 여리게. 시그니처 40분 독주 규칙을 옮긴 것'}},
@@ -738,7 +740,8 @@ function engineApply(S){ const C=ENG.ctx; if(!C) return; const N=ENG.N, now=C.cu
   if(!off && S.gk){ const list=gkList(S); if(list.length && now>=ENG.gkBusyUntil){ if(!ENG.gkNext) ENG.gkNext=ENG.gkSoon?now+1.5:now+(S.gk[0]+Math.random()*(S.gk[1]-S.gk[0]))/((S.place==='room')?1:ENG.speed); ENG.gkSoon=false;
       if(now>=ENG.gkNext-0.6){ let when=Math.max(now+0.1, ENG.gkNext); if(RULES.sumwave.phrase.startOnInhale && S.swOn){ const br=ENG.breathLog.filter(function(x){ return x.t>=when-0.02; })[0]; when=br?br.t:ENG.breathNext; }
         const inst=ENG.gkInst, gdb=(S.gkDb==null?-9:S.gkDb)-6; let dur, label;
-        if(useNotes(inst)){ if(ENG.gkStInst!==inst){ ENG.gkStInst=inst; ENG.gkSt={ph:0, mot:null}; } dur=playPhrase(inst, ENG.gkSt, when, N.gate.gugak, gdb); label=inst+' 지은 가락 ('+['물음','되풀이','높게','닫음'][(ENG.gkSt.ph+3)%4]+')'; }
+        if(inst==='피아노' && RULES.melody.pianoPiece.places.indexOf(S.place)>=0 && useNotes(inst)){ dur=pianoPiece(when, N.gate.gugak, gdb+RULES.melody.pianoPiece.db); ENG.gkLeft=1; label='피아노 곡'; }
+        else if(useNotes(inst)){ if(ENG.gkStInst!==inst){ ENG.gkStInst=inst; ENG.gkSt={ph:0, mot:null}; } dur=playPhrase(inst, ENG.gkSt, when, N.gate.gugak, gdb); label=inst+' 지은 가락 ('+['물음','되풀이','높게','닫음'][(ENG.gkSt.ph+3)%4]+')'; }
         else { const avoid=ENG.gkHist.slice(-Math.min(RULES.sumwave.phrase.noRepeat, list.length-1)); let cand=list.filter(function(b){ return avoid.indexOf(b)<0; }); const roleC=cand.filter(function(b){ return (b._name||'').indexOf(ENG.gkRole)>=0; }); if(roleC.length) cand=roleC; if(!cand.length) cand=list;
           const b=cand[Math.floor(Math.random()*cand.length)]; dur=oneShot(b, N.gate.gugak, when, gdb, 0, 0); ENG.gkHist.push(b); if(ENG.gkHist.length>12) ENG.gkHist.shift(); ENG.gkRole=(ENG.gkRole==='여는')?'닫는':'여는'; label=b._name||'구절'; }
         ENG.gkBusyUntil=when+dur; ENG.gkNext=0; ENG.counts.gk++; ENG.gkLeft--; ENG.gkWhen=(ENG.gkWhen||[]).concat([when]).slice(-8); ENG.log.push([Date.now(), '가락', label]); } } }
@@ -1033,8 +1036,7 @@ function lgName(mode, deg){ const N=['C','C#','D','Eb','E','F','F#','G','Ab','A'
 function lgSection(L, S){ const G=RULES.lobbyGen; L.i=(L.i==null)?0:L.i+1; if(L.i>=G.order.length) L.i=G.loopFrom; const id=G.order[L.i]; const sec=G.sections[id];
   const n=sec.bars[0]+8*Math.floor(Math.random()*((sec.bars[1]-sec.bars[0])/8+1)); L.sec=id; L.secBars=n; L.barLeft=n; L.mode=S.lgMode||'major';
   if(id==='song' || !L.prog || L.progMode!==L.mode){ const P=G.modes[L.mode].prog; let p=P[Math.floor(Math.random()*P.length)]; if(P.length>1) while(p===L.prog) p=P[Math.floor(Math.random()*P.length)]; L.prog=p; L.progMode=L.mode; const I=G.melInsts; let mi=I[Math.floor(Math.random()*I.length)]; if(I.length>1) while(mi===L.mel) mi=I[Math.floor(Math.random()*I.length)]; L.mel=mi; L.motif=null; }
-  if(id==='piano'){ const PF=G.piano; const parts=PF.forms[(n>=56)?1:0]; const P=G.modes[L.mode].prog; let pb=P[Math.floor(Math.random()*P.length)]; for(let q=0;q<6 && pb===L.prog;q++) pb=P[Math.floor(Math.random()*P.length)];
-    L.pf={parts:parts, progB:(pb[0]===1)?[pb[1],pb[2],pb[3],pb[0]===1?5:pb[0]]:pb, mot:null, notes:{}}; L.secBars=L.barLeft=PF.intro+parts.length*8+PF.outro; L.mel='피아노'; }
+  if(id==='piano') lgPianoSetup(L, n);
   ENG.log.push([Date.now(), '로비', sec.ko+', '+G.modes[L.mode].ko+' '+L.prog.map(function(d){ return lgName(L.mode, d); }).join(' ')+(sec.mel?', 가락 '+L.mel:'')]); }
 /* 두 마디 가락 조각: 센박은 화음 음, 나머지는 가락 음계 안에서 이웃 음 */
 function lgMelody(L, ch, ci, beat){ const G=RULES.lobbyGen, M=G.modes[L.mode], K=ENG.key, C=RULES.melody.note[L.mel]; const lo=Math.max(C.lo, C.mlo), hi=Math.min(C.hi, C.mhi);
@@ -1059,6 +1061,13 @@ function lgBar(L, S, t, beat){ const G=RULES.lobbyGen, sec=G.sections[L.sec], N=
   if(sec.mel){ lgMelody(L, ch, ci, beat).forEach(function(n){ const v=0.38+Math.random()*0.14+(n.d>=2?0.05:0); playNote(L.mel, n.m, v, t+n.b*beat, N.gate.gen, db(G.db.mel, sec.mel)); }); ENG.counts.lg=(ENG.counts.lg||0)+1; }
   if(sec.arp && Math.random()<sec.arp){ const v=lgVoice(ch, 55, 4).concat(lgVoice(ch, 67, 3)); v.forEach(function(m, q){ playNote(G.arpInst, lgFit(G.arpInst, m), 0.32+q*0.02, t+(4*beat)+q*beat/2, N.gate.gen, db(G.db.arp, 1)); }); }
   L.chordNow=lgName(L.mode, L.prog[ci]); }
+/* 피아노 곡 짜기: 부분 차례와 B 진행 */
+function lgPianoSetup(L, n){ const G=RULES.lobbyGen, PF=G.piano; const parts=PF.forms[(n>=56)?1:0]; const P=G.modes[L.mode].prog; if(!L.prog) L.prog=P[Math.floor(Math.random()*P.length)]; let pb=P[Math.floor(Math.random()*P.length)]; for(let q=0;q<6 && pb===L.prog;q++) pb=P[Math.floor(Math.random()*P.length)];
+  L.pf={parts:parts, progB:(pb[0]===1)?[pb[1],pb[2],pb[3],5]:pb, mot:null}; L.secBars=L.barLeft=PF.intro+parts.length*8+PF.outro; L.mel='피아노'; return L.secBars; }
+/* 공용공간 가락에서 피아노가 걸리면 한 곡을 통째로 걸어 둠. 돌려주는 것: 길이(초) */
+function pianoPiece(when, out, gdb){ const G=RULES.lobbyGen; const mode=G.modes[ENG.mode]?ENG.mode:'major'; const n=(Math.random()<0.5)?40:56; const L={mode:mode, prog:null, out:out, dbMel:gdb+6};
+  const bars=lgPianoSetup(L, n); const beat=60/G.bpm, bar=4*beat; const dbf=function(x, k){ return x+20*Math.log10(Math.max(1e-3,k))-6; };
+  for(let k=0;k<bars;k++) lgPiano(L, null, when+k*bar, beat, k, dbf); ENG.log.push([Date.now(), '가락', '피아노 곡 '+bars+'마디, '+G.modes[mode].ko+' '+L.prog.map(function(d){ return lgName(mode, d); }).join(' ')]); return bars*bar+4; }
 /* 피아노 곡 한 마디 */
 function lgPianoPart(L, barIn){ const PF=RULES.lobbyGen.piano, pf=L.pf; if(barIn<PF.intro) return {part:'intro', k:barIn}; const j=barIn-PF.intro, pi=Math.floor(j/8); if(pi>=pf.parts.length) return {part:'outro', k:j-pf.parts.length*8}; return {part:pf.parts[pi], k:j%8, last:pi===pf.parts.length-1}; }
 function lgPianoProg(L, part, last){ const p=(part==='B'||part==='B2')?L.pf.progB:L.prog; return last?[p[0], p[1], 5, 1]:p; }
@@ -1071,16 +1080,16 @@ function lgPianoRH(L, part, prog, last){ const G=RULES.lobbyGen, PF=G.piano, M=G
       if(c===3 && k===cell.length-1){ const want=last?[0]:[7,2]; let bb=-1, bd=99; sc.forEach(function(m, i){ if(want.indexOf(((m-K)%12+12)%12)>=0 && ct(m) && Math.abs(i-cur)<bd){ bd=Math.abs(i-cur); bb=i; } }); if(bb<0) sc.forEach(function(m, i){ if(ct(m) && Math.abs(i-cur)<bd){ bd=Math.abs(i-cur); bb=i; } }); if(bb>=0) cur=bb; }
       out.push({b:b, d:d, m:sc[cur]}); b+=d; }); }
   if(part==='A') L.pf.mot=out.filter(function(n){ return n.b<16; }).map(function(n){ return {b:n.b, d:n.d, m:n.m}; }); L.pf.lastM=out[out.length-1].m; return out; }
-function lgPiano(L, S, t, beat, barIn, db){ const G=RULES.lobbyGen, PF=G.piano, M=G.modes[L.mode], K=ENG.key, N=ENG.N; const P=lgPianoPart(L, barIn); const vs=PF.vel[P.part]||1; const R=Math.random;
+function lgPiano(L, S, t, beat, barIn, db){ const G=RULES.lobbyGen, PF=G.piano, M=G.modes[L.mode], K=ENG.key, N=ENG.N; const OUT=L.out||N.gate.gen, MEL=(L.dbMel!=null)?L.dbMel:G.db.mel; const P=lgPianoPart(L, barIn); const vs=PF.vel[P.part]||1; const R=Math.random;
   let deg=1; if(P.part==='intro') deg=(P.k<2)?1:L.prog[1]; else if(P.part==='outro') deg=1; else { const prog=lgPianoProg(L, P.part, P.last); deg=prog[Math.floor(P.k/2)];
     if(P.k===0){ L.pf.rh=lgPianoRH(L, P.part, prog, P.last); }
-    const half=beat/2; (L.pf.rh||[]).forEach(function(n){ if(Math.floor(n.b/4)!==P.k) return; const v=(0.36+R()*0.1+(n.d>=2?0.05:0))*vs; playNote('피아노', n.m, Math.min(0.95,v), t+(n.b%4)*beat+(R()-0.5)*0.02, N.gate.gen, db(G.db.mel, 1), n.d*beat+0.3, 1.6); }); }
+    const half=beat/2; (L.pf.rh||[]).forEach(function(n){ if(Math.floor(n.b/4)!==P.k) return; const v=(0.36+R()*0.1+(n.d>=2?0.05:0))*vs; playNote('피아노', n.m, Math.min(0.95,v), t+(n.b%4)*beat+(R()-0.5)*0.02, OUT, db(MEL, 1), n.d*beat+0.3, 1.6); }); }
   const ch=lgChord(L.mode, deg); let r=K+((ch.root-K+12)%12); while(r>PF.lhHi) r-=12; while(r<PF.lhLo) r+=12;
   const fade=(P.part==='outro')?Math.max(0.15, 1-P.k/PF.outro):1; const step=(P.part==='outro'&&P.k>=2)?beat:beat/2;
   PF.arp.forEach(function(iv, q){ const tt=q*beat/2; if(step>beat/2 && q%2) return; const m=r+iv; if(M.sc.indexOf(((m-K)%12+12)%12)<0 && iv!==19) return; if(P.part==='outro' && P.k===PF.outro-1 && q>0) return;
-    playNote('피아노', m, (0.26+(q===0?0.05:0)+R()*0.03)*vs*fade, t+tt+(R()-0.5)*0.015, N.gate.gen, db(G.db.mel+PF.lhDb, 1)); });
-  if(P.part==='outro' && P.k===0){ let m=PF.rh.A[0]; while(((m-K)%12+12)%12) m++; playNote('피아노', m+12>PF.rh.A[1]?m:m+12, 0.4*vs, t, N.gate.gen, db(G.db.mel, 1), 4*beat*3, 2.5); }
-  if(barIn===0 || (P.part!=='intro' && P.part!=='outro' && P.k===0)) ENG.log.push([Date.now(), '로비', '피아노 곡 '+P.part]); }
+    playNote('피아노', m, (0.26+(q===0?0.05:0)+R()*0.03)*vs*fade, t+tt+(R()-0.5)*0.015, OUT, db(MEL+PF.lhDb, 1)); });
+  if(P.part==='outro' && P.k===0){ let m=PF.rh.A[0]; while(((m-K)%12+12)%12) m++; playNote('피아노', m+12>PF.rh.A[1]?m:m+12, 0.4*vs, t, OUT, db(MEL, 1), 4*beat*3, 2.5); }
+  if(!L.out && (barIn===0 || (P.part!=='intro' && P.part!=='outro' && P.k===0))) ENG.log.push([Date.now(), '로비', '피아노 곡 '+P.part]); }
 function lgTick(S, now, on){ const G=RULES.lobbyGen; const L=ENG.lg||(ENG.lg={}); const beat=60/G.bpm, bar=4*beat;
   if(!on){ L.next=0; return; }
   if(!L.next || L.next<now-2){ L.next=now+0.3; L.i=null; L.barLeft=0; L.prog=null; }
@@ -1298,7 +1307,7 @@ function lgTick(S, now, on){ const G=RULES.lobbyGen; const L=ENG.lg||(ENG.lg={})
     if(o.roomStart===true && UI.place==='room' && UI.roomStart==null) $('roomGo').click(); if(o.roomStart===false && UI.roomStart!=null) $('roomGo').click();
     if(typeof o.power==='boolean' && o.power!==ENG.on) power(o.power); if(typeof o.admin==='boolean') adminView(o.admin); }
   window.addEventListener('message', function(e){ const d=e.data; if(!d || typeof d!=='object') return; const o=d.sumwave||(d.type==='sumwave'?d.set:null); if(o){ const st=apiSet(o); try{ if(e.source) e.source.postMessage({sumwaveStatus:st}, e.origin==='null'?'*':e.origin); }catch(err){} } });
-  window.Sumwave={ set:apiSet, get:status, on:function(f){ if(typeof f==='function') listeners.push(f); return function(){ const i=listeners.indexOf(f); if(i>=0) listeners.splice(i,1); }; }, rules:RULES, version:'80d2d2d3' };
+  window.Sumwave={ set:apiSet, get:status, on:function(f){ if(typeof f==='function') listeners.push(f); return function(){ const i=listeners.indexOf(f); if(i>=0) listeners.splice(i,1); }; }, rules:RULES, version:'619b6180' };
   /* 저절로 틀기(?autostart=1). 키오스크 크롬은 --autoplay-policy=no-user-gesture-required */
   if(params.get('admin')==='1') adminView(true);
   if(params.get('autostart')==='1'){ power(true); const kick=function(){ if(ENG.ctx && ENG.ctx.state==='suspended') ENG.ctx.resume(); [ENG.rbed, ENG.lbed].forEach(function(B){ if(B && B.paused===false && B.cur>=0) B.v[B.cur].el.play().catch(function(){}); }); if(ENG.mbeds) Object.keys(ENG.mbeds).forEach(function(k){ const B=ENG.mbeds[k]; if(B.cur>=0 && !B.paused) B.v[B.cur].el.play().catch(function(){}); }); };
@@ -1315,7 +1324,7 @@ function lgTick(S, now, on){ const G=RULES.lobbyGen; const L=ENG.lg||(ENG.lg={})
   window.__UI=UI; window.__tick=tick; setInterval(tick, 250); tick();
 })();
 
-window.__ENGX={RULES:RULES, resolve:resolve, ENG:ENG, engineStart:engineStart, engineApply:engineApply, meterDb:meterDb, sunTimes:sunTimes, solarTerm:solarTerm, placeholders:placeholders, loadFolder:loadFolder, rmsOf:rmsOf, genPhrase:genPhrase, lgSection:lgSection, lgBar:lgBar, playPhrase:playPhrase, hpPhrase:hpPhrase, noteRange:noteRange, sheetLayout:sheetLayout, sheetMidi:sheetMidi, saengMidi:saengMidi, noteSet:noteSet, sliceSheet:sliceSheet, splitPhrases:splitPhrases, m2f:m2f, sceneOf:sceneOf, natPool:natPool, fxWeather:fxWeather, natPick:natPick, hpScale:hpScale, melNeeded:melNeeded, ensureMel:ensureMel, StreamBed:StreamBed, lgChord:lgChord, lgVoice:lgVoice, harmOf:harmOf, harmSet:harmSet, bedApply:bedApply};
+window.__ENGX={RULES:RULES, resolve:resolve, ENG:ENG, engineStart:engineStart, engineApply:engineApply, meterDb:meterDb, sunTimes:sunTimes, solarTerm:solarTerm, placeholders:placeholders, loadFolder:loadFolder, rmsOf:rmsOf, genPhrase:genPhrase, lgSection:lgSection, pianoPiece:pianoPiece, lgBar:lgBar, playPhrase:playPhrase, hpPhrase:hpPhrase, noteRange:noteRange, sheetLayout:sheetLayout, sheetMidi:sheetMidi, saengMidi:saengMidi, noteSet:noteSet, sliceSheet:sliceSheet, splitPhrases:splitPhrases, m2f:m2f, sceneOf:sceneOf, natPool:natPool, fxWeather:fxWeather, natPick:natPick, hpScale:hpScale, melNeeded:melNeeded, ensureMel:ensureMel, StreamBed:StreamBed, lgChord:lgChord, lgVoice:lgVoice, harmOf:harmOf, harmSet:harmSet, bedApply:bedApply};
 })();
 </script>
 <script>

@@ -30,8 +30,7 @@ function lgName(mode, deg){ const N=['C','C#','D','Eb','E','F','F#','G','Ab','A'
 function lgSection(L, S){ const G=RULES.lobbyGen; L.i=(L.i==null)?0:L.i+1; if(L.i>=G.order.length) L.i=G.loopFrom; const id=G.order[L.i]; const sec=G.sections[id];
   const n=sec.bars[0]+8*Math.floor(Math.random()*((sec.bars[1]-sec.bars[0])/8+1)); L.sec=id; L.secBars=n; L.barLeft=n; L.mode=S.lgMode||'major';
   if(id==='song' || !L.prog || L.progMode!==L.mode){ const P=G.modes[L.mode].prog; let p=P[Math.floor(Math.random()*P.length)]; if(P.length>1) while(p===L.prog) p=P[Math.floor(Math.random()*P.length)]; L.prog=p; L.progMode=L.mode; const I=G.melInsts; let mi=I[Math.floor(Math.random()*I.length)]; if(I.length>1) while(mi===L.mel) mi=I[Math.floor(Math.random()*I.length)]; L.mel=mi; L.motif=null; }
-  if(id==='piano'){ const PF=G.piano; const parts=PF.forms[(n>=56)?1:0]; const P=G.modes[L.mode].prog; let pb=P[Math.floor(Math.random()*P.length)]; for(let q=0;q<6 && pb===L.prog;q++) pb=P[Math.floor(Math.random()*P.length)];
-    L.pf={parts:parts, progB:(pb[0]===1)?[pb[1],pb[2],pb[3],pb[0]===1?5:pb[0]]:pb, mot:null, notes:{}}; L.secBars=L.barLeft=PF.intro+parts.length*8+PF.outro; L.mel='피아노'; }
+  if(id==='piano') lgPianoSetup(L, n);
   ENG.log.push([Date.now(), '로비', sec.ko+', '+G.modes[L.mode].ko+' '+L.prog.map(function(d){ return lgName(L.mode, d); }).join(' ')+(sec.mel?', 가락 '+L.mel:'')]); }
 /* 두 마디 가락 조각: 센박은 화음 음, 나머지는 가락 음계 안에서 이웃 음 */
 function lgMelody(L, ch, ci, beat){ const G=RULES.lobbyGen, M=G.modes[L.mode], K=ENG.key, C=RULES.melody.note[L.mel]; const lo=Math.max(C.lo, C.mlo), hi=Math.min(C.hi, C.mhi);
@@ -56,6 +55,13 @@ function lgBar(L, S, t, beat){ const G=RULES.lobbyGen, sec=G.sections[L.sec], N=
   if(sec.mel){ lgMelody(L, ch, ci, beat).forEach(function(n){ const v=0.38+Math.random()*0.14+(n.d>=2?0.05:0); playNote(L.mel, n.m, v, t+n.b*beat, N.gate.gen, db(G.db.mel, sec.mel)); }); ENG.counts.lg=(ENG.counts.lg||0)+1; }
   if(sec.arp && Math.random()<sec.arp){ const v=lgVoice(ch, 55, 4).concat(lgVoice(ch, 67, 3)); v.forEach(function(m, q){ playNote(G.arpInst, lgFit(G.arpInst, m), 0.32+q*0.02, t+(4*beat)+q*beat/2, N.gate.gen, db(G.db.arp, 1)); }); }
   L.chordNow=lgName(L.mode, L.prog[ci]); }
+/* 피아노 곡 짜기: 부분 차례와 B 진행 */
+function lgPianoSetup(L, n){ const G=RULES.lobbyGen, PF=G.piano; const parts=PF.forms[(n>=56)?1:0]; const P=G.modes[L.mode].prog; if(!L.prog) L.prog=P[Math.floor(Math.random()*P.length)]; let pb=P[Math.floor(Math.random()*P.length)]; for(let q=0;q<6 && pb===L.prog;q++) pb=P[Math.floor(Math.random()*P.length)];
+  L.pf={parts:parts, progB:(pb[0]===1)?[pb[1],pb[2],pb[3],5]:pb, mot:null}; L.secBars=L.barLeft=PF.intro+parts.length*8+PF.outro; L.mel='피아노'; return L.secBars; }
+/* 공용공간 가락에서 피아노가 걸리면 한 곡을 통째로 걸어 둠. 돌려주는 것: 길이(초) */
+function pianoPiece(when, out, gdb){ const G=RULES.lobbyGen; const mode=G.modes[ENG.mode]?ENG.mode:'major'; const n=(Math.random()<0.5)?40:56; const L={mode:mode, prog:null, out:out, dbMel:gdb+6};
+  const bars=lgPianoSetup(L, n); const beat=60/G.bpm, bar=4*beat; const dbf=function(x, k){ return x+20*Math.log10(Math.max(1e-3,k))-6; };
+  for(let k=0;k<bars;k++) lgPiano(L, null, when+k*bar, beat, k, dbf); ENG.log.push([Date.now(), '가락', '피아노 곡 '+bars+'마디, '+G.modes[mode].ko+' '+L.prog.map(function(d){ return lgName(mode, d); }).join(' ')]); return bars*bar+4; }
 /* 피아노 곡 한 마디 */
 function lgPianoPart(L, barIn){ const PF=RULES.lobbyGen.piano, pf=L.pf; if(barIn<PF.intro) return {part:'intro', k:barIn}; const j=barIn-PF.intro, pi=Math.floor(j/8); if(pi>=pf.parts.length) return {part:'outro', k:j-pf.parts.length*8}; return {part:pf.parts[pi], k:j%8, last:pi===pf.parts.length-1}; }
 function lgPianoProg(L, part, last){ const p=(part==='B'||part==='B2')?L.pf.progB:L.prog; return last?[p[0], p[1], 5, 1]:p; }
@@ -68,16 +74,16 @@ function lgPianoRH(L, part, prog, last){ const G=RULES.lobbyGen, PF=G.piano, M=G
       if(c===3 && k===cell.length-1){ const want=last?[0]:[7,2]; let bb=-1, bd=99; sc.forEach(function(m, i){ if(want.indexOf(((m-K)%12+12)%12)>=0 && ct(m) && Math.abs(i-cur)<bd){ bd=Math.abs(i-cur); bb=i; } }); if(bb<0) sc.forEach(function(m, i){ if(ct(m) && Math.abs(i-cur)<bd){ bd=Math.abs(i-cur); bb=i; } }); if(bb>=0) cur=bb; }
       out.push({b:b, d:d, m:sc[cur]}); b+=d; }); }
   if(part==='A') L.pf.mot=out.filter(function(n){ return n.b<16; }).map(function(n){ return {b:n.b, d:n.d, m:n.m}; }); L.pf.lastM=out[out.length-1].m; return out; }
-function lgPiano(L, S, t, beat, barIn, db){ const G=RULES.lobbyGen, PF=G.piano, M=G.modes[L.mode], K=ENG.key, N=ENG.N; const P=lgPianoPart(L, barIn); const vs=PF.vel[P.part]||1; const R=Math.random;
+function lgPiano(L, S, t, beat, barIn, db){ const G=RULES.lobbyGen, PF=G.piano, M=G.modes[L.mode], K=ENG.key, N=ENG.N; const OUT=L.out||N.gate.gen, MEL=(L.dbMel!=null)?L.dbMel:G.db.mel; const P=lgPianoPart(L, barIn); const vs=PF.vel[P.part]||1; const R=Math.random;
   let deg=1; if(P.part==='intro') deg=(P.k<2)?1:L.prog[1]; else if(P.part==='outro') deg=1; else { const prog=lgPianoProg(L, P.part, P.last); deg=prog[Math.floor(P.k/2)];
     if(P.k===0){ L.pf.rh=lgPianoRH(L, P.part, prog, P.last); }
-    const half=beat/2; (L.pf.rh||[]).forEach(function(n){ if(Math.floor(n.b/4)!==P.k) return; const v=(0.36+R()*0.1+(n.d>=2?0.05:0))*vs; playNote('피아노', n.m, Math.min(0.95,v), t+(n.b%4)*beat+(R()-0.5)*0.02, N.gate.gen, db(G.db.mel, 1), n.d*beat+0.3, 1.6); }); }
+    const half=beat/2; (L.pf.rh||[]).forEach(function(n){ if(Math.floor(n.b/4)!==P.k) return; const v=(0.36+R()*0.1+(n.d>=2?0.05:0))*vs; playNote('피아노', n.m, Math.min(0.95,v), t+(n.b%4)*beat+(R()-0.5)*0.02, OUT, db(MEL, 1), n.d*beat+0.3, 1.6); }); }
   const ch=lgChord(L.mode, deg); let r=K+((ch.root-K+12)%12); while(r>PF.lhHi) r-=12; while(r<PF.lhLo) r+=12;
   const fade=(P.part==='outro')?Math.max(0.15, 1-P.k/PF.outro):1; const step=(P.part==='outro'&&P.k>=2)?beat:beat/2;
   PF.arp.forEach(function(iv, q){ const tt=q*beat/2; if(step>beat/2 && q%2) return; const m=r+iv; if(M.sc.indexOf(((m-K)%12+12)%12)<0 && iv!==19) return; if(P.part==='outro' && P.k===PF.outro-1 && q>0) return;
-    playNote('피아노', m, (0.26+(q===0?0.05:0)+R()*0.03)*vs*fade, t+tt+(R()-0.5)*0.015, N.gate.gen, db(G.db.mel+PF.lhDb, 1)); });
-  if(P.part==='outro' && P.k===0){ let m=PF.rh.A[0]; while(((m-K)%12+12)%12) m++; playNote('피아노', m+12>PF.rh.A[1]?m:m+12, 0.4*vs, t, N.gate.gen, db(G.db.mel, 1), 4*beat*3, 2.5); }
-  if(barIn===0 || (P.part!=='intro' && P.part!=='outro' && P.k===0)) ENG.log.push([Date.now(), '로비', '피아노 곡 '+P.part]); }
+    playNote('피아노', m, (0.26+(q===0?0.05:0)+R()*0.03)*vs*fade, t+tt+(R()-0.5)*0.015, OUT, db(MEL+PF.lhDb, 1)); });
+  if(P.part==='outro' && P.k===0){ let m=PF.rh.A[0]; while(((m-K)%12+12)%12) m++; playNote('피아노', m+12>PF.rh.A[1]?m:m+12, 0.4*vs, t, OUT, db(MEL, 1), 4*beat*3, 2.5); }
+  if(!L.out && (barIn===0 || (P.part!=='intro' && P.part!=='outro' && P.k===0))) ENG.log.push([Date.now(), '로비', '피아노 곡 '+P.part]); }
 function lgTick(S, now, on){ const G=RULES.lobbyGen; const L=ENG.lg||(ENG.lg={}); const beat=60/G.bpm, bar=4*beat;
   if(!on){ L.next=0; return; }
   if(!L.next || L.next<now-2){ L.next=now+0.3; L.i=null; L.barLeft=0; L.prog=null; }
