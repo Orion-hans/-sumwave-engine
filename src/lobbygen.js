@@ -45,7 +45,9 @@ function lgMelody(L, ch, ci, beat){ const G=RULES.lobbyGen, M=G.modes[L.mode], K
   L.last=notes[notes.length-1].m; if(ci===0) L.motif={root:ch.root, notes:notes}; return notes; }
 function lgBar(L, S, t, beat){ const G=RULES.lobbyGen, sec=G.sections[L.sec], N=ENG.N, tr=ENG.trims; const tg=0;   /* 크기는 층 문에서 */
   const barIn=L.secBars-L.barLeft; const ci=Math.floor(barIn/G.chordBars)%L.prog.length; const ch=lgChord(L.mode, L.prog[ci]); const start=(barIn%G.chordBars===0); const span=G.chordBars*4*beat;
-  if(sec.piano) lgPiano(L, S, t, beat, barIn, function(x, k){ return x+20*Math.log10(Math.max(1e-3,k))-6; });
+  if(sec.piano){ const dbp=function(x, k){ return x+20*Math.log10(Math.max(1e-3,k))-6; }; const P=lgPiano(L, S, t, beat, barIn, dbp);
+    if(P.k%2===0 && sec.pad){ const chp=lgChord(L.mode, P.deg); lgVoice(chp, 50, 4).forEach(function(m){ playNote('패드', lgFit('패드', m), 0.5, t, N.gate.gen, dbp(G.db.pad-3, sec.pad), 2*4*beat+0.6, 2.2); }); L.chordNow=lgName(L.mode, P.deg); }
+    return; }   /* 피아노 곡은 패드도 피아노 화음을 따름 */
   if(!start) return;
   const db=function(x, k){ return x+20*Math.log10(Math.max(1e-3,k))+tg-6; };
   /* 끝나는 구간의 마지막 화음은 조금 길게 끌어 다음 구간과 겹침 */
@@ -83,9 +85,10 @@ function lgPiano(L, S, t, beat, barIn, db){ const G=RULES.lobbyGen, PF=G.piano, 
   PF.arp.forEach(function(iv, q){ const tt=q*beat/2; if(step>beat/2 && q%2) return; const m=r+iv; if(M.sc.indexOf(((m-K)%12+12)%12)<0 && iv!==19) return; if(P.part==='outro' && P.k===PF.outro-1 && q>0) return;
     playNote('피아노', m, (0.26+(q===0?0.05:0)+R()*0.03)*vs*fade, t+tt+(R()-0.5)*0.015, OUT, db(MEL+PF.lhDb, 1)); });
   if(P.part==='outro' && P.k===0){ let m=PF.rh.A[0]; while(((m-K)%12+12)%12) m++; playNote('피아노', m+12>PF.rh.A[1]?m:m+12, 0.4*vs, t, OUT, db(MEL, 1), 4*beat*3, 2.5); }
-  if(!L.out && (barIn===0 || (P.part!=='intro' && P.part!=='outro' && P.k===0))) ENG.log.push([Date.now(), '로비', '피아노 곡 '+P.part]); }
+  if(!L.out && (barIn===0 || (P.part!=='intro' && P.part!=='outro' && P.k===0))) ENG.log.push([Date.now(), '로비', '피아노 곡 '+P.part]);
+  return {deg:deg, k:(P.part==='intro'||P.part==='outro')?P.k:P.k, part:P.part}; }
 function lgTick(S, now, on){ const G=RULES.lobbyGen; const L=ENG.lg||(ENG.lg={}); const beat=60/G.bpm, bar=4*beat;
   if(!on){ L.next=0; return; }
   if(!L.next || L.next<now-2){ L.next=now+0.3; L.i=null; L.barLeft=0; L.prog=null; }
-  if(L.mode && S.lgMode && L.mode!==S.lgMode && L.barLeft>0 && (L.secBars-L.barLeft)%8===0) L.barLeft=0;   /* 시간대가 바뀌면 진행 한 바퀴가 끝날 때 새 구간 */
+  if(L.mode && S.lgMode && L.mode!==S.lgMode && L.barLeft>0 && (L.secBars-L.barLeft)%8===0 && !(RULES.lobbyGen.sections[L.sec]||{}).piano) L.barLeft=0;   /* 시간대가 바뀌면 진행 한 바퀴가 끝날 때 새 구간 */
   while(L.next<now+1.2){ if(!(L.barLeft>0)) lgSection(L, S); lgBar(L, S, L.next, beat); L.next+=bar; L.barLeft--; } }

@@ -64,7 +64,8 @@ async function measureMissing(prog){ const all=[]; Object.keys(ENG.files.nat).fo
   for(const e of all){ try{ const buf=await ENG.ctx.decodeAudioData(await e.file.arrayBuffer()); const r=rmsOf(buf, 0); e.rms=20*Math.log10(r.mean+1e-9); e.sec=buf.duration; e.norm=Math.pow(10,(-30-e.rms)/20); const c=sizeCache(); c[sizeKey(e)]=Math.round(e.rms*100)/100; try{ localStorage.setItem('sw_size', JSON.stringify(c)); }catch(err){} n++; if(prog) prog(n, all.length); }catch(err){ e.rms=-30; e.norm=1; e.bad=true; } }
   ENG.measuring=false; return n; }
 /* 가락 재료 풀기(악기 하나씩, 처음 필요할 때) */
-async function ensureMel(inst){ const L=ENG.files.mel[inst]; if(!L || !L.length || ENG.melState[inst]) return; ENG.melState[inst]='loading'; const ctx=ENG.ctx;
+async function ensureMel(inst){ let L=ENG.files.mel[inst]; if(!L || !L.length || ENG.melState[inst]) return; ENG.melState[inst]='loading'; const ctx=ENG.ctx;
+  if(RULES.melody.note[inst] && L.some(function(e){ return /음판/.test(e.name); })) L=L.filter(function(e){ return !/구절판/.test(e.name); });   /* 음판이 있으면 구절판은 안 씀 */
   for(const e of L){ try{ const buf=await ctx.decodeAudioData(await e.file.arrayBuffer()); normalize(buf, 'shot'); buf._name=e.name;
       if(/음판/.test(e.name) && RULES.melody.note[inst]){ const r=sliceSheet(ctx, buf, inst); if(r.err) ENG.melErr=(ENG.melErr||[]).concat([inst+': '+r.err]); else { ENG.real.notes[inst]=r.notes; } }
       else if(/구절판/.test(e.name)){ const ps=splitPhrases(ctx, buf, inst); ps.forEach(function(p){ p._inst=inst; (ENG.real.mel[inst]=ENG.real.mel[inst]||[]).push(p); }); }
@@ -73,10 +74,13 @@ async function ensureMel(inst){ const L=ENG.files.mel[inst]; if(!L || !L.length 
 function melNeeded(S, lay){ if(!S || !lay) return []; const add=[]; const M=RULES.melody, ORN=M.orn, ornV=Object.keys(ORN).map(function(k){ return ORN[k]; }); const side=function(k){ return ornV.indexOf(k)>=0 || (M.note[k]&&M.note[k].med); };
   if(lay.points && S.points) S.points.forEach(function(k){ if(ENG.files.mel[k]) add.push(k); }); if(S.chimeOn!==false && ENG.files.mel['편종']) add.push('편종');
   (RULES.marks[S.place]||[]).forEach(function(x){ if(ENG.files.mel[x.inst]) add.push(x.inst); });
-  let L=[]; if(S.place==='refresh') L=lay.handpan?['핸드팬']:[]; else if(S.place==='lobby') L=Object.keys(ENG.files.mel).filter(function(k){ return k!=='핸드팬' && !side(k); }); else if((S.place==='public'||S.place==='room') && lay.gugak) L=(S.insts||M.insts).concat(Object.keys(ENG.files.mel).filter(function(k){ return M.insts.indexOf(k)<0 && k!=='핸드팬' && !side(k) && !M.note[k] && !RULES.points[k]; }));
+  let L=[]; if(S.place==='refresh') L=lay.handpan?['핸드팬']:[]; else if(S.place==='lobby'){ const G=RULES.lobbyGen; L=G.melInsts.concat([G.arpInst,'패드','현','베이스']).filter(function(k, i, a){ return a.indexOf(k)===i && ENG.files.mel[k]; }); } else if((S.place==='public'||S.place==='room') && lay.gugak) L=(S.insts||M.insts).concat(Object.keys(ENG.files.mel).filter(function(k){ return M.insts.indexOf(k)<0 && k!=='핸드팬' && !side(k) && !M.note[k] && !RULES.points[k]; }));
   if(S.place!=='lobby') L.slice().forEach(function(k){ if(ORN[k] && ENG.files.mel[ORN[k]]) L.push(ORN[k]); });
   add.forEach(function(k){ if(L.indexOf(k)<0) L.push(k); }); return L; }
-let melQ=Promise.resolve(); function melKick(list){ list.forEach(function(inst){ if(ENG.files.mel[inst] && !ENG.melState[inst]){ ENG.melState[inst]='queued'; melQ=melQ.then(function(){ ENG.melState[inst]=null; return ensureMel(inst); }); } }); }
+/* 이 자리에서 2분 넘게 안 쓴 악기는 내려놓음(다시 필요하면 다시 풂) */
+function melPrune(list){ if(!ENG.ctx) return; const now=ENG.ctx.currentTime; ENG.melIdle=ENG.melIdle||{}; Object.keys(ENG.melState||{}).forEach(function(k){ if(ENG.melState[k]!=='done') return; if(list.indexOf(k)>=0){ delete ENG.melIdle[k]; return; }
+    if(!ENG.melIdle[k]){ ENG.melIdle[k]=now; return; } if(now-ENG.melIdle[k]>RULES.melody.dropSec){ if(ENG.real.notes) delete ENG.real.notes[k]; if(ENG.real.mel) delete ENG.real.mel[k]; ENG.melState[k]=null; delete ENG.melIdle[k]; } }); }
+let melQ=Promise.resolve(); function melKick(list){ melPrune(list); list.forEach(function(inst){ if(ENG.files.mel[inst] && !ENG.melState[inst]){ ENG.melState[inst]='queued'; melQ=melQ.then(function(){ ENG.melState[inst]=null; return ensureMel(inst); }); } }); }
 
 /* 자연음 고르기: 갈래 무게, 이름 힌트(낮 밝음, 흐림 밤 어둠), 방금 튼 것은 피함 */
 function natPick(pool, light, weather, seedKey){ const R=RULES.refresh; let tot=0; const cand=[]; const dark=(light==='night'||light==='dusk'||weather==='cloudy'||weather==='rain');
@@ -129,7 +133,7 @@ function spaceApply(S, now, off, tau, dt){ const N=ENG.N, tr=ENG.trims; const qu
   ENG.lbed.to(lOn?Math.pow(10,(tr.lobby||0)/20):0, quick?0.05:3); ENG.lbed.tick();
   /* 핸드팬: 마디 패턴(딩, 톤필드 세 음, 가장자리 탁) */
   if(S.place==='refresh' && !off && S.hpOn){ if(!ENG.hpNext || ENG.hpNext<now-5) ENG.hpNext=now+1.5;
-    if(now>=ENG.hpNext-0.5){ const when=Math.max(now+0.1, ENG.hpNext); const len=hpPhrase(when, N.gate.handpan, S.hpDb-6); const P=RULES.refresh.handpan.pat; ENG.hpNext=when+len+P.rest[0]+Math.random()*(P.rest[1]-P.rest[0]); } }
+    if(now>=ENG.hpNext-0.5){ const when=Math.max(now+0.1, ENG.hpNext); const VG=vGroup(N.gate.handpan); const len=hpPhrase(when, VG.g, S.hpDb-6); VG.until=when+len+8; const P=RULES.refresh.handpan.pat; ENG.hpNext=when+len+P.rest[0]+Math.random()*(P.rest[1]-P.rest[0]); } }
   else ENG.hpNext=0;
   /* 심장 */
   if(!off && S.heart && S.heart.env>0.01){ const L=pick('sig','heart'); if(!ENG.hbNext || ENG.hbNext<now-2) ENG.hbNext=now+0.2;

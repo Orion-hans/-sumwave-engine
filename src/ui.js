@@ -220,7 +220,7 @@
     UI.insts=RULES.melody.insts.slice(); ENG.instOff={}; ENG.gkLeft=0; UI.breathKey='auto'; UI.swell='auto'; UI.combo='BalanceB'; UI.weather='clear';
     try{ ['sw_layers','sw_trims','sw_strength','sw_crowd'].forEach(function(k){ localStorage.removeItem(k); }); }catch(err){}
     const on=function(id, v){ const el=$(id); if(el) el.querySelectorAll('button').forEach(function(q){ q.classList.toggle('on', q.dataset.v===v); }); };
-    on('weather','clear'); on('swellSeg','auto'); $('breathSel').value='auto'; if($('combo')) $('combo').value='BalanceB'; crowdSet('normal'); strengthSet('normal'); if(UI.clock!=='now') $('clockNow').onclick();
+    on('weather','clear'); on('swellSeg','auto'); $('breathSel').value='auto'; if($('combo')) $('combo').value='BalanceB'; crowdSet('normal'); strengthSet('normal');
     layerBoxes(); instChips(); tick(); $('resetMsg').textContent='처음 값으로 돌림'; setTimeout(function(){ $('resetMsg').textContent=''; }, 2500); }
   $('resetAll').onclick=resetAll;
   window.__UI=UI; window.__tick=tick; setInterval(tick, 250); tick();

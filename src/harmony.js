@@ -14,7 +14,7 @@ RULES.harmony={
   voice:{ drone:{lo:36, iv:[0,7]}, pad:{lo:50, iv:[0,7,14], quartal:[0,5,10]}, swell:{lo:62, iv:[7,12,19]} },
   /* 로직에서 뽑은 바닥 가운데 화음이 들어 있는 패치(2026-12-03 바운스에서 잰 값). third4: 장3도가 뿌리만큼 크게 들어 있음, 장3도가 있는 선법에서만, 음 하나로. noise: 음높이가 흐린 숨 결, 음 하나로 */
   bedTone:{ '물결':{third4:true, single:true, why:'SO 공통 63 바닥 드론 고요: 뿌리와 장3도가 같은 크기'}, '숨결':{single:true, noise:true, why:'SO 공통 64 Breathable Atmosphere: 5도 위가 가장 크고 반음 덩어리가 섞인 숨 결'} },
-  bedSwapMin:[7,12], keyXfade:40, melPause:30,
+  bedSwapMin:[7,12], keyXfade:40, melPause:30, melFade:3,
   why:'조와 선법은 정시에 편종이 울릴 때만 바뀜. 바닥은 40초에 걸쳐 새 음으로 겹쳐 넘어가고 가락은 30초 쉬었다 들어옴. 바닥 악기는 몇 분마다 다른 패치로 바뀜(7~12분). 릴렉스룸은 세션 시작 때 조로 끝까지' };
 const KEYNAME=['C','C#','D','Eb','E','F','F#','G','Ab','A','Bb','B'];
 function harmOf(date, weather){ const H=RULES.harmony; const k=H.keyByHour[date.getHours()]; return {key:(k==null?2:k), mode:H.modeByWeather[weather]||'major'}; }
@@ -25,7 +25,7 @@ function harmAdopt(S, now, quick){ const t=S.harm; if(!t || ENG.harmManual) retu
   if(S.hourKey) ENG.harmHour=S.hourKey; }
 function harmSet(key, mode, now, instant){ const first=!ENG.harm; ENG.key=key; ENG.frame=RULES.harmony.modes[mode].sc.slice(); ENG.mode=mode; ENG.harm={key:key, mode:mode, at:now, xf:instant?6:RULES.harmony.keyXfade};
   if(ENG.ctx && ENG.bufs){ const P=placeholders(ENG.ctx); ENG.bufs.sw=P.sw; ENG.bufs.mel=P.mel; ENG.bufs.chime=P.chime; }
-  if(!first){ const p=RULES.harmony.melPause; ENG.gkBusyUntil=Math.max(ENG.gkBusyUntil||0, now+p); ENG.gkNext=0; ENG.hpNext=now+p; if(ENG.lg){ ENG.lg.barLeft=0; ENG.lg.prog=null; ENG.lg.next=Math.max(ENG.lg.next||0, now+8); } ENG.gkSt={ph:0, mot:null}; }
+  if(!first){ const p=RULES.harmony.melPause; if(ENG.ctx) vGroupFade(now); ENG.gkBusyUntil=Math.max(ENG.gkBusyUntil||0, now+p); ENG.gkNext=0; ENG.hpNext=now+p; if(ENG.lg){ ENG.lg.barLeft=0; ENG.lg.prog=null; ENG.lg.next=Math.max(ENG.lg.next||0, now+8); } ENG.gkSt={ph:0, mot:null}; }
   ENG.log.push([Date.now(), '조', harmName(ENG.harm)]); }
 
 /* 음 하나씩 뽑은 바닥 파일: 숨웨이브/드론/물결_38.wav 처럼 이름 끝에 MIDI 음 번호 */

@@ -92,6 +92,9 @@ function gkList(S){ const ins=melInsts(S); if(!ins.length) return []; if(ins.ind
 function oneShot(buf, out, when, gainDb, pan, rate){ const C=ENG.ctx; const s=C.createBufferSource(); s.buffer=buf; if(rate) s.playbackRate.value=rate; const g=C.createGain(); g.gain.value=Math.pow(10,gainDb/20)*(buf._norm||1); let last=g;
   if(pan!=null && C.createStereoPanner){ const p=C.createStereoPanner(); p.pan.value=pan; g.connect(p); last=p; } s.connect(g); last.connect(out); s.start(when); return buf.duration/(rate||1); }
 
+/* 소리 묶음: 미리 걸어 두는 가락 구절, 피아노 곡, 핸드팬 구절은 묶음 하나로. 조가 바뀌면 묶음을 거둬 옛 조 음이 남지 않게 */
+function vGroup(out){ const C=ENG.ctx, now=C.currentTime; ENG.vg=(ENG.vg||[]).filter(function(x){ if(x.until<now){ try{ x.g.disconnect(); }catch(err){} return false; } return true; }); const g=C.createGain(); g.connect(out); const o={g:g, until:now+600}; ENG.vg.push(o); return o; }
+function vGroupFade(now){ (ENG.vg||[]).forEach(function(x){ x.g.gain.cancelScheduledValues(now); x.g.gain.setTargetAtTime(0, now, RULES.harmony.melFade/3); x.until=now+RULES.harmony.melFade+1; }); }
 /* 층 문: 켜져 있으면 손으로 맞춘 크기, 꺼지면 0. 0.03초 안에 */
 function gatesApply(S, off, now){ const G=ENG.N.gate, tr=ENG.trims; const on={gugak:!!S.gk, handpan:!!S.hpOn, gen:!!S.genOn, points:!!(S.points&&S.points.length), chime:!!S.chimeOn, signal:!!S.sigOn, heart:!!S.heart};
   Object.keys(G).forEach(function(k){ const v=(on[k]&&!off)?Math.pow(10,(tr[k]||0)/20):0; G[k].gain.cancelScheduledValues(now); G[k].gain.setTargetAtTime(v, now, 0.03); }); }
@@ -123,11 +126,12 @@ function engineApply(S){ const C=ENG.ctx; if(!C) return; const N=ENG.N, now=C.cu
   if(!off && S.gk){ const list=gkList(S); if(list.length && now>=ENG.gkBusyUntil){ if(!ENG.gkNext) ENG.gkNext=ENG.gkSoon?now+1.5:now+(S.gk[0]+Math.random()*(S.gk[1]-S.gk[0]))/((S.place==='room')?1:ENG.speed); ENG.gkSoon=false;
       if(now>=ENG.gkNext-0.6){ let when=Math.max(now+0.1, ENG.gkNext); if(RULES.sumwave.phrase.startOnInhale && S.swOn){ const br=ENG.breathLog.filter(function(x){ return x.t>=when-0.02; })[0]; when=br?br.t:ENG.breathNext; }
         const inst=ENG.gkInst, gdb=(S.gkDb==null?-9:S.gkDb)-6; let dur, label;
-        if(inst==='피아노' && RULES.melody.pianoPiece.places.indexOf(S.place)>=0 && useNotes(inst)){ dur=pianoPiece(when, N.gate.gugak, gdb+RULES.melody.pianoPiece.db); ENG.gkLeft=1; label='피아노 곡'; }
-        else if(useNotes(inst)){ if(ENG.gkStInst!==inst){ ENG.gkStInst=inst; ENG.gkSt={ph:0, mot:null}; } dur=playPhrase(inst, ENG.gkSt, when, N.gate.gugak, gdb); label=inst+' 지은 가락 ('+['물음','되풀이','높게','닫음'][(ENG.gkSt.ph+3)%4]+')'; }
+        const VG=vGroup(N.gate.gugak);
+        if(inst==='피아노' && RULES.melody.pianoPiece.places.indexOf(S.place)>=0 && useNotes(inst)){ dur=pianoPiece(when, VG.g, gdb+RULES.melody.pianoPiece.db); ENG.gkLeft=1; label='피아노 곡'; }
+        else if(useNotes(inst)){ if(ENG.gkStInst!==inst){ ENG.gkStInst=inst; ENG.gkSt={ph:0, mot:null}; } dur=playPhrase(inst, ENG.gkSt, when, VG.g, gdb); label=inst+' 지은 가락 ('+['물음','되풀이','높게','닫음'][(ENG.gkSt.ph+3)%4]+')'; }
         else { const avoid=ENG.gkHist.slice(-Math.min(RULES.sumwave.phrase.noRepeat, list.length-1)); let cand=list.filter(function(b){ return avoid.indexOf(b)<0; }); const roleC=cand.filter(function(b){ return (b._name||'').indexOf(ENG.gkRole)>=0; }); if(roleC.length) cand=roleC; if(!cand.length) cand=list;
-          const b=cand[Math.floor(Math.random()*cand.length)]; dur=oneShot(b, N.gate.gugak, when, gdb, 0, 0); ENG.gkHist.push(b); if(ENG.gkHist.length>12) ENG.gkHist.shift(); ENG.gkRole=(ENG.gkRole==='여는')?'닫는':'여는'; label=b._name||'구절'; }
-        ENG.gkBusyUntil=when+dur; ENG.gkNext=0; ENG.counts.gk++; ENG.gkLeft--; ENG.gkWhen=(ENG.gkWhen||[]).concat([when]).slice(-8); ENG.log.push([Date.now(), '가락', label]); } } }
+          const b=cand[Math.floor(Math.random()*cand.length)]; dur=oneShot(b, VG.g, when, gdb, 0, 0); ENG.gkHist.push(b); if(ENG.gkHist.length>12) ENG.gkHist.shift(); ENG.gkRole=(ENG.gkRole==='여는')?'닫는':'여는'; label=b._name||'구절'; }
+        VG.until=when+dur+10; ENG.gkBusyUntil=when+dur; ENG.gkNext=0; ENG.counts.gk++; ENG.gkLeft--; ENG.gkWhen=(ENG.gkWhen||[]).concat([when]).slice(-8); ENG.log.push([Date.now(), '가락', label]); } } }
   else { ENG.gkNext=0; }
   try{ spaceApply(S, now, off, tau, dt); }catch(err){ ENG.errs=(ENG.errs||[]).concat([String(err)]).slice(-10); }
   if(ENG.log.length>60){ ENG.log.splice(0, ENG.log.length-60); } logKeep(); }

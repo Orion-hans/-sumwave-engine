@@ -14,7 +14,7 @@
 *{ box-sizing:border-box; }
 body{ margin:0; background:var(--bg); color:var(--ink); font:15px/1.6 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR",sans-serif; }
 main{ max-width:920px; margin:0 auto; padding:26px 16px 80px; }
-h1{ font-size:22px; margin:0 0 2px; } .lead{ color:var(--sub); font-size:13.5px; margin:0 0 20px; }
+h1{ font-size:22px; margin:0 0 14px; } .lead{ color:var(--sub); font-size:13.5px; margin:0 0 20px; }
 section{ background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px 18px; margin:0 0 14px; }
 h2{ font-size:14px; margin:0 0 10px; color:var(--sub); font-weight:600; } h3{ font-size:14px; margin:18px 0 6px; }
 .row{ display:flex; flex-wrap:wrap; gap:10px 16px; align-items:center; } .col{ display:flex; flex-direction:column; gap:4px; font-size:13px; color:var(--sub); }
@@ -24,6 +24,7 @@ button{ font:inherit; color:inherit; background:transparent; border:1px solid va
 button.go{ background:var(--acc); border-color:var(--acc); color:#fff; font-weight:600; } @media (prefers-color-scheme: dark){ button.go{ color:#10151a; } }
 button.on{ background:var(--accbg); border-color:var(--acc); color:var(--acc); }
 .seg{ display:inline-flex; flex-wrap:wrap; gap:6px; }
+#place{ display:flex; flex-wrap:nowrap; width:100%; } #place button{ flex:1 1 0; min-width:0; white-space:nowrap; padding-left:6px; padding-right:6px; }
 table{ width:100%; border-collapse:collapse; font-size:14px; } th,td{ text-align:left; padding:6px 8px; border-top:1px solid var(--line); vertical-align:top; } th{ color:var(--sub); font-weight:500; font-size:12.5px; border-top:0; }
 .sum td:first-child{ white-space:nowrap; color:var(--sub); width:90px; }
 .k{ color:var(--sub); font-size:12.5px; } .num{ font-variant-numeric:tabular-nums; } .big{ font-size:26px; font-weight:650; line-height:1.2; }
@@ -45,7 +46,7 @@ textarea,#revNote{ font:inherit; color:inherit; background:transparent; border:1
 code{ font-size:12.5px; }
 ol{ margin:4px 0 0 18px; padding:0; font-size:14px; }
 .hdr{ display:flex; justify-content:space-between; align-items:flex-start; gap:12px; } .hdr button{ font-size:13px; padding:5px 12px; }
-#adminSec{ display:none; } body.admin #adminSec{ display:block; } body.admin main > section:not(#nowSec):not(#adminSec):not(#placeSec){ display:none; } body.admin #why, body.admin #events, body.admin .lead{ display:none; }
+#adminSec{ display:none; } body.admin #adminSec{ display:block; } body.admin main > section:not(#nowSec):not(#adminSec):not(#placeSec){ display:none; } body.admin #whyBox, body.admin #events{ display:none; }
 .big3{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; } .big3 button{ font-size:22px; padding:22px 8px; border-radius:14px; }
 .tm input[type=time]{ width:120px; } .ev{ display:flex; gap:10px; align-items:center; padding:4px 0; border-top:1px solid var(--line); } .ev button{ padding:3px 10px; font-size:13px; }
 </style>
@@ -54,7 +55,6 @@ ol{ margin:4px 0 0 18px; padding:0; font-size:14px; }
 <div id="autoMsg" hidden>화면을 한 번 누르면 소리가 남</div>
 <main>
 <div class="hdr"><h1>숨웨이브 엔진</h1><button type="button" id="adminGo">관리자 화면</button></div>
-<p class="lead">입력을 읽고 규칙대로 소리를 조립해 끝없이 트는 틀. 재료가 없는 자리는 임시 소리</p>
 
 <section id="placeSec">
   <div class="seg" id="place"></div>
@@ -68,7 +68,7 @@ ol{ margin:4px 0 0 18px; padding:0; font-size:14px; }
   </div>
   <div class="k num" id="meter" style="margin-top:8px"></div>
   <div id="daySec" style="margin-top:14px"><div id="dayBar"></div><div class="k" id="dayLeg"></div><button type="button" id="previewMsg" hidden></button><div class="k num" id="lgTxt" data-only="lobby" style="margin-top:6px"></div></div>
-  <div class="scroll" id="why" style="margin-top:10px"></div>
+  <details id="whyBox" style="margin-top:10px"><summary>지금 규칙 (조, 밝기, 바탕)</summary><div class="scroll" id="why" style="margin-top:8px"></div></details>
   <div id="events" style="margin-top:8px"></div>
 </section>
 
