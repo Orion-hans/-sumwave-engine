@@ -7,7 +7,7 @@ function sceneOf(mInHour, strength){ const R=RULES.refresh; const k=(R.strength[
   const c=function(nm){ return Math.min(1, plin(R.curve[nm], mInHour)*k); };
   const hu=Math.max(0, Math.min(1, (mInHour-25)/10)); return {id:sc.id, ko:sc.ko, a:sc.a, b:sc.b, muffle:c('muffle'), cosmos:c('cosmos'), warp:c('warp'), heart:Math.min(1, plin(R.curve.heart, mInHour)), bpm:R.heart.from+(R.heart.to-R.heart.from)*hu}; }
 /* 이 시각의 자연음 갈래 무게 */
-function natPool(weather, light){ const R=RULES.refresh; let p=(R.pool[weather]||R.pool.clear).map(function(x){ return x.slice(); }); if((light==='dusk'||light==='night') && weather!=='rain' && weather!=='snow') p=p.concat(R.nightPool.map(function(x){ return x.slice(); })); const o={}; p.forEach(function(x){ o[x[0]]=(o[x[0]]||0)+x[1]; }); return Object.keys(o).map(function(k){ return [k, o[k]]; }); }
+function natPool(weather, light, summer){ const R=RULES.refresh; let p=(R.pool[weather]||R.pool.clear).map(function(x){ return x.slice(); }); if(summer && light==='day' && (weather==='clear'||weather==='cloudy')) p=p.concat(R.summerPool.map(function(x){ return x.slice(); })); if((light==='dusk'||light==='night') && weather!=='rain' && weather!=='snow') p=p.concat(R.nightPool.map(function(x){ return x.slice(); })); const o={}; p.forEach(function(x){ o[x[0]]=(o[x[0]]||0)+x[1]; }); return Object.keys(o).map(function(k){ return [k, o[k]]; }); }
 
 function refreshState(S, inp, W, L, G, date, min, lay){ const R=RULES.refresh; const why=S.why; const ops=inp.ops||{};
   S.mode={id:'refresh', ko:'리프레시룸', role:'refresh'}; S.dayKey=ymd(date);
@@ -16,7 +16,7 @@ function refreshState(S, inp, W, L, G, date, min, lay){ const R=RULES.refresh; c
   const doff=(ops.refreshDayOff!=null?ops.refreshDayOff:R.dayOff)?dayOff(date, ops):null;
   if(doff || min<a || min>=b){ S.off=true; S.dba=null; S.density=0; S.natMul=0; S.ambMul=0; if(doff){ S.dayOff=doff; why.unshift(['날', doff]); } else why.unshift(['시간', '운영 '+hrs[0]+'~'+hrs[1]+' 밖이라 정지']); return S; }
   S.dba=RULES.level.mask.normal; S.natMul=1; S.ambMul=1; S.natOn=!!lay.nature; S.mask=null;
-  S.pool=natPool(inp.weather, S.light); S.bedKey=S.hourKey+'|'+inp.weather;
+  S.pool=natPool(inp.weather, S.light, !!G.summer); S.bedKey=S.hourKey+'|'+inp.weather;
   S.breath=(inp.breath||R.breath).slice(); S.swBus=R.swBus; S.swOn=!!lay.sumwave; S.gk=null;
   S.hpOn=!!lay.handpan; S.hpDb=R.handpanDb;
   S.density=lay.signal?R.sigPerMin*W.sigMul:0; S.sigOn=S.density>0;

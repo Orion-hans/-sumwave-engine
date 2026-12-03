@@ -50,11 +50,16 @@
   $('dlSaeng').onclick=function(){ const fk=({'0,3,5,7,10':'단5음','0,2,5,7,10':'계면','0,2,5,7,9':'평조'})[ENG.frame.join(',')]; save(saengMidi(7), '숨웨이브_생황구절_'+NN[ENG.key].replace('♭','b')+'_'+fk+'.mid'); };
   /* 시각 */
   const pad=function(n){ return String(n).padStart(2,'0'); };
-  $('clockNow').onclick=function(){ manual(); UI.clock='now'; $('clockNow').classList.add('on'); $('clockSim').classList.remove('on'); tick(); };
-  $('clockSim').onclick=function(){ manual(); const d=new Date(); const ds=$('simDate').value||(d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())); const ts=$('simTime').value||'08:25'; UI.simBase=new Date(ds+'T'+ts+':00'); UI.simAt=performance.now(); UI.clock='sim'; $('clockSim').classList.add('on'); $('clockNow').classList.remove('on'); tick(); };
-  { const d=new Date(); $('simDate').value=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); $('simTime').value='08:25'; }
+  $('clockNow').onclick=function(){ manual(); UI.clock='now'; $('clockNow').classList.add('on'); $('clockSim').classList.remove('on'); $('simBox').hidden=true; $('previewMsg').hidden=true; tick(); };
+  $('clockSim').onclick=function(){ manual(); const d=new Date(); const ds=$('simDate').value||(d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())); const ts=$('simTime').value||'08:25'; UI.simBase=new Date(ds+'T'+ts+':00'); UI.simAt=performance.now(); UI.clock='sim'; $('clockSim').classList.add('on'); $('clockNow').classList.remove('on'); $('simBox').hidden=false; tick(); };
+  { const d=new Date(); $('simDate').value=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); $('simTime').value=pad(d.getHours())+':'+pad(d.getMinutes()); }
+  /* 오늘 흐름 띠: 눌러서 그 시각을 미리 들음 */
+  function preview(min){ const d=simDate(); const t=new Date(d.getFullYear(), d.getMonth(), d.getDate(), Math.floor(min/60), Math.round(min%60)); $('simDate').value=t.getFullYear()+'-'+pad(t.getMonth()+1)+'-'+pad(t.getDate()); $('simTime').value=pad(t.getHours())+':'+pad(t.getMinutes()); $('clockSim').onclick(); $('previewMsg').hidden=false; $('previewMsg').textContent=pad(t.getHours())+':'+pad(t.getMinutes())+' 을 미리 듣는 중. 지금으로 돌아가기'; if(!ENG.on) power(true); }
+  $('previewMsg').onclick=function(){ $('clockNow').onclick(); };
   ['simDate','simTime'].forEach(function(id){ $(id).onchange=function(){ if(UI.clock==='sim') $('clockSim').onclick(); }; });
-  function power(on){ engineStart(); if(ENG.ctx.state==='suspended') ENG.ctx.resume(); manual(); ENG.on=on; $('power').textContent=on?'멈춤':'틀기'; $('power').classList.toggle('go', !on); tick(); }
+  /* 누른 순간에 소리 요소를 깨움(사파리는 누른 순간에만 틀게 해 줌) */
+  function wake(){ if(ENG.ctx && ENG.ctx.state!=='running') ENG.ctx.resume(); const bs=[ENG.rbed, ENG.lbed].concat(ENG.mbeds?Object.keys(ENG.mbeds).map(function(k){ return ENG.mbeds[k]; }):[]); bs.forEach(function(B){ if(B && B.cur>=0){ const el=B.v[B.cur].el; const p=el.play(); if(p&&p.catch) p.catch(function(){}); B.paused=false; } }); }
+  function power(on){ engineStart(); wake(); manual(); ENG.on=on; $('power').textContent=on?'멈춤':'틀기'; $('power').classList.toggle('go', !on); tick(); }
   $('power').onclick=function(){ power(!ENG.on); };
   $('ref').onclick=function(){ manual(); UI.ref=!UI.ref; this.classList.toggle('on', UI.ref); if(UI.ref && !ENG.on) power(true); tick(); };
   /* 재료 */
@@ -145,7 +150,18 @@
     $('events').innerHTML=ENG.log.slice(-6).reverse().map(function(e){ const t=new Date(e[0]); return '<div class="k num">'+pad(t.getHours())+':'+pad(t.getMinutes())+':'+pad(t.getSeconds())+' '+esc(e[1])+' '+esc(e[2])+'</div>'; }).join(''); }
   /* 장면 띠: 한 시간 */
   (function(){ const R=RULES.refresh; $('sceneBar').innerHTML=R.scenes.map(function(x){ return '<i data-s="'+x.id+'" style="width:'+((x.b-x.a)/60*100)+'%">'+x.ko+'</i>'; }).join('')+'<b id="sceneNow"></b>'; })();
-  function sceneView(S, d){ if(S.place!=='refresh') return; const mh=d.getMinutes()+d.getSeconds()/60; $('sceneNow').style.left=(mh/60*100)+'%'; $('sceneBar').querySelectorAll('i').forEach(function(el){ el.classList.toggle('on', !!S.scene && el.dataset.s===S.scene.id); });
+  const SCOL={clear:'s0', muffle:'s1', cosmos:'s2', warp:'s3', back:'s4'};
+  let dayKey='';
+  function dayView(S, d){ let a, b, segs=[]; const R=RULES.refresh;
+    if(UI.place==='refresh'){ a=hm(OPS.refreshHours[0]); b=hm(OPS.refreshHours[1]); for(let h=Math.floor(a/60); h*60<b; h++){ R.scenes.forEach(function(x){ const s0=Math.max(a, h*60+x.a), s1=Math.min(b, h*60+x.b); if(s1>s0) segs.push([s0, s1, UI.layers.scene?SCOL[x.id]:'s0', x.ko]); }); } }
+    else if(UI.place==='public' || UI.place==='lobby'){ a=hm(RULES.modes[0].from); b=hm(RULES.modes[RULES.modes.length-1].to); if(UI.place==='public') RULES.modes.forEach(function(m){ segs.push([hm(m.from), hm(m.to), m.role==='mask'?'s1':'s3', m.ko]); }); else RULES.lobby.slots.forEach(function(x){ const s0=Math.max(a,hm(x[1])), s1=Math.min(b, x[2]==='24:00'?1440:hm(x[2])); if(s1>s0) segs.push([s0, s1, ['s1','s2','s3','s4'][RULES.lobby.slots.indexOf(x)], x[0]]); }); }
+    else { $('daySec').hidden=true; return; }
+    $('daySec').hidden=false; const key=UI.place+a+b+UI.layers.scene+JSON.stringify(RULES.modes); const W=b-a;
+    if(key!==dayKey){ dayKey=key; const H=[]; segs.forEach(function(s){ H.push('<i class="'+s[2]+'" style="left:'+((s[0]-a)/W*100)+'%;width:'+((s[1]-s[0])/W*100)+'%" title="'+esc(hhmm(s[0])+' '+s[3])+'"></i>'); });
+      for(let m=Math.ceil(a/60)*60; m<=b; m+=60) H.push('<u style="left:'+((m-a)/W*100)+'%">'+(m/60)+'</u>'); H.push('<b id="dayNow"></b>'); $('dayBar').innerHTML=H.join('');
+      $('dayLeg').innerHTML=UI.place==='refresh'?R.scenes.map(function(x){ return '<span><i class="'+SCOL[x.id]+'"></i>'+x.ko+'</span>'; }).join(''):(UI.place==='public'?'<span><i class="s1"></i>마스킹</span><span><i class="s3"></i>신호</span>':''); $('dayBar').onclick=function(e){ const r=this.getBoundingClientRect(); preview(a+(e.clientX-r.left)/r.width*W); }; }
+    const mn=d.getHours()*60+d.getMinutes()+d.getSeconds()/60; const nw=$('dayNow'); if(nw){ nw.style.display=(mn>=a&&mn<=b)?'block':'none'; nw.style.left=((mn-a)/W*100)+'%'; } }
+  function sceneView(S, d){ dayView(S, d); if(S.place!=='refresh') return; const mh=d.getMinutes()+d.getSeconds()/60; $('sceneNow').style.left=(mh/60*100)+'%'; $('sceneBar').querySelectorAll('i').forEach(function(el){ el.classList.toggle('on', !!S.scene && el.dataset.s===S.scene.id); });
     const fx=ENG.fxNow||{}; $('sceneTxt').textContent=(S.off?'운영 시간 밖':(S.scene?S.scene.ko:''))+(ENG.rbed&&ENG.rbed.entry?', 자연음 '+ENG.rbed.entry.name:'')+', 효과 먹먹 '+(fx.muffle||0).toFixed(2)+' 우주 '+(fx.cosmos||0).toFixed(2)+' 뒤틀림 '+(fx.warp||0).toFixed(2); }
   /* 재생 기록: 이 기기에 남기고 CSV 로 받음 */
   let PLAY=[]; try{ PLAY=JSON.parse(localStorage.getItem('sw_playlog')||'[]'); }catch(err){ PLAY=[]; } let keptAt=Date.now(), playDirty=false, lastSpace=null;

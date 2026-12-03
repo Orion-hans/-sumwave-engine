@@ -35,6 +35,11 @@ table{ width:100%; border-collapse:collapse; font-size:14px; } th,td{ text-align
 .scroll{ overflow-x:auto; } details summary{ cursor:pointer; color:var(--sub); font-size:14px; }
 [hidden]{ display:none !important; }
 #sceneBar{ position:relative; display:flex; height:26px; border-radius:7px; overflow:hidden; border:1px solid var(--line); font-size:12px; } #sceneBar i{ font-style:normal; display:flex; align-items:center; justify-content:center; color:var(--sub); border-right:1px solid var(--line); } #sceneBar i:last-of-type{ border-right:0; } #sceneBar i.on{ background:var(--accbg); color:var(--acc); font-weight:600; } #sceneNow{ position:absolute; top:0; bottom:0; width:2px; background:var(--acc); }
+#dayBar{ position:relative; height:34px; border:1px solid var(--line); border-radius:7px; overflow:hidden; cursor:pointer; } #dayBar i{ position:absolute; top:0; height:22px; } #dayBar u{ position:absolute; bottom:1px; font-size:10.5px; text-decoration:none; color:var(--sub); transform:translateX(-50%); } #dayBar u:first-of-type{ transform:none; } #dayBar u:last-of-type{ transform:translateX(-100%); } #dayNow{ position:absolute; top:0; height:22px; width:2px; background:var(--ink); }
+.s0{ background:rgba(31,95,139,.05); } .s1{ background:rgba(31,95,139,.22); } .s2{ background:rgba(31,95,139,.42); } .s3{ background:rgba(31,95,139,.65); } .s4{ background:rgba(31,95,139,.12); }
+#dayLeg{ display:flex; flex-wrap:wrap; gap:4px 12px; margin-top:5px; } #dayLeg span{ display:inline-flex; align-items:center; gap:4px; } #dayLeg i{ display:inline-block; width:12px; height:10px; border-radius:2px; }
+#previewMsg{ margin-top:8px; font-size:13px; padding:4px 10px; }
+body.admin #daySec{ display:block; }
 #autoMsg{ position:fixed; left:0; right:0; top:0; padding:14px; text-align:center; background:var(--acc); color:#fff; font-weight:600; z-index:9; }
 textarea,#revNote{ font:inherit; color:inherit; background:transparent; border:1px solid var(--line); border-radius:9px; padding:6px 10px; min-width:240px; flex:1; }
 code{ font-size:12.5px; }
@@ -62,6 +67,7 @@ ol{ margin:4px 0 0 18px; padding:0; font-size:14px; }
     <button type="button" class="go" id="power">틀기</button>
   </div>
   <div class="k num" id="meter" style="margin-top:8px"></div>
+  <div id="daySec" style="margin-top:14px"><div id="dayBar"></div><div class="k" id="dayLeg"></div><button type="button" id="previewMsg" hidden></button></div>
   <div class="scroll" id="why" style="margin-top:10px"></div>
   <div id="events" style="margin-top:8px"></div>
 </section>
@@ -83,8 +89,8 @@ ol{ margin:4px 0 0 18px; padding:0; font-size:14px; }
   </div>
   <div class="row" style="margin-top:12px">
     <div class="col">시각<div class="seg"><button type="button" id="clockNow" class="on">지금</button><button type="button" id="clockSim">직접</button></div></div>
-    <div class="col">날짜<input type="date" id="simDate"></div>
-    <div class="col">시작 시각<input type="time" id="simTime"></div>
+    <div class="row" id="simBox" hidden><div class="col">날짜<input type="date" id="simDate"></div>
+    <div class="col">시작 시각<input type="time" id="simTime"></div></div>
     <div class="col">흐르는 속도<div class="seg" id="speed"></div></div>
   </div>
   <div data-only="refresh" style="margin-top:14px"><div class="col">한 시간 장면</div><div id="sceneBar" style="margin-top:4px"></div><div class="k num" id="sceneTxt" style="margin-top:6px"></div></div>

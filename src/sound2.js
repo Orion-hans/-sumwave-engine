@@ -14,6 +14,8 @@ function fxApply(fx, now, tau){ const N=ENG.N; fx=fx||{}; const m=fx.muffle||0, 
   N.convG.gain.setTargetAtTime(c*0.9, now, tau); N.dry.gain.setTargetAtTime((1-0.45*c)*(1-0.6*w), now, tau);
   N.wG.gain.setTargetAtTime(w*0.9, now, tau); N.wDepth.gain.setTargetAtTime(w*0.006, now, tau); if(N.pDepth) N.pDepth.gain.setTargetAtTime(w*0.85, now, tau); }
 
+/* 같은 힘으로 겹치기(사인, 코사인 꼴). 가운데서 꺼지는 느낌이 없음 */
+function epRamp(p, to, t, dur, up){ const N=64, c=new Float32Array(N), from=p.value; for(let i=0;i<N;i++){ const u=i/(N-1); const w=up?Math.sin(0.5*Math.PI*u):Math.cos(0.5*Math.PI*u); c[i]=up?from+(to-from)*w:to+(from-to)*w; } p.cancelScheduledValues(t); p.setValueAtTime(from, t); try{ p.setValueCurveAtTime(c, t+0.001, Math.max(0.05,dur)); }catch(err){ p.linearRampToValueAtTime(to, t+dur); } }
 /* 흘려 트는 바탕: 소리 요소 둘을 번갈아 겹쳐 끊김 없이. 다음 곡을 고르는 함수를 주면 곡 목록처럼 넘어감 */
 function StreamBed(ctx, out, xf, nextFn){ const self=this; this.ctx=ctx; this.g=ctx.createGain(); this.g.gain.value=0; this.g.connect(out); this.xf=xf||6; this.nextFn=nextFn||null; this.cur=-1; this.entry=null; this.target=0; this.paused=true;
   this.v=[0,1].map(function(){ const el=new Audio(); el.preload='auto'; const src=ctx.createMediaElementSource(el); const g=ctx.createGain(); g.gain.value=0; src.connect(g); g.connect(self.g); return {el:el, g:g, e:null, norm:0}; }); }
@@ -21,8 +23,8 @@ StreamBed.prototype.play=function(e, xf, randomStart){ const self=this, C=this.c
   v.e=e; v.norm=e.norm||1; if(el.src!==e.url) el.src=e.url;
   const go=function(){ try{ el.currentTime=(randomStart && el.duration>90)?Math.random()*(el.duration-60):0; }catch(err){} const p=el.play(); if(p&&p.catch) p.catch(function(){ self.blocked=true; }); };
   if(el.readyState>=1) go(); else el.addEventListener('loadedmetadata', go, {once:true});
-  v.g.gain.cancelScheduledValues(now); v.g.gain.setValueAtTime(v.g.gain.value, now); v.g.gain.linearRampToValueAtTime(v.norm, now+xf);
-  const o=this.cur>=0?this.v[this.cur]:null; if(o && o!==v){ o.g.gain.cancelScheduledValues(now); o.g.gain.setValueAtTime(o.g.gain.value, now); o.g.gain.linearRampToValueAtTime(0, now+xf); o.stopAt=now+xf+0.3; }
+  epRamp(v.g.gain, v.norm, now, xf, true);
+  const o=this.cur>=0?this.v[this.cur]:null; if(o && o!==v){ epRamp(o.g.gain, 0, now, xf, false); o.stopAt=now+xf+0.3; }
   this.cur=i; this.entry=e; this.xfAt=now; this.paused=false; this.started=(this.started||0)+1; };
 StreamBed.prototype.set=function(e, xf){ if(!e || this.entry===e) return; this.play(e, xf==null?this.xf:xf, !this.entry); };
 StreamBed.prototype.to=function(v, tau){ this.target=v; const now=this.ctx.currentTime; this.g.gain.cancelScheduledValues(now); this.g.gain.setTargetAtTime(v, now, Math.max(0.05, tau)); };
@@ -61,6 +63,9 @@ let melQ=Promise.resolve(); function melKick(list){ list.forEach(function(inst){
 function natPick(pool, light, weather, seedKey){ const R=RULES.refresh; let tot=0; const cand=[]; const dark=(light==='night'||light==='dusk'||weather==='cloudy'||weather==='rain');
   pool.forEach(function(p){ const L=ENG.files.nat[p[0]]||[]; L.forEach(function(e){ let w=p[1]/L.length; if(R.hint.bright.some(function(h){ return e.name.indexOf(h)>=0; })) w*=dark?0.4:1.6; if(R.hint.dark.some(function(h){ return e.name.indexOf(h)>=0; })) w*=dark?1.6:0.4; if((ENG.natHist||[]).indexOf(e)>=0) w*=0.1; if(e.bad) w=0; if(w>0){ cand.push([e,w]); tot+=w; } }); });
   if(!cand.length) return null; let r=Math.random()*tot; for(let i=0;i<cand.length;i++){ r-=cand[i][1]; if(r<=0) return cand[i][0]; } return cand[cand.length-1][0]; }
+/* 녹음이 끝나면: 같은 갈래의 다른 녹음, 그 갈래에 하나뿐이면 지금 날씨 갈래 전체에서 */
+function natNext(prev){ const S2=ENG.st||{}; const c=natCatOf(prev); const one=(c && (ENG.files.nat[c]||[]).length>1)?[[c,1]]:(S2.pool||[]); let e=natPick(one, S2.light, S2.weather); if(!e) e=prev; if(e && e!==prev){ ENG.natHist=(ENG.natHist||[]).concat([e]).slice(-4); ENG.log.push([Date.now(), '자연음', e.name]); } return e; }
+function natCatOf(e){ let k=null; Object.keys(ENG.files.nat).forEach(function(c){ if(ENG.files.nat[c].indexOf(e)>=0) k=c; }); return k; }
 function hasNat(pool){ return pool && pool.some(function(p){ return (ENG.files.nat[p[0]]||[]).length>0; }); }
 /* 공용공간 바탕 넷: 갈래마다 한 녹음, 매시 바꿈 */
 function maskEntry(k, hourKey){ const L=ENG.files.nat[k]; if(!L||!L.length) return null; let h=0; const s=hourKey+k; for(let i=0;i<s.length;i++) h=(h*31+s.charCodeAt(i))>>>0; return L[h%L.length]; }
@@ -78,13 +83,13 @@ function spaceApply(S, now, off, tau, dt){ const N=ENG.N, tr=ENG.trims; const qu
   fxApply(off?{}:S.fx, now, quick?0.4:Math.max(2, Math.min(12, tau/4)));
   /* 공용공간 바탕을 흘려 트는 녹음으로(있으면) */
   /* 리프레시룸 자연음 */
-  if(!ENG.rbed){ ENG.rbed=new StreamBed(ENG.ctx, N.nat, 8); ENG.lbed=new StreamBed(ENG.ctx, N.nat, RULES.lobby.xfade, lobbyNext); ENG.mbeds={}; }
+  if(!ENG.rbed){ ENG.rbed=new StreamBed(ENG.ctx, N.nat, RULES.refresh.loopXfade, natNext); ENG.lbed=new StreamBed(ENG.ctx, N.nat, RULES.lobby.xfade, lobbyNext); ENG.mbeds={}; }
   const rOn=(S.place==='refresh') && !off && S.natOn && hasNat(S.pool);
   if(rOn){ if(ENG.rbedKey!==S.bedKey || !ENG.rbed.entry){ const e=natPick(S.pool, S.light, S.weather); if(e){ ENG.rbed.set(e, ENG.rbed.entry?RULES.refresh.bedXfade:2); ENG.natHist=(ENG.natHist||[]).concat([e]).slice(-4); ENG.log.push([Date.now(), '자연음', e.name]); } ENG.rbedKey=S.bedKey; } }
   ENG.rbed.to(rOn?Math.pow(10,(RULES.refresh.natDb+tr.nature)/20):0, quick?0.4:3); ENG.rbed.tick();
   /* 공용공간과 릴렉스룸 바탕: 녹음이 있는 갈래는 흘려 틂 */
   Object.keys(RULES.masks).forEach(function(k){ const want=(S.mask&&S.mask[k])||0; const e=maskEntry(k, (S.hourKey||'')); let B=ENG.mbeds[k];
-    if(!e){ if(B) B.to(0, 1); return; } if(!B){ B=ENG.mbeds[k]=new StreamBed(ENG.ctx, N.nat, 8); }
+    if(!e){ if(B) B.to(0, 1); return; } if(!B){ B=ENG.mbeds[k]=new StreamBed(ENG.ctx, N.nat, RULES.refresh.loopXfade, function(prev){ const L=ENG.files.nat[k]||[]; if(L.length<2) return prev; let e=prev; while(e===prev) e=L[Math.floor(Math.random()*L.length)]; return e; }); }
     const natG=(S.natOn&&!off)?(S.natMul==null?1:S.natMul)*Math.pow(10,tr.nature/20):0; const lg=(k==='fire')?Math.pow(10,tr.fire/20):1; const v=want*natG*lg;
     if(v>0.0005) B.set(e); B.to(v, (S.place==='room')?0.4:tau); B.tick(); });
   /* 로비 */

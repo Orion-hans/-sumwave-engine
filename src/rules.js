@@ -91,18 +91,19 @@ RULES.spaces=[
   {id:'room', ko:'릴렉스룸', why:'세션(10, 20, 40분)을 틀면 시그니처 한 장의 흐름으로 돎'},
   {id:'lobby', ko:'로비', why:'형이 만든 곡을 시간대 폴더에서 차례로 틂. 공용공간 운영 시간과 쉬는 날을 따름'}];
 /* 자연 녹음 갈래: 폴더 이름 */
-RULES.nat={water:'물', rain:'비', wind:'바람', snowwind:'눈바람', fire:'모닥불', sea:'바다', birds:'숲새', under:'물속', insects:'풀벌레'};
+RULES.nat={water:'물', rain:'비', wind:'바람', snowwind:'눈바람', fire:'모닥불', sea:'바다', birds:'숲새', under:'물속', insects:'풀벌레', cicada:'매미'};
 RULES.cats.heart='심장';
 /* 리프레시룸 */
 RULES.refresh={
   hours:['09:00','18:00'], dayOff:false,
-  natDb:0, swBus:-12, breath:[4,6], handpanDb:-8, heartDb:-10, sigPerMin:0.5, bedXfade:30,
-  why:'자연음 80%, 숨웨이브 20% (바탕보다 12 dB 아래). 숨은 4초 6초. 쉬는 날 없이 매일 운영 시간에 돎',
+  natDb:-4, swBus:-12, breath:[4,6], handpanDb:-8, heartDb:-10, sigPerMin:0.5, bedXfade:30, loopXfade:12,
+  why:'자연음 80%, 숨웨이브 20% (바탕보다 12 dB 아래). 자연음은 형이 듣고 4 dB 내림(12-03). 숨은 4초 6초. 쉬는 날 없이 매일 운영 시간에 돎',
   /* 날씨마다 고를 자연음 갈래와 무게. 매시 정각에 새 녹음으로 바뀜 */
   pool:{ clear:[['sea',3],['water',3],['birds',2]], cloudy:[['sea',2],['water',3],['wind',1]], rain:[['rain',4],['water',1]], snow:[['snowwind',2],['water',2],['under',1]], wind:[['wind',3],['sea',2]] },
   nightPool:[['insects',2],['sea',2],['water',1]],
+  summerPool:[['cicada',1]],
   hint:{ bright:['맑은','햇살','밝게','새','꽃','합창'], dark:['밤','어둡게','거친','세게'] },
-  poolWhy:'맑으면 바다, 물, 숲새. 흐리면 바람이 섞임. 비는 빗소리. 눈은 눈바람과 물속. 해질녘 뒤로는 풀벌레. 이름에 맑은, 햇살이 든 녹음은 낮에, 밤, 어둡게가 든 녹음은 흐린 날과 밤에 더 자주',
+  poolWhy:'맑으면 바다, 물, 숲새. 흐리면 바람이 섞임. 비는 빗소리. 눈은 눈바람과 물속. 해질녘 뒤로는 풀벌레. 여름 절기(망종~추분) 낮에는 매미가 가끔. 이름에 맑은, 햇살이 든 녹음은 낮에, 밤, 어둡게가 든 녹음은 흐린 날과 밤에 더 자주',
   handpan:{ gap:[1.5,6], run:[3,7], rest:[15,40], vel:[0.35,0.6], mlo:57, mhi:84, why:'한 음씩. 앞 음이 다 사라진 뒤(약 3초) 다음 음. 음계 안에서 한 칸씩 가지 않고 건너뜀. 셋에서 일곱 음 뒤 15~40초 쉼' },
   heart:{ from:60, to:54, why:'먹먹한 장면 10분 동안 심장 소리가 분당 60에서 54로 느려짐' },
   scenes:[{a:0,b:25,id:'clear',ko:'맑게'},{a:25,b:35,id:'muffle',ko:'먹먹'},{a:35,b:45,id:'cosmos',ko:'우주'},{a:45,b:50,id:'warp',ko:'뒤틀림'},{a:50,b:60,id:'back',ko:'돌아옴'}],
