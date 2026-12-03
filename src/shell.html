@@ -21,6 +21,7 @@ h2{ font-size:14px; margin:0 0 10px; color:var(--sub); font-weight:600; } h3{ fo
 select,input[type=text],input[type=number],input[type=date],input[type=time]{ font:inherit; color:inherit; background:transparent; border:1px solid var(--line); border-radius:9px; padding:6px 10px; }
 input[type=number]{ width:80px; }
 button{ font:inherit; color:inherit; background:transparent; border:1px solid var(--line); border-radius:9px; padding:7px 14px; cursor:pointer; }
+.pw{ display:flex; flex-direction:column; align-items:flex-end; gap:6px; } #alwaysBox{ font-size:12.5px; white-space:nowrap; }
 button.go{ background:var(--acc); border-color:var(--acc); color:#fff; font-weight:600; } @media (prefers-color-scheme: dark){ button.go{ color:#10151a; } }
 button.on{ background:var(--accbg); border-color:var(--acc); color:var(--acc); }
 .seg{ display:inline-flex; flex-wrap:wrap; gap:6px; }
@@ -64,7 +65,7 @@ ol{ margin:4px 0 0 18px; padding:0; font-size:14px; }
   <div class="now">
     <div><div id="nowHead"></div></div>
     <div id="breath"><div id="breathDot"></div><span class="num" id="breathTxt"></span></div>
-    <button type="button" class="go" id="power">틀기</button>
+    <div class="pw"><button type="button" class="go" id="power">틀기</button><label class="ck k" id="alwaysBox"><input type="checkbox" id="always"> 시간 상관없이</label></div>
   </div>
   <div class="k num" id="meter" style="margin-top:8px"></div>
   <div id="daySec" style="margin-top:14px"><div id="dayBar"></div><div class="k" id="dayLeg"></div><button type="button" id="previewMsg" hidden></button><div class="k num" id="lgTxt" data-only="lobby" style="margin-top:6px"></div></div>
@@ -160,7 +161,7 @@ ol{ margin:4px 0 0 18px; padding:0; font-size:14px; }
   같은 창: <code>Sumwave.set({space:'refresh', weather:'snow', power:true})</code>, <code>Sumwave.get()</code>, <code>Sumwave.on(function(st){ })</code><br>
   iframe 으로 넣은 곳: <code>frame.contentWindow.postMessage({sumwave:{weather:'rain'}}, '*')</code>. 바뀔 때마다 부모 창에 <code>{sumwaveStatus:{...}}</code><br>
   같은 컴퓨터 다른 탭: <code>new BroadcastChannel('sumwave').postMessage({set:{crowd:'busy'}})</code>, 상태는 <code>{status:{...}}</code> 로 옴<br>
-  set 에 넣는 것: space, weather, crowd, strength, power, layers, combo, roomLen, roomStart, admin</div></details>
+  set 에 넣는 것: space, weather, crowd, strength, power, always(운영 시간 상관없이), layers, combo, roomLen, roomStart, admin</div></details>
 </section>
 
 <section>

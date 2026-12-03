@@ -13,8 +13,8 @@ function refreshState(S, inp, W, L, G, date, min, lay){ const R=RULES.refresh; c
   S.mode={id:'refresh', ko:'리프레시룸', role:'refresh'}; S.dayKey=ymd(date);
   for(let i=why.length-1;i>=0;i--) if(why[i][0]==='바탕') why.splice(i,1);
   const hrs=ops.refreshHours||R.hours; const a=hm(hrs[0]), b=hm(hrs[1]);
-  const doff=(ops.refreshDayOff!=null?ops.refreshDayOff:R.dayOff)?dayOff(date, ops):null;
-  if(doff || min<a || min>=b){ S.off=true; S.dba=null; S.density=0; S.natMul=0; S.ambMul=0; if(doff){ S.dayOff=doff; why.unshift(['날', doff]); } else why.unshift(['시간', '운영 '+hrs[0]+'~'+hrs[1]+' 밖이라 정지']); return S; }
+  const doff=(!inp.always && (ops.refreshDayOff!=null?ops.refreshDayOff:R.dayOff))?dayOff(date, ops):null;
+  if(!inp.always && (doff || min<a || min>=b)){ S.off=true; S.dba=null; S.density=0; S.natMul=0; S.ambMul=0; if(doff){ S.dayOff=doff; why.unshift(['날', doff]); } else why.unshift(['시간', '운영 '+hrs[0]+'~'+hrs[1]+' 밖이라 정지']); return S; }
   S.dba=RULES.level.mask.normal; S.natMul=1; S.ambMul=1; S.natOn=!!lay.nature; S.mask=null;
   S.pool=natPool(inp.weather, S.light, !!G.summer); S.bedKey=S.hourKey+'|'+inp.weather;
   brCombo(S, (inp.breathKey&&RULES.comboBreath[inp.breathKey])?inp.breathKey:'ReleaseB', lay, inp.swell||RULES.swell.space.refresh);
@@ -35,8 +35,8 @@ function refreshState(S, inp, W, L, G, date, min, lay){ const R=RULES.refresh; c
 
 function lobbyState(S, inp, date, min, lay){ const why=S.why; S.mode={id:'lobby', ko:'로비', role:'lobby'};
   for(let i=why.length-1;i>=0;i--) if(why[i][0]!=='날') why.splice(i,1);
-  const doff=dayOff(date, inp.ops); const a=hm(RULES.modes[0].from), b=hm(RULES.modes[RULES.modes.length-1].to);
-  if(doff || min<a || min>=b){ S.off=true; S.dba=null; S.natMul=0; S.ambMul=0; S.density=0; if(doff) S.dayOff=doff; why.unshift(['로비', doff?doff+'. 쉬는 날':'운영 '+RULES.modes[0].from+'~'+RULES.modes[RULES.modes.length-1].to+' 밖이라 정지']); return S; }
+  const doff=inp.always?null:dayOff(date, inp.ops); const a=hm(RULES.modes[0].from), b=hm(RULES.modes[RULES.modes.length-1].to);
+  if(!inp.always && (doff || min<a || min>=b)){ S.off=true; S.dba=null; S.natMul=0; S.ambMul=0; S.density=0; if(doff) S.dayOff=doff; why.unshift(['로비', doff?doff+'. 쉬는 날':'운영 '+RULES.modes[0].from+'~'+RULES.modes[RULES.modes.length-1].to+' 밖이라 정지']); return S; }
   const sl=RULES.lobby.slots.filter(function(s){ return min>=hm(s[1]) && min<hm(s[2]==='24:00'?'23:59':s[2])+(s[2]==='24:00'?1:0); })[0]||RULES.lobby.slots[0];
   const LG=RULES.lobbyGen; S.slot=sl[0]; S.dba=LG.dba; S.lobbyOn=!!lay.music; S.chimeOn=!!lay.chime;
   S.genOn=!!lay.gen; S.lgMode=S.harm.mode; S.natOn=!!lay.nature; S.pool=natPool(inp.weather, S.light, false); S.bedKey=S.hourKey+'|'+inp.weather; S.mask=null;

@@ -49,15 +49,16 @@ function resolve(inp){ const why=[]; const date=inp.date; const min=date.getHour
   if(inp.place==='refresh') return refreshState(S, inp, W, L, G, date, min, lay);
   if(inp.place==='lobby') return lobbyState(S, inp, date, min, lay);
   if(inp.place==='room'){ const R=RULES.sumwave.room; const C=RULES.sumwave.combos.filter(function(c){ return c.id===inp.combo; })[0]||RULES.sumwave.combos[1];
-    const T=inp.roomLen||600, t=inp.roomT;
+    const T=inp.roomLen||600; let t=inp.roomT;
     for(let i=why.length-1;i>=0;i--) if(why[i][0]==='신호음') why.splice(i,1);
     S.mode={id:'room', ko:'릴렉스룸', role:'room'}; S.combo=C; { const cb=RULES.comboBreath[C.id]||['stable','coherent']; const bk=cb[1]; S.br=Object.assign({key:bk}, RULES.breaths[bk]); S.breath=[S.br.i, S.br.o]; S.cat=cb[0]; const CT=RULES.breathCats[cb[0]]; S.bedPref={pad:CT.pad, drone:CT.drone, swell:RULES.breathTech[S.br.tech].swell}; S.points=lay.points?CT.points.slice():[]; S.swellDepth=inp.swell||RULES.swell.space.room; S.airOn=(S.br.tech==='ujjayi'); }
+    let free=false; if(inp.always && (t==null || t<0 || t>T+2)){ t=T/2; free=true; }   /* 시간 상관없이: 세션 없이도 세션 한가운데처럼 이어서 */
     if(t==null || t<0 || t>T+2){ S.off=true; S.dba=null; S.natMul=0; S.ambMul=0; S.density=0; why.push(['룸', '세션이 꺼져 있음']); return S; }
     /* 자연음 100% 1분, 2분 30초까지 30% 로, 끝 100초 앞부터 다시 100% (시그니처 한 장) */
     let nat; if(t<60) nat=1; else if(t<150) nat=1-(1-R.natLow)*smooth((t-60)/90); else if(t<T-100) nat=R.natLow; else if(t<T-30) nat=R.natLow+(1-R.natLow)*smooth((t-(T-100))/70); else nat=1;
     let amb=R.ambLow+(1-R.ambLow)*Math.max(0,Math.min(1,(1-nat)/(1-R.natLow))); if(t<60) amb*=smooth(t/60);
     let fade=1; if(t<8) fade=t/8; if(t>T-20) fade=Math.max(0,(T-t)/20);
-    S.natMul=nat*fade; S.ambMul=amb*fade; S.roomT=t; S.roomLen=T;
+    S.natMul=nat*fade; S.ambMul=amb*fade; S.roomT=free?null:t; S.roomLen=T; S.roomFree=free;
     S.dba=RULES.level.mask.busy; S.density=0; S.sigOn=false;
     S.swBus=R.bus; S.swOn=!!lay.sumwave; S.natOn=!!(lay.nature||lay.fire);
     { const wf=fxWeather(inp.weather, light); S.fx=lay.wfx?wf:{muffle:0, cosmos:0, warp:0}; S.motion=lay.motion?RULES.motion.space.room:0; }
@@ -67,10 +68,10 @@ function resolve(inp){ const why=[]; const date=inp.date; const min=date.getHour
     if(lay.gugak) why.push(['가락', (S.gk?('구절 사이 '+R.gugakGap[0]+'~'+R.gugakGap[1]+'초, 들숨 첫머리에서 시작'):('구절은 '+mmss(R.gugakFrom)+' 부터 끝 '+mmss(R.gugakBeforeEnd)+' 앞까지만'))+'. 악기: '+S.insts.join(', ')]);
     return S; }
 
-  const doff=dayOff(date, inp.ops); S.dayKey=ymd(date);
+  const doff=inp.always?null:dayOff(date, inp.ops); S.dayKey=ymd(date);
   if(doff){ S.off=true; S.dayOff=doff; S.mode={id:'dayoff', ko:'쉬는 날', role:'off', idx:-1}; S.dba=null; S.density=0; S.natMul=0; S.ambMul=0; why.unshift(['날', doff+'. '+RULES.calendar.why]); return S; }
   if(RULES.calendar.years.indexOf(date.getFullYear())<0) why.push(['날', date.getFullYear()+'년 공휴일 표가 없음. 공휴일은 관리자가 쉬는 날로 적어야 함']);
-  const M=modeOf(min); S.mode=M;
+  let M=modeOf(min); if(inp.always && M.role==='off'){ const A=RULES.always; M=modeOf(hm(A.publicAt)); why.push(['시간 상관없이', A.why]); } S.mode=M;
   if(M.role==='off'){ S.off=true; S.dba=null; S.density=0; S.natMul=0; S.ambMul=0; why.unshift(['시간대', '야간: '+RULES.night.why]); return S; }
   S.dba=RULES.level[M.role][crowd]; S.natMul=1; S.ambMul=1; S.natOn=!!(lay.nature||lay.fire);
   why.unshift(['시간대', M.ko+' '+M.from+'~'+M.to+': '+M.why]);

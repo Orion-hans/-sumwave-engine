@@ -109,7 +109,8 @@ const RULES={
       {id:'ReleaseA', ko:'잠재긴장형 A', breath:[5,5]}, {id:'ReleaseB', ko:'잠재긴장형 B', breath:[4,6]},
       {id:'EmotionalA', ko:'정서저하형 A', breath:[5,5]}, {id:'EmotionalB', ko:'정서저하형 B', breath:[5,7]},
       {id:'RecoveryA', ko:'회복필요형 A', breath:[4,6]}, {id:'RecoveryB', ko:'회복필요형 B', breath:[4,8]}],
-    phrase:{noRepeat:5, startOnInhale:true, why:'같은 구절은 다섯 번 안에 다시 안 나옴. 구절은 들숨 첫머리에서 시작. 이름에 여는, 닫는이 있으면 번갈아'}}
+    phrase:{noRepeat:5, startOnInhale:true, why:'같은 구절은 다섯 번 안에 다시 안 나옴. 구절은 들숨 첫머리에서 시작. 이름에 여는, 닫는이 있으면 번갈아'}},
+  always:{publicAt:'15:00', why:'운영 시간 밖이나 쉬는 날에도 들어 보기용으로 틂. 공용공간은 오후 업무 시간대 소리, 릴렉스룸은 세션 없이 세션 한가운데처럼, 리프레시룸과 로비는 시각 그대로'}
 };
 /* 자리(앱의 장르처럼 고르는 것). 한 기기는 한 자리를 틂 */
 RULES.spaces=[

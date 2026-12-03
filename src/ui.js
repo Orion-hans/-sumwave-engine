@@ -1,6 +1,6 @@
 (function(){
   const $=function(id){ return document.getElementById(id); }; const esc=function(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]; }); };
-  const UI={breathKey:'auto', swell:'auto', place:'public', weather:'clear', crowd:'normal', strength:'normal', layers:null, insts:RULES.melody.insts.slice(), clock:'now', simBase:null, simAt:0, speed:1, combo:'BalanceB', roomLen:600, roomStart:null, ref:false};
+  const UI={breathKey:'auto', swell:'auto', place:'public', weather:'clear', crowd:'normal', strength:'normal', layers:null, insts:RULES.melody.insts.slice(), clock:'now', simBase:null, simAt:0, speed:1, combo:'BalanceB', roomLen:600, roomStart:null, ref:false, always:false};
   /* 자리마다 층 켬 끔 */
   const LAYBY={ public:{nature:true, fire:false, signal:true, chime:true, sumwave:false, gugak:false}, room:{nature:true, fire:false, sumwave:true, motion:true, points:true, gugak:true, wfx:true}, refresh:{nature:true, sumwave:true, motion:true, points:true, handpan:true, signal:true, chime:true, scene:true, heart:true, wfx:true}, lobby:{gen:true, nature:true, sumwave:true, motion:true, music:false, chime:false} };
   const LAYKO={nature:'자연음', fire:'모닥불', signal:'신호음 (새, 물방울 같은 짧은 소리)', chime:'정시 편종', sumwave:'숨웨이브 (드론, 숨 스웰)', gugak:'가락', wfx:'날씨 효과 (먹먹, 우주, 뒤틀림)', handpan:'핸드팬', scene:'매시 장면 (먹먹, 우주, 뒤틀림)', heart:'심장 소리 (먹먹 장면)', music:'로비 곡 폴더', gen:'지어 트는 음악', motion:'앰비언트 움직임 (숨 따라 열리는 필터, 좌우 흐름)', points:'곁 울림 (숨 자리에 놓는 울림 악기)'};
@@ -24,7 +24,7 @@
   const NN=['C','D♭','D','E♭','E','F','G♭','G','A♭','A','B♭','B'];
   const simDate=function(){ if(UI.clock==='now') return new Date(); return new Date(UI.simBase.getTime()+(performance.now()-UI.simAt)*UI.speed); };
   const manual=function(){ if(ENG.ctx) ENG.fastUntil=ENG.ctx.currentTime+4; };
-  const inputs=function(){ return {breathKey:(UI.breathKey==='auto'?null:UI.breathKey), swell:(UI.swell==='auto'?null:UI.swell), ops:OPS, insts:UI.insts, place:UI.place, date:simDate(), weather:UI.weather, crowd:UI.crowd, layers:UI.layers, strength:UI.strength, combo:UI.combo, roomLen:UI.roomLen, roomT:(UI.roomStart==null)?null:(performance.now()-UI.roomStart)/1000, harmLock:(UI.place==='room' && UI.roomStart!=null)?UI.roomHarm:null}; };
+  const inputs=function(){ return {breathKey:(UI.breathKey==='auto'?null:UI.breathKey), swell:(UI.swell==='auto'?null:UI.swell), ops:OPS, insts:UI.insts, place:UI.place, date:simDate(), weather:UI.weather, crowd:UI.crowd, layers:UI.layers, strength:UI.strength, combo:UI.combo, roomLen:UI.roomLen, roomT:(UI.roomStart==null)?null:(performance.now()-UI.roomStart)/1000, harmLock:(UI.place==='room' && UI.roomStart!=null)?UI.roomHarm:null, always:UI.always}; };
   function seg(id, items, cur, fn){ const el=$(id); el.innerHTML=items.map(function(x){ return '<button type="button" data-v="'+x[0]+'"'+(x[0]===cur?' class="on"':'')+'>'+esc(x[1])+'</button>'; }).join(''); el.onclick=function(e){ const b=e.target.closest('button'); if(!b) return; el.querySelectorAll('button').forEach(function(q){ q.classList.toggle('on', q===b); }); fn(b.dataset.v); }; }
   function placeSet(v){ if(!LAYBY[v]) return; manual(); UI.place=v; UI.layers=LAYBY[v]; document.body.dataset.place=v; if(v!=='room') UI.roomStart=null; try{ localStorage.setItem('sw_space', v); }catch(err){} $('place').querySelectorAll('button').forEach(function(q){ q.classList.toggle('on', q.dataset.v===v); }); onlyShow(); layerBoxes(); tick(); }
   function onlyShow(){ document.querySelectorAll('[data-only]').forEach(function(el){ el.hidden=el.dataset.only.split(' ').indexOf(UI.place)<0; }); }
@@ -67,6 +67,10 @@
   function wake(){ if(ENG.ctx && ENG.ctx.state!=='running') ENG.ctx.resume(); const bs=[ENG.rbed, ENG.lbed].concat(ENG.mbeds?Object.keys(ENG.mbeds).map(function(k){ return ENG.mbeds[k]; }):[]); bs.forEach(function(B){ if(B && B.cur>=0){ const el=B.v[B.cur].el; const p=el.play(); if(p&&p.catch) p.catch(function(){}); B.paused=false; } }); }
   function power(on){ engineStart(); wake(); manual(); ENG.on=on; $('power').textContent=on?'멈춤':'틀기'; $('power').classList.toggle('go', !on); tick(); }
   $('power').onclick=function(){ power(!ENG.on); };
+  /* 운영 시간 상관없이: 쉬는 날, 야간, 운영 시간 밖에도 소리 남(들어 보기용). 이 기기에 남음 */
+  try{ UI.always=localStorage.getItem('sw_always')==='1'; }catch(err){} if(params.get('always')==='1') UI.always=true; $('always').checked=UI.always;
+  function alwaysSet(on){ manual(); UI.always=!!on; $('always').checked=UI.always; try{ localStorage.setItem('sw_always', UI.always?'1':'0'); }catch(err){} tick(); }
+  $('always').onchange=function(){ alwaysSet(this.checked); };
   $('ref').onclick=function(){ manual(); UI.ref=!UI.ref; this.classList.toggle('on', UI.ref); if(UI.ref && !ENG.on) power(true); tick(); };
   /* 재료 */
   $('pickDir').onclick=function(){ $('dir').click(); };
@@ -202,7 +206,7 @@
   let bc=null; try{ bc=new BroadcastChannel('sumwave'); bc.onmessage=function(e){ const d=e.data||{}; if(d.set) apiSet(d.set); if(d.get) bc.postMessage({status:status()}); }; }catch(err){}
   function statusEmit(){ if(inSet) return; const st=status(); const k=JSON.stringify(st); if(k===lastStat) return; lastStat=k; listeners.forEach(function(f){ try{ f(st); }catch(err){} }); if(window.parent!==window){ try{ window.parent.postMessage({sumwaveStatus:st}, '*'); }catch(err){} } if(bc){ try{ bc.postMessage({status:st}); }catch(err){} } }
   function apiSet(o){ if(!o || typeof o!=='object') return status(); inSet=true; try{ apiSet1(o); } finally { inSet=false; } manual(); tick(); return status(); }
-  function apiSet1(o){ if(o.space) placeSet(o.space); if(o.weather && RULES.weather[o.weather]){ $('weather').querySelector('[data-v="'+o.weather+'"]').click(); } if(o.crowd && /^(quiet|normal|busy)$/.test(o.crowd)) crowdSet(o.crowd);
+  function apiSet1(o){ if(o.space) placeSet(o.space); if(typeof o.always==='boolean') alwaysSet(o.always); if(o.weather && RULES.weather[o.weather]){ $('weather').querySelector('[data-v="'+o.weather+'"]').click(); } if(o.crowd && /^(quiet|normal|busy)$/.test(o.crowd)) crowdSet(o.crowd);
     if(o.strength && RULES.refresh.strength[o.strength]) $('strength').querySelector('[data-v="'+o.strength+'"]').click(); if(o.combo && RULES.sumwave.combos.some(function(c){ return c.id===o.combo; })){ UI.combo=o.combo; $('combo').value=o.combo; }
     if(o.roomLen && [600,1200,2400].indexOf(+o.roomLen)>=0){ UI.roomLen=+o.roomLen; $('roomLen').value=String(o.roomLen); }
     if(o.layers && typeof o.layers==='object'){ Object.keys(o.layers).forEach(function(k){ if(k in UI.layers) UI.layers[k]=!!o.layers[k]; }); layersSave(); layerBoxes(); }
