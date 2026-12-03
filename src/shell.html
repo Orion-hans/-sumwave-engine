@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1f5f8b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>숨웨이브 엔진</title>
+<style>
+:root{ --bg:#f6f5f1; --card:#ffffff; --ink:#1c1d1f; --sub:#6b6e75; --line:#dcdad3; --acc:#1f5f8b; --accbg:#e8f0f6; }
+@media (prefers-color-scheme: dark){ :root{ --bg:#15171a; --card:#1e2125; --ink:#e9eaec; --sub:#9a9ea6; --line:#33373d; --acc:#7fb6dc; --accbg:#1f2c37; } }
+*{ box-sizing:border-box; }
+body{ margin:0; background:var(--bg); color:var(--ink); font:15px/1.6 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR",sans-serif; }
+main{ max-width:920px; margin:0 auto; padding:26px 16px 80px; }
+h1{ font-size:22px; margin:0 0 2px; } .lead{ color:var(--sub); font-size:13.5px; margin:0 0 20px; }
+section{ background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px 18px; margin:0 0 14px; }
+h2{ font-size:14px; margin:0 0 10px; color:var(--sub); font-weight:600; } h3{ font-size:14px; margin:18px 0 6px; }
+.row{ display:flex; flex-wrap:wrap; gap:10px 16px; align-items:center; } .col{ display:flex; flex-direction:column; gap:4px; font-size:13px; color:var(--sub); }
+select,input[type=text],input[type=number],input[type=date],input[type=time]{ font:inherit; color:inherit; background:transparent; border:1px solid var(--line); border-radius:9px; padding:6px 10px; }
+input[type=number]{ width:80px; }
+button{ font:inherit; color:inherit; background:transparent; border:1px solid var(--line); border-radius:9px; padding:7px 14px; cursor:pointer; }
+button.go{ background:var(--acc); border-color:var(--acc); color:#fff; font-weight:600; } @media (prefers-color-scheme: dark){ button.go{ color:#10151a; } }
+button.on{ background:var(--accbg); border-color:var(--acc); color:var(--acc); }
+.seg{ display:inline-flex; flex-wrap:wrap; gap:6px; }
+table{ width:100%; border-collapse:collapse; font-size:14px; } th,td{ text-align:left; padding:6px 8px; border-top:1px solid var(--line); vertical-align:top; } th{ color:var(--sub); font-weight:500; font-size:12.5px; border-top:0; }
+.sum td:first-child{ white-space:nowrap; color:var(--sub); width:90px; }
+.k{ color:var(--sub); font-size:12.5px; } .num{ font-variant-numeric:tabular-nums; } .big{ font-size:26px; font-weight:650; line-height:1.2; }
+.lay{ display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; padding:5px 0; } .lay .ck{ min-width:250px; } .seg button .k{ margin-left:2px; } .lay input[type=range]{ width:150px; }
+.ck{ display:flex; align-items:center; gap:6px; }
+.now{ display:flex; flex-wrap:wrap; gap:18px; align-items:center; justify-content:space-between; }
+#breath{ display:flex; align-items:center; gap:10px; } #breathDot{ width:44px; height:44px; border-radius:50%; background:var(--acc); transform:scale(.55); transition:transform .25s linear; }
+.bar{ height:6px; background:var(--line); border-radius:3px; overflow:hidden; flex:1; min-width:120px; } .bar i{ display:block; height:100%; width:0; background:var(--acc); }
+.scroll{ overflow-x:auto; } details summary{ cursor:pointer; color:var(--sub); font-size:14px; }
+[hidden]{ display:none !important; }
+#sceneBar{ position:relative; display:flex; height:26px; border-radius:7px; overflow:hidden; border:1px solid var(--line); font-size:12px; } #sceneBar i{ font-style:normal; display:flex; align-items:center; justify-content:center; color:var(--sub); border-right:1px solid var(--line); } #sceneBar i:last-of-type{ border-right:0; } #sceneBar i.on{ background:var(--accbg); color:var(--acc); font-weight:600; } #sceneNow{ position:absolute; top:0; bottom:0; width:2px; background:var(--acc); }
+#autoMsg{ position:fixed; left:0; right:0; top:0; padding:14px; text-align:center; background:var(--acc); color:#fff; font-weight:600; z-index:9; }
+textarea,#revNote{ font:inherit; color:inherit; background:transparent; border:1px solid var(--line); border-radius:9px; padding:6px 10px; min-width:240px; flex:1; }
+code{ font-size:12.5px; }
+ol{ margin:4px 0 0 18px; padding:0; font-size:14px; }
+.hdr{ display:flex; justify-content:space-between; align-items:flex-start; gap:12px; } .hdr button{ font-size:13px; padding:5px 12px; }
+#adminSec{ display:none; } body.admin #adminSec{ display:block; } body.admin main > section:not(#nowSec):not(#adminSec):not(#placeSec){ display:none; } body.admin #why, body.admin #events, body.admin .lead{ display:none; }
+.big3{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; } .big3 button{ font-size:22px; padding:22px 8px; border-radius:14px; }
+.tm input[type=time]{ width:120px; } .ev{ display:flex; gap:10px; align-items:center; padding:4px 0; border-top:1px solid var(--line); } .ev button{ padding:3px 10px; font-size:13px; }
+</style>
+</head>
+<body data-place="public">
+<div id="autoMsg" hidden>화면을 한 번 누르면 소리가 남</div>
+<main>
+<div class="hdr"><h1>숨웨이브 엔진</h1><button type="button" id="adminGo">관리자 화면</button></div>
+<p class="lead">입력을 읽고 규칙대로 소리를 조립해 끝없이 트는 틀. 재료가 없는 자리는 임시 소리</p>
+
+<section id="placeSec">
+  <div class="seg" id="place"></div>
+</section>
+
+<section id="nowSec">
+  <div class="now">
+    <div><div id="nowHead"></div></div>
+    <div id="breath"><div id="breathDot"></div><span class="num" id="breathTxt"></span></div>
+    <button type="button" class="go" id="power">틀기</button>
+  </div>
+  <div class="k num" id="meter" style="margin-top:8px"></div>
+  <div class="scroll" id="why" style="margin-top:10px"></div>
+  <div id="events" style="margin-top:8px"></div>
+</section>
+
+<section id="adminSec">
+  <div data-only="public"><h2>지금 붐빔</h2>
+  <div class="big3" id="crowdA"></div></div>
+  <div data-only="refresh"><h2>장면 세기</h2>
+  <div class="big3" id="strengthA"></div></div>
+  <p class="k num" id="adminMsg" style="margin:10px 0 0"></p>
+</section>
+
+<section>
+  <h2>입력</h2>
+  <div class="row">
+    <div class="col">날씨<div class="seg" id="weather"></div></div>
+    <div class="col" data-only="public">붐빔<div class="seg" id="crowd"></div></div>
+    <div class="col" data-only="refresh">장면 세기<div class="seg" id="strength"></div></div>
+  </div>
+  <div class="row" style="margin-top:12px">
+    <div class="col">시각<div class="seg"><button type="button" id="clockNow" class="on">지금</button><button type="button" id="clockSim">직접</button></div></div>
+    <div class="col">날짜<input type="date" id="simDate"></div>
+    <div class="col">시작 시각<input type="time" id="simTime"></div>
+    <div class="col">흐르는 속도<div class="seg" id="speed"></div></div>
+  </div>
+  <div data-only="refresh" style="margin-top:14px"><div class="col">한 시간 장면</div><div id="sceneBar" style="margin-top:4px"></div><div class="k num" id="sceneTxt" style="margin-top:6px"></div></div>
+  <div class="row" data-only="room" style="margin-top:12px">
+    <div class="col">상태<select id="combo"></select></div>
+    <div class="col">길이<select id="roomLen"><option value="600">10분</option><option value="1200">20분</option><option value="2400">40분</option></select></div>
+    <button type="button" id="roomGo">세션 시작</button>
+    <div class="bar"><i id="roomBar"></i></div>
+  </div>
+</section>
+
+<section>
+  <h2>층</h2>
+  <div id="layers"></div>
+  <div class="col" style="margin-top:10px" data-only="public room">가락 악기<div class="seg" id="insts"></div></div>
+  <p class="k" style="margin:10px 0 0">손으로 바꾼 것은 바로 반영. 시간이 흘러 바뀌는 것은 2~3분에 걸쳐 넘어감</p>
+</section>
+
+<section data-only="public lobby refresh">
+  <h2>운영</h2>
+  <div data-only="refresh"><div class="row"><div class="col">리프레시룸 시작<input type="time" id="rfFrom"></div><div class="col">끝<input type="time" id="rfTo"></div><label class="ck"><input type="checkbox" id="rfDayOff"> 쉬는 날에도 끔</label><span class="k" id="rfMsg"></span></div></div>
+  <div data-only="public lobby">
+  <div class="row">
+    <label class="ck"><input type="checkbox" id="opWeekend"> 주말에 끔</label>
+    <label class="ck"><input type="checkbox" id="opHoliday"> 공휴일에 끔</label>
+    <label class="ck"><input type="checkbox" id="opEvent"> 적어 둔 날에 끔</label>
+  </div>
+  <h3>시간대</h3>
+  <div class="scroll tm" id="opModes"></div>
+  <div class="row" style="margin-top:8px"><button type="button" id="opModesReset">처음 값으로</button><span class="k" id="opModesMsg"></span></div>
+  <h3>쉬는 날 적기</h3>
+  <div class="row"><div class="col">날짜<input type="date" id="evDate"></div><div class="col">까닭<input type="text" id="evName" value="1층 공연"></div><button type="button" id="evAdd">적기</button></div>
+  <div id="evList" style="margin-top:8px"></div>
+  <p class="k" style="margin:10px 0 0">공휴일 표는 2026, 2027년(대체공휴일, 선거일 포함). 임시공휴일과 그 뒤 해의 공휴일은 여기에 적음. 로비도 이 시간대와 쉬는 날을 따름. 고친 것은 이 컴퓨터에 남음</p>
+  </div>
+</section>
+
+<section>
+  <h2>재료</h2>
+  <div class="row"><button type="button" id="pickDir">재료 폴더 고르기</button><input type="file" id="dir" webkitdirectory multiple hidden><span class="k" id="matMsg">재료 폴더를 고름. 안 이름: 자연/물, 비, 바람, 눈바람, 모닥불, 바다, 숲새, 물속, 풀벌레. 신호/새, 개구리, 낙엽, 심장 같은 갈래 이름. 숨웨이브/드론, 스웰, 패드. 멜로디/피아노_음판 같은 악기 이름. 편종. 로비/아침, 점심, 오후, 저녁. 크기.json</span></div>
+  <div class="row" style="margin-top:10px"><button type="button" id="opfsSave" disabled>고른 재료를 이 기기에 저장</button><button type="button" id="opfsClear">이 기기 저장분 지우기</button><span class="k" id="opfsState"></span><span class="k" id="opfsMsg"></span></div>
+  <div class="k" id="sizeMsg" style="margin-top:6px"></div>
+  <div class="scroll" id="matT" style="margin-top:10px"></div>
+  <div class="row" style="margin-top:12px"><div class="col">중심음<select id="key"></select></div><div class="col">음계 틀<select id="frame"><option value="0,3,5,7,10">단 5음 (0 3 5 7 10)</option><option value="0,2,5,7,10">정악 계면 (0 2 5 7 10)</option><option value="0,2,5,7,9">정악 평조 (0 2 5 7 9)</option></select></div><div class="col">조율 (센트)<input type="number" id="cents" min="-50" max="50" step="1" value="0"></div><div class="col">기준 (dBA)<input type="number" id="calib" min="30" max="80" step="0.5"></div><button type="button" id="ref">기준 소리 틀기</button><span class="k">기준 소리를 틀고 소음계로 잰 값을 적으면 목표 dBA 에 맞춰 냄</span></div>
+  <div class="row" style="margin-top:12px"><button type="button" id="dlSheet">음판 MIDI 받기 (피아노, 하프, 가야금, 거문고, 양금)</button><button type="button" id="dlSaeng">생황 구절 MIDI 받기</button><span class="k">로직에서 패치를 걸고 트랙마다 통째로 바운스해 멜로디 폴더에 넣음. 엔진이 칸마다 잘라 씀</span></div>
+</section>
+
+<section>
+  <h2>들어 보고 적기</h2>
+  <div class="row"><input type="text" id="revNote" placeholder="고칠 점 (예: 우주 장면이 너무 큼)"><button type="button" id="revGood">좋음</button><button type="button" id="revFix">고침</button><button type="button" id="revJson">받기 (JSON)</button><span class="k" id="revN"></span></div>
+  <p class="k" style="margin:6px 0 0">누른 순간의 자리, 장면, 자연음, 효과, 방금 난 소리가 같이 적힘</p>
+  <div id="revList" style="margin-top:8px"></div>
+</section>
+
+<section>
+  <h2>재생 기록</h2>
+  <div class="row"><button type="button" id="logCsv">기록 받기 (CSV)</button><button type="button" id="logClear">기록 비우기</button><span class="k" id="logMsg"></span></div>
+  <details style="margin-top:10px"><summary>다른 프로그램과 잇기</summary><div class="k" style="margin-top:8px; line-height:1.8">
+  주소 뒤 값: <code>?space=refresh&amp;weather=rain&amp;strength=strong&amp;autostart=1</code> (space: public, refresh, room, lobby. weather: clear, cloudy, rain, snow, wind. crowd: quiet, normal, busy. admin=1)<br>
+  같은 창: <code>Sumwave.set({space:'refresh', weather:'snow', power:true})</code>, <code>Sumwave.get()</code>, <code>Sumwave.on(function(st){ })</code><br>
+  iframe 으로 넣은 곳: <code>frame.contentWindow.postMessage({sumwave:{weather:'rain'}}, '*')</code>. 바뀔 때마다 부모 창에 <code>{sumwaveStatus:{...}}</code><br>
+  같은 컴퓨터 다른 탭: <code>new BroadcastChannel('sumwave').postMessage({set:{crowd:'busy'}})</code>, 상태는 <code>{status:{...}}</code> 로 옴<br>
+  set 에 넣는 것: space, weather, crowd, strength, power, layers, combo, roomLen, roomStart, admin</div></details>
+</section>
+
+<section>
+  <details><summary>규칙표</summary><div class="scroll" id="rules"></div></details>
+</section>
+</main>
+<script>
+/*__JS__*/
+</script>
+<script>
+if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(function(){});
+</script>
+</body>
+</html>
