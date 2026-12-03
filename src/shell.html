@@ -42,6 +42,7 @@ table{ width:100%; border-collapse:collapse; font-size:14px; } th,td{ text-align
 #dayLeg{ display:flex; flex-wrap:wrap; gap:4px 12px; margin-top:5px; } #dayLeg span{ display:inline-flex; align-items:center; gap:4px; } #dayLeg i{ display:inline-block; width:12px; height:10px; border-radius:2px; }
 #previewMsg{ margin-top:8px; font-size:13px; padding:4px 10px; }
 body.admin #daySec{ display:block; }
+#newVer{ position:fixed; left:12px; right:12px; bottom:12px; padding:14px; border-radius:12px; background:var(--acc); border-color:var(--acc); color:#fff; font-weight:600; z-index:9; }
 #autoMsg{ position:fixed; left:0; right:0; top:0; padding:14px; text-align:center; background:var(--acc); color:#fff; font-weight:600; z-index:9; }
 textarea,#revNote{ font:inherit; color:inherit; background:transparent; border:1px solid var(--line); border-radius:9px; padding:6px 10px; min-width:240px; flex:1; }
 code{ font-size:12.5px; }
@@ -54,6 +55,7 @@ ol{ margin:4px 0 0 18px; padding:0; font-size:14px; }
 </head>
 <body data-place="public">
 <div id="autoMsg" hidden>화면을 한 번 누르면 소리가 남</div>
+<button type="button" id="newVer" hidden>새 판이 나왔어요. 누르면 새로 열림</button>
 <main>
 <div class="hdr"><h1>숨웨이브 엔진</h1><button type="button" id="adminGo">관리자 화면</button></div>
 

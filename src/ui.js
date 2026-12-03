@@ -219,6 +219,10 @@
   if(params.get('autostart')==='1'){ power(true); const kick=function(){ if(ENG.ctx && ENG.ctx.state==='suspended') ENG.ctx.resume(); [ENG.rbed, ENG.lbed].forEach(function(B){ if(B && B.paused===false && B.cur>=0) B.v[B.cur].el.play().catch(function(){}); }); if(ENG.mbeds) Object.keys(ENG.mbeds).forEach(function(k){ const B=ENG.mbeds[k]; if(B.cur>=0 && !B.paused) B.v[B.cur].el.play().catch(function(){}); }); };
     document.addEventListener('pointerdown', kick); document.addEventListener('keydown', kick); setTimeout(function(){ if(ENG.ctx && ENG.ctx.state!=='running') $('autoMsg').hidden=false; }, 1500); }
   setInterval(function(){ if(ENG.ctx && ENG.ctx.state==='running') $('autoMsg').hidden=true; }, 1000);
+  /* 새 판 알림: 5분마다 사이트의 판 번호를 보고 다르면 아래 띠. 누르면 새로 엶(틀던 자리와 설정은 이 기기에 남아 있음) */
+  function verCheck(){ if(!/^https?:$/.test(location.protocol)) return; fetch('./index.html?v='+Date.now(), {cache:'no-store'}).then(function(r){ return r.ok?r.text():''; }).then(function(t){ const m=t.match(/version:'([0-9a-f]{8})'/); if(m && m[1]!==window.Sumwave.version) $('newVer').hidden=false; }).catch(function(){}); }
+  $('newVer').onclick=function(){ const u=new URL(location.href); if(ENG.on) u.searchParams.set('autostart','1'); location.replace(u.toString()); };
+  setTimeout(verCheck, 20000); setInterval(verCheck, 300000);
   /* 초기화: 층 켬 끔과 크기, 가락 악기, 입력(날씨 붐빔 세기 호흡 스웰)을 처음 값으로. 운영 시간표는 그대로 */
   function resetAll(){ manual(); Object.keys(LAYBY).forEach(function(k){ LAYBY[k]=JSON.parse(JSON.stringify(LAYDEF[k])); }); UI.layers=LAYBY[UI.place]; Object.keys(ENG.trims).forEach(function(k){ ENG.trims[k]=0; });
     UI.insts=RULES.melody.insts.slice(); ENG.instOff={}; ENG.gkLeft=0; UI.breathKey='auto'; UI.swell='auto'; UI.combo='BalanceB'; UI.weather='clear';

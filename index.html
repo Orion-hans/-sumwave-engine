@@ -42,6 +42,7 @@ table{ width:100%; border-collapse:collapse; font-size:14px; } th,td{ text-align
 #dayLeg{ display:flex; flex-wrap:wrap; gap:4px 12px; margin-top:5px; } #dayLeg span{ display:inline-flex; align-items:center; gap:4px; } #dayLeg i{ display:inline-block; width:12px; height:10px; border-radius:2px; }
 #previewMsg{ margin-top:8px; font-size:13px; padding:4px 10px; }
 body.admin #daySec{ display:block; }
+#newVer{ position:fixed; left:12px; right:12px; bottom:12px; padding:14px; border-radius:12px; background:var(--acc); border-color:var(--acc); color:#fff; font-weight:600; z-index:9; }
 #autoMsg{ position:fixed; left:0; right:0; top:0; padding:14px; text-align:center; background:var(--acc); color:#fff; font-weight:600; z-index:9; }
 textarea,#revNote{ font:inherit; color:inherit; background:transparent; border:1px solid var(--line); border-radius:9px; padding:6px 10px; min-width:240px; flex:1; }
 code{ font-size:12.5px; }
@@ -54,6 +55,7 @@ ol{ margin:4px 0 0 18px; padding:0; font-size:14px; }
 </head>
 <body data-place="public">
 <div id="autoMsg" hidden>화면을 한 번 누르면 소리가 남</div>
+<button type="button" id="newVer" hidden>새 판이 나왔어요. 누르면 새로 열림</button>
 <main>
 <div class="hdr"><h1>숨웨이브 엔진</h1><button type="button" id="adminGo">관리자 화면</button></div>
 
@@ -1326,12 +1328,16 @@ function lgTick(S, now, on){ const G=RULES.lobbyGen; const L=ENG.lg||(ENG.lg={})
     if(o.roomStart===true && UI.place==='room' && UI.roomStart==null) $('roomGo').click(); if(o.roomStart===false && UI.roomStart!=null) $('roomGo').click();
     if(typeof o.power==='boolean' && o.power!==ENG.on) power(o.power); if(typeof o.admin==='boolean') adminView(o.admin); }
   window.addEventListener('message', function(e){ const d=e.data; if(!d || typeof d!=='object') return; const o=d.sumwave||(d.type==='sumwave'?d.set:null); if(o){ const st=apiSet(o); try{ if(e.source) e.source.postMessage({sumwaveStatus:st}, e.origin==='null'?'*':e.origin); }catch(err){} } });
-  window.Sumwave={ set:apiSet, get:status, on:function(f){ if(typeof f==='function') listeners.push(f); return function(){ const i=listeners.indexOf(f); if(i>=0) listeners.splice(i,1); }; }, rules:RULES, version:'e5a0187e' };
+  window.Sumwave={ set:apiSet, get:status, on:function(f){ if(typeof f==='function') listeners.push(f); return function(){ const i=listeners.indexOf(f); if(i>=0) listeners.splice(i,1); }; }, rules:RULES, version:'04d40c20' };
   /* 저절로 틀기(?autostart=1). 키오스크 크롬은 --autoplay-policy=no-user-gesture-required */
   if(params.get('admin')==='1') adminView(true);
   if(params.get('autostart')==='1'){ power(true); const kick=function(){ if(ENG.ctx && ENG.ctx.state==='suspended') ENG.ctx.resume(); [ENG.rbed, ENG.lbed].forEach(function(B){ if(B && B.paused===false && B.cur>=0) B.v[B.cur].el.play().catch(function(){}); }); if(ENG.mbeds) Object.keys(ENG.mbeds).forEach(function(k){ const B=ENG.mbeds[k]; if(B.cur>=0 && !B.paused) B.v[B.cur].el.play().catch(function(){}); }); };
     document.addEventListener('pointerdown', kick); document.addEventListener('keydown', kick); setTimeout(function(){ if(ENG.ctx && ENG.ctx.state!=='running') $('autoMsg').hidden=false; }, 1500); }
   setInterval(function(){ if(ENG.ctx && ENG.ctx.state==='running') $('autoMsg').hidden=true; }, 1000);
+  /* 새 판 알림: 5분마다 사이트의 판 번호를 보고 다르면 아래 띠. 누르면 새로 엶(틀던 자리와 설정은 이 기기에 남아 있음) */
+  function verCheck(){ if(!/^https?:$/.test(location.protocol)) return; fetch('./index.html?v='+Date.now(), {cache:'no-store'}).then(function(r){ return r.ok?r.text():''; }).then(function(t){ const m=t.match(/version:'([0-9a-f]{8})'/); if(m && m[1]!==window.Sumwave.version) $('newVer').hidden=false; }).catch(function(){}); }
+  $('newVer').onclick=function(){ const u=new URL(location.href); if(ENG.on) u.searchParams.set('autostart','1'); location.replace(u.toString()); };
+  setTimeout(verCheck, 20000); setInterval(verCheck, 300000);
   /* 초기화: 층 켬 끔과 크기, 가락 악기, 입력(날씨 붐빔 세기 호흡 스웰)을 처음 값으로. 운영 시간표는 그대로 */
   function resetAll(){ manual(); Object.keys(LAYBY).forEach(function(k){ LAYBY[k]=JSON.parse(JSON.stringify(LAYDEF[k])); }); UI.layers=LAYBY[UI.place]; Object.keys(ENG.trims).forEach(function(k){ ENG.trims[k]=0; });
     UI.insts=RULES.melody.insts.slice(); ENG.instOff={}; ENG.gkLeft=0; UI.breathKey='auto'; UI.swell='auto'; UI.combo='BalanceB'; UI.weather='clear';
