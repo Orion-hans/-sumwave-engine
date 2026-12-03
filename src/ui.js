@@ -3,7 +3,10 @@
   const UI={breathKey:'auto', swell:'auto', place:'public', weather:'clear', crowd:'normal', strength:'normal', layers:null, insts:RULES.melody.insts.slice(), clock:'now', simBase:null, simAt:0, speed:1, combo:'BalanceB', roomLen:600, roomStart:null, ref:false};
   /* 자리마다 층 켬 끔 */
   const LAYBY={ public:{nature:true, fire:false, signal:true, chime:true, sumwave:false, gugak:false}, room:{nature:true, fire:false, sumwave:true, motion:true, points:true, gugak:true, wfx:true}, refresh:{nature:true, sumwave:true, motion:true, points:true, handpan:true, signal:true, chime:true, scene:true, heart:true, wfx:true}, lobby:{gen:true, nature:true, sumwave:true, motion:true, music:false, chime:false} };
-  const LAYKO={nature:'자연음 바탕', fire:'모닥불', signal:'신호음', chime:'정시 편종', sumwave:'숨웨이브 바탕 (드론, 숨 스웰)', gugak:'가락 구절', wfx:'날씨 효과 (먹먹, 우주, 뒤틀림)', handpan:'핸드팬', scene:'매시 장면 (먹먹, 우주, 뒤틀림)', heart:'심장 소리 (먹먹 장면)', music:'로비 곡 폴더 (형이 만든 곡)', gen:'지어 트는 음악 (화성, 가락, 현, 베이스, 하프)', motion:'앰비언트 움직임 (숨 따라 열리는 필터, 좌우 흐름)', points:'곁 포인트 (싱잉볼, 풍경, 종, 팀파니, 방향, 하프)'};
+  const LAYKO={nature:'자연음', fire:'모닥불', signal:'신호음 (새, 물방울 같은 짧은 소리)', chime:'정시 편종', sumwave:'숨웨이브 (드론, 숨 스웰)', gugak:'가락', wfx:'날씨 효과 (먹먹, 우주, 뒤틀림)', handpan:'핸드팬', scene:'매시 장면 (먹먹, 우주, 뒤틀림)', heart:'심장 소리 (먹먹 장면)', music:'로비 곡 폴더', gen:'지어 트는 음악', motion:'앰비언트 움직임 (숨 따라 열리는 필터, 좌우 흐름)', points:'곁 울림 (숨 자리에 놓는 울림 악기)'};
+  /* 화면에 보이는 층: 자리마다 손댈 일이 있는 것만. 나머지(움직임, 날씨 효과, 장면, 심장)는 늘 켜 둠 */
+  const LAYSHOW={ public:['nature','sumwave','gugak','signal','chime','fire'], room:['nature','sumwave','gugak','points','fire'], refresh:['nature','sumwave','handpan','points','signal','chime'], lobby:['gen','nature','sumwave','music'] };
+  const LAYDEF=JSON.parse(JSON.stringify(LAYBY));
   const TRIMOF={music:'lobby', scene:null, wfx:null, motion:null};
   const params=new URLSearchParams(location.search);
   try{ const o=JSON.parse(localStorage.getItem('sw_layers')||'null'); if(o) Object.keys(LAYBY).forEach(function(k){ if(o[k]) Object.keys(LAYBY[k]).forEach(function(x){ if(typeof o[k][x]==='boolean') LAYBY[k][x]=o[k][x]; }); }); const sp=localStorage.getItem('sw_space'); if(LAYBY[sp]) UI.place=sp; const st=localStorage.getItem('sw_strength'); if(RULES.refresh.strength[st]) UI.strength=st; }catch(err){}
@@ -32,7 +35,7 @@
   const STR=Object.keys(RULES.refresh.strength).map(function(k){ return [k, RULES.refresh.strength[k].ko]; }); seg('strength', STR, UI.strength, strengthSet); seg('strengthA', STR, UI.strength, strengthSet);
   seg('weather', Object.keys(RULES.weather).map(function(k){ return [k, RULES.weather[k].ko]; }), UI.weather, function(v){ manual(); UI.weather=v; tick(); });
   seg('speed', [['1','실제 속도'],['60','60배'],['600','600배']], '1', function(v){ const d=simDate(); UI.speed=+v; ENG.speed=+v; if(UI.clock==='sim'){ UI.simBase=d; UI.simAt=performance.now(); } tick(); });
-  function layerBoxes(){ $('layers').innerHTML=Object.keys(UI.layers).map(function(k){ const tk=(k in TRIMOF)?TRIMOF[k]:k; const tv=tk?ENG.trims[tk]:0; return '<div class="lay"><label class="ck"><input type="checkbox" data-l="'+k+'"'+(UI.layers[k]?' checked':'')+'> '+LAYKO[k]+'</label>'+(tk?'<input type="range" min="-12" max="12" step="1" value="'+tv+'" data-t="'+tk+'"><span class="num k" data-tv="'+tk+'">'+(tv>0?'+':'')+tv+' dB</span>':'')+'</div>'; }).join(''); }
+  function layerBoxes(){ $('layers').innerHTML=(LAYSHOW[UI.place]||Object.keys(UI.layers)).filter(function(k){ return k in UI.layers; }).map(function(k){ const tk=(k in TRIMOF)?TRIMOF[k]:k; const tv=tk?ENG.trims[tk]:0; return '<div class="lay"><label class="ck"><input type="checkbox" data-l="'+k+'"'+(UI.layers[k]?' checked':'')+'> '+LAYKO[k]+'</label>'+(tk?'<input type="range" min="-12" max="12" step="1" value="'+tv+'" data-t="'+tk+'"><span class="num k" data-tv="'+tk+'">'+(tv>0?'+':'')+tv+' dB</span>':'')+'</div>'; }).join(''); }
   layerBoxes();
   function instChips(){ const all=RULES.melody.insts.slice(); if(ENG.real&&ENG.real.mel) Object.keys(ENG.real.mel).forEach(function(k){ if(all.indexOf(k)<0) all.push(k); }); ENG.instOff=ENG.instOff||{};
     $('insts').innerHTML=all.map(function(k){ const on=(RULES.melody.insts.indexOf(k)>=0)?(UI.insts.indexOf(k)>=0):!ENG.instOff[k]; const n=(ENG.real&&ENG.real.mel&&ENG.real.mel[k])?ENG.real.mel[k].length:0; return '<button type="button" data-i="'+esc(k)+'"'+(on?' class="on"':'')+'>'+esc(k)+(n?' <span class="k">'+n+'</span>':'')+'</button>'; }).join(''); }
@@ -212,5 +215,13 @@
   if(params.get('autostart')==='1'){ power(true); const kick=function(){ if(ENG.ctx && ENG.ctx.state==='suspended') ENG.ctx.resume(); [ENG.rbed, ENG.lbed].forEach(function(B){ if(B && B.paused===false && B.cur>=0) B.v[B.cur].el.play().catch(function(){}); }); if(ENG.mbeds) Object.keys(ENG.mbeds).forEach(function(k){ const B=ENG.mbeds[k]; if(B.cur>=0 && !B.paused) B.v[B.cur].el.play().catch(function(){}); }); };
     document.addEventListener('pointerdown', kick); document.addEventListener('keydown', kick); setTimeout(function(){ if(ENG.ctx && ENG.ctx.state!=='running') $('autoMsg').hidden=false; }, 1500); }
   setInterval(function(){ if(ENG.ctx && ENG.ctx.state==='running') $('autoMsg').hidden=true; }, 1000);
+  /* 초기화: 층 켬 끔과 크기, 가락 악기, 입력(날씨 붐빔 세기 호흡 스웰)을 처음 값으로. 운영 시간표는 그대로 */
+  function resetAll(){ manual(); Object.keys(LAYBY).forEach(function(k){ LAYBY[k]=JSON.parse(JSON.stringify(LAYDEF[k])); }); UI.layers=LAYBY[UI.place]; Object.keys(ENG.trims).forEach(function(k){ ENG.trims[k]=0; });
+    UI.insts=RULES.melody.insts.slice(); ENG.instOff={}; ENG.gkLeft=0; UI.breathKey='auto'; UI.swell='auto'; UI.combo='BalanceB'; UI.weather='clear';
+    try{ ['sw_layers','sw_trims','sw_strength','sw_crowd'].forEach(function(k){ localStorage.removeItem(k); }); }catch(err){}
+    const on=function(id, v){ const el=$(id); if(el) el.querySelectorAll('button').forEach(function(q){ q.classList.toggle('on', q.dataset.v===v); }); };
+    on('weather','clear'); on('swellSeg','auto'); $('breathSel').value='auto'; if($('combo')) $('combo').value='BalanceB'; crowdSet('normal'); strengthSet('normal'); if(UI.clock!=='now') $('clockNow').onclick();
+    layerBoxes(); instChips(); tick(); $('resetMsg').textContent='처음 값으로 돌림'; setTimeout(function(){ $('resetMsg').textContent=''; }, 2500); }
+  $('resetAll').onclick=resetAll;
   window.__UI=UI; window.__tick=tick; setInterval(tick, 250); tick();
 })();

@@ -32,7 +32,7 @@ table{ width:100%; border-collapse:collapse; font-size:14px; } th,td{ text-align
 .now{ display:flex; flex-wrap:wrap; gap:18px; align-items:center; justify-content:space-between; }
 #breath{ display:flex; align-items:center; gap:10px; } #breathDot{ width:44px; height:44px; border-radius:50%; background:var(--acc); transform:scale(.55); transition:transform .25s linear; }
 .bar{ height:6px; background:var(--line); border-radius:3px; overflow:hidden; flex:1; min-width:120px; } .bar i{ display:block; height:100%; width:0; background:var(--acc); }
-.scroll{ overflow-x:auto; } details summary{ cursor:pointer; color:var(--sub); font-size:14px; }
+.scroll{ overflow-x:auto; } #more>summary{ font-size:15px; padding:6px 2px 12px; } details summary{ cursor:pointer; color:var(--sub); font-size:14px; }
 [hidden]{ display:none !important; }
 #sceneBar{ position:relative; display:flex; height:26px; border-radius:7px; overflow:hidden; border:1px solid var(--line); font-size:12px; } #sceneBar i{ font-style:normal; display:flex; align-items:center; justify-content:center; color:var(--sub); border-right:1px solid var(--line); } #sceneBar i:last-of-type{ border-right:0; } #sceneBar i.on{ background:var(--accbg); color:var(--acc); font-weight:600; } #sceneNow{ position:absolute; top:0; bottom:0; width:2px; background:var(--acc); }
 #dayBar{ position:relative; height:34px; border:1px solid var(--line); border-radius:7px; overflow:hidden; cursor:pointer; } #dayBar i{ position:absolute; top:0; height:22px; } #dayBar u{ position:absolute; bottom:1px; font-size:10.5px; text-decoration:none; color:var(--sub); transform:translateX(-50%); } #dayBar u:first-of-type{ transform:none; } #dayBar u:last-of-type{ transform:translateX(-100%); } #dayNow{ position:absolute; top:0; height:22px; width:2px; background:var(--ink); }
@@ -87,13 +87,7 @@ ol{ margin:4px 0 0 18px; padding:0; font-size:14px; }
     <div class="col" data-only="public">붐빔<div class="seg" id="crowd"></div></div>
     <div class="col" data-only="refresh">장면 세기<div class="seg" id="strength"></div></div>
     <div class="col" data-only="refresh lobby">호흡<select id="breathSel"></select></div>
-    <div class="col">숨 스웰<div class="seg" id="swellSeg"></div></div>
-  </div>
-  <div class="row" style="margin-top:12px">
-    <div class="col">시각<div class="seg"><button type="button" id="clockNow" class="on">지금</button><button type="button" id="clockSim">직접</button></div></div>
-    <div class="row" id="simBox" hidden><div class="col">날짜<input type="date" id="simDate"></div>
-    <div class="col">시작 시각<input type="time" id="simTime"></div></div>
-    <div class="col">흐르는 속도<div class="seg" id="speed"></div></div>
+    <div class="col" data-only="room refresh lobby">숨 스웰<div class="seg" id="swellSeg"></div></div>
   </div>
   <div data-only="refresh" style="margin-top:14px"><div class="col">한 시간 장면</div><div id="sceneBar" style="margin-top:4px"></div><div class="k num" id="sceneTxt" style="margin-top:6px"></div></div>
   <div class="row" data-only="room" style="margin-top:12px">
@@ -105,10 +99,21 @@ ol{ margin:4px 0 0 18px; padding:0; font-size:14px; }
 </section>
 
 <section>
-  <h2>층</h2>
+  <div class="hdr"><h2>층</h2><span class="k" id="resetMsg"></span><button type="button" id="resetAll">초기화</button></div>
   <div id="layers"></div>
   <div class="col" style="margin-top:10px" data-only="public room">가락 악기<div class="seg" id="insts"></div></div>
-  <p class="k" style="margin:10px 0 0">손으로 바꾼 것은 바로 반영. 시간이 흘러 바뀌는 것은 2~3분에 걸쳐 넘어감</p>
+  <p class="k" style="margin:10px 0 0">켜고 끄기와 크기는 바로. 시간이 흘러 바뀌는 것은 2~3분에 걸쳐 넘어감</p>
+</section>
+
+<details id="more"><summary>관리 (시각 흘려 보기, 운영 시간표, 재료, 듣고 적기, 기록, 규칙표)</summary>
+<section style="margin-top:12px">
+  <h2>시각 흘려 보기</h2>
+  <div class="row" >
+    <div class="col">시각<div class="seg"><button type="button" id="clockNow" class="on">지금</button><button type="button" id="clockSim">직접</button></div></div>
+    <div class="row" id="simBox" hidden><div class="col">날짜<input type="date" id="simDate"></div>
+    <div class="col">시작 시각<input type="time" id="simTime"></div></div>
+    <div class="col">흐르는 속도<div class="seg" id="speed"></div></div>
+  </div>
 </section>
 
 <section data-only="public lobby refresh">
@@ -161,6 +166,7 @@ ol{ margin:4px 0 0 18px; padding:0; font-size:14px; }
 <section>
   <details><summary>규칙표</summary><div class="scroll" id="rules"></div></details>
 </section>
+</details>
 </main>
 <script>
 /*__JS__*/

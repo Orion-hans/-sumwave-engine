@@ -1,6 +1,19 @@
 /* 효과 사슬, 흘려 트는 바탕(긴 녹음은 통째로 안 풀고 흘려서 틂), 리프레시룸과 로비 소리, 재료 목록 */
 /* 우주 울림: 7초, 갈수록 어두워지는 잡음 */
 function irMake(ctx, sec){ const sr=ctx.sampleRate, n=Math.floor(sec*sr); const b=ctx.createBuffer(2, n, sr); for(let c=0;c<2;c++){ const d=b.getChannelData(c); const R=rngOf(77+c*13); let lp=0, e=0; for(let i=0;i<n;i++){ const t=i/sr; const f=300+6000*Math.exp(-t/1.6); const a=1-Math.exp(-2*Math.PI*f/sr); lp+=a*((R()*2-1)-lp); const env=Math.exp(-t/(sec/5))*Math.min(1, t/0.12); d[i]=lp*env; e+=d[i]*d[i]; } const g=1/Math.sqrt(e+1e-9); for(let i=0;i<n;i++) d[i]*=g; } return b; }
+/* 가락과 울림 악기의 공간 울림. 계산으로 만든 좌우 따로 잔향(녹음된 잔향 파일은 안 씀) */
+RULES.reverb={ irs:{ room:{sec:1.3, pre:0.006, hf:5000, er:[]}, hall:{sec:2.6, pre:0.02, hf:4200, er:[]}, forest:{sec:1.9, pre:0.012, hf:3200, er:[[0.031,0.5],[0.047,0.35],[0.083,0.3],[0.121,0.22],[0.177,0.15]]} },
+  place:{ public:{ir:'hall', wet:-15}, lobby:{ir:'hall', wet:-16}, refresh:{ir:'forest', wet:-15}, room:{ir:'room', wet:-15} },
+  why:'샘플 바운스에 패치 잔향이 이미 조금 있어서 젖은 소리는 낮게. 룸은 작은 방, 공용공간과 로비는 홀, 리프레시룸은 숲(이른 메아리 몇 번)' };
+function irSpace(ctx, P){ const sr=ctx.sampleRate, n=Math.floor((P.sec+P.pre+0.2)*sr); const b=ctx.createBuffer(2, n, sr);
+  for(let c=0;c<2;c++){ const d=b.getChannelData(c); const R=rngOf(311+c*71); let lp=0, e=0; const p0=Math.floor(P.pre*sr);
+    for(let i=p0;i<n;i++){ const t=(i-p0)/sr; const f=P.hf*Math.exp(-t/(P.sec*0.45))+250; const a=1-Math.exp(-2*Math.PI*f/sr); lp+=a*((R()*2-1)-lp); d[i]=lp*Math.pow(10,-3*t/P.sec)*Math.min(1,t/0.01); }
+    P.er.forEach(function(x, q){ const k=p0+Math.floor((x[0]+(c?0.004*(q%2?1:-1):0))*sr); if(k<n) d[k]+=x[1]*(c?0.9:1); });
+    for(let i=0;i<n;i++) e+=d[i]*d[i]; const g=1/Math.sqrt(e+1e-9); for(let i=0;i<n;i++) d[i]*=g; } return b; }
+function revBuild(ctx, N){ N.rv=[0,1].map(function(){ const cv=ctx.createConvolver(); cv.normalize=false; const g=ctx.createGain(); g.gain.value=0; N.gk.connect(cv); cv.connect(g); g.connect(N.master); return {cv:cv, g:g, ir:null}; }); N.rvCur=0; }
+function revApply(S, now, off){ const N=ENG.N; if(!N.rv) return; const P=RULES.reverb.place[S.place]; if(!P) return; const A=N.rv[N.rvCur];
+  if(A.ir!==P.ir){ const B=N.rv[1-N.rvCur]; B.ir=P.ir; B.cv.buffer=(ENG.irs=ENG.irs||{})[P.ir]||(ENG.irs[P.ir]=irSpace(ENG.ctx, RULES.reverb.irs[P.ir])); A.g.gain.setTargetAtTime(0, now, 0.4); N.rvCur=1-N.rvCur; }
+  N.rv[N.rvCur].g.gain.setTargetAtTime(off?0:Math.pow(10,P.wet/20), now, 0.4); }
 function fxBuild(ctx, N){ N.fxIn=ctx.createGain(); N.tone.connect(N.fxIn);
   N.muf=ctx.createBiquadFilter(); N.muf.type='lowpass'; N.muf.frequency.value=20000; N.muf.Q.value=0.6; N.mufG=ctx.createGain(); N.fxIn.connect(N.muf); N.muf.connect(N.mufG);
   N.dry=ctx.createGain(); N.mufG.connect(N.dry); N.dry.connect(N.master);
@@ -57,8 +70,11 @@ async function ensureMel(inst){ const L=ENG.files.mel[inst]; if(!L || !L.length 
       else if(/구절판/.test(e.name)){ const ps=splitPhrases(ctx, buf, inst); ps.forEach(function(p){ p._inst=inst; (ENG.real.mel[inst]=ENG.real.mel[inst]||[]).push(p); }); }
       else { buf._inst=inst; (ENG.real.mel[inst]=ENG.real.mel[inst]||[]).push(buf); } }catch(err){ ENG.melErr=(ENG.melErr||[]).concat([e.name+' 못 읽음']); } }
   ENG.melState[inst]='done'; ENG.gkHist=[]; if(ENG.onMel) ENG.onMel(inst); }
-function melNeeded(S, lay){ if(!S || !lay) return []; const add=[]; if(lay.points && S.points) S.points.forEach(function(k){ if(ENG.files.mel[k]) add.push(k); }); if(S.chimeOn!==false && ENG.files.mel['편종']) add.push('편종');
-  let L=[]; if(S.place==='refresh') L=lay.handpan?['핸드팬']:[]; else if(S.place==='lobby') L=Object.keys(ENG.files.mel).filter(function(k){ return k!=='핸드팬'; }); else if((S.place==='public'||S.place==='room') && lay.gugak) L=(S.insts||RULES.melody.insts).concat(Object.keys(ENG.files.mel).filter(function(k){ return RULES.melody.insts.indexOf(k)<0 && k!=='핸드팬' && RULES.breathCats && !RULES.points[k]; }));
+function melNeeded(S, lay){ if(!S || !lay) return []; const add=[]; const M=RULES.melody, ORN=M.orn, ornV=Object.keys(ORN).map(function(k){ return ORN[k]; }); const side=function(k){ return ornV.indexOf(k)>=0 || (M.note[k]&&M.note[k].med); };
+  if(lay.points && S.points) S.points.forEach(function(k){ if(ENG.files.mel[k]) add.push(k); }); if(S.chimeOn!==false && ENG.files.mel['편종']) add.push('편종');
+  (RULES.marks[S.place]||[]).forEach(function(x){ if(ENG.files.mel[x.inst]) add.push(x.inst); });
+  let L=[]; if(S.place==='refresh') L=lay.handpan?['핸드팬']:[]; else if(S.place==='lobby') L=Object.keys(ENG.files.mel).filter(function(k){ return k!=='핸드팬' && !side(k); }); else if((S.place==='public'||S.place==='room') && lay.gugak) L=(S.insts||M.insts).concat(Object.keys(ENG.files.mel).filter(function(k){ return M.insts.indexOf(k)<0 && k!=='핸드팬' && !side(k) && !M.note[k] && !RULES.points[k]; }));
+  if(S.place!=='lobby') L.slice().forEach(function(k){ if(ORN[k] && ENG.files.mel[ORN[k]]) L.push(ORN[k]); });
   add.forEach(function(k){ if(L.indexOf(k)<0) L.push(k); }); return L; }
 let melQ=Promise.resolve(); function melKick(list){ list.forEach(function(inst){ if(ENG.files.mel[inst] && !ENG.melState[inst]){ ENG.melState[inst]='queued'; melQ=melQ.then(function(){ ENG.melState[inst]=null; return ensureMel(inst); }); } }); }
 
@@ -76,20 +92,31 @@ function maskEntry(k, hourKey){ const L=ENG.files.nat[k]; if(!L||!L.length) retu
 function lobbyNext(prev){ const S=ENG.st||{}; let L=ENG.files.lobby[S.slot]||[]; if(!L.length){ L=[]; Object.keys(ENG.files.lobby).forEach(function(k){ L=L.concat(ENG.files.lobby[k]); }); } if(!L.length) return null; if(L.length===1) return L[0];
   ENG.lobbyI=(ENG.lobbyI==null?Math.floor(Math.random()*L.length):ENG.lobbyI+1)%L.length; let e=L[ENG.lobbyI]; if(e===prev) e=L[(ENG.lobbyI+1)%L.length]; return e; }
 
-/* 핸드팬: 한 음씩, 음계 안에서 건너뜀 */
+/* 핸드팬 패턴. 한 마디 = 0.5초 칸 여덟, 구절 = 네 마디. 첫 칸 딩(가장 낮은 중심음), 톤필드 세 음이 칸 자리를 돌고, 빈 칸에 가장자리 탁. 구절마다 톤필드 한 음만 바뀜 */
 function hpScale(){ const H=RULES.refresh.handpan, K=ENG.key, F=ENG.frame; const sc=[]; for(let m=H.mlo;m<=H.mhi;m++) if(F.indexOf(((m-K)%12+12)%12)>=0) sc.push(m); return sc; }
-function hpNext(){ const sc=hpScale(); if(!sc.length) return null; let i=ENG.hpIdx; if(i==null || i>=sc.length){ i=Math.floor(sc.length*0.35)+Math.floor(Math.random()*3); }
-  else { const c=[]; for(let j=0;j<sc.length;j++){ const d=Math.abs(j-i); if(d>=2 && d<=5) c.push(j); } i=c.length?c[Math.floor(Math.random()*c.length)]:i; } ENG.hpIdx=i; return sc[i]; }
+function hpPhrase(t0, out, db){ const P=RULES.refresh.handpan.pat, R=Math.random, sc=hpScale(); if(!sc.length) return 4; const K=ENG.key;
+  let ding=sc[0]; for(let i=0;i<sc.length;i++){ if(((sc[i]-K)%12+12)%12===0){ ding=sc[i]; break; } }
+  const field=sc.filter(function(m){ return m>ding+2 && m<=ding+P.span; }); if(!field.length) field.push(ding+12);
+  let tf=ENG.hpField; if(!tf || tf.some(function(m){ return field.indexOf(m)<0; })){ tf=[]; const pool=field.slice(); while(tf.length<3 && pool.length){ tf.push(pool.splice(Math.floor(R()*pool.length),1)[0]); } }
+  else { const k=Math.floor(R()*tf.length); const pool=field.filter(function(m){ return tf.indexOf(m)<0; }); if(pool.length) tf[k]=pool[Math.floor(R()*pool.length)]; }
+  tf.sort(function(a,b){ return a-b; }); ENG.hpField=tf.slice();
+  const ghost=ENG.real.notes&&ENG.real.notes['핸드팬탁']&&ENG.real.notes['핸드팬탁'].length; let last=0;
+  for(let bar=0;bar<P.bars;bar++){ const tpl=P.tpl[Math.floor(R()*P.tpl.length)]; const used={0:1};
+    const tb=t0+bar*8*P.slot; playNote('핸드팬', ding, P.vel.ding+R()*0.05, tb, out, db); last=tb;
+    tpl.forEach(function(sl, q){ const m=tf[(q+bar)%tf.length]; used[sl]=1; playNote('핸드팬', m, P.vel.tone+R()*0.08, tb+sl*P.slot+(R()-0.5)*0.02, out, db); last=Math.max(last, tb+sl*P.slot); });
+    if(ghost) for(let sl=1;sl<8;sl++){ if(used[sl] || R()>P.ghostP) continue; playNote('핸드팬탁', ding+12, P.vel.ghost+R()*0.06, tb+sl*P.slot+(R()-0.5)*0.015, out, db+P.ghostDb); } }
+  ENG.counts.hp=(ENG.counts.hp||0)+1; ENG.hpWhen=(ENG.hpWhen||[]).concat([t0]).slice(-12); ENG.log.push([Date.now(), '핸드팬', NN_KO(ding)+' '+tf.map(NN_KO).join(' ')]);
+  return P.bars*8*P.slot; }
 
 /* 자리마다 소리 옮기기. engineApply 끝에서 부름 */
 function spaceApply(S, now, off, tau, dt){ const N=ENG.N, tr=ENG.trims; const quick=tau<1;
-  fxApply(off?{}:S.fx, now, quick?0.4:Math.max(2, Math.min(12, tau/4)));
+  fxApply(off?{}:S.fx, now, quick?0.05:Math.max(2, Math.min(12, tau/4)));
   /* 공용공간 바탕을 흘려 트는 녹음으로(있으면) */
   /* 리프레시룸 자연음 */
   if(!ENG.rbed){ ENG.rbed=new StreamBed(ENG.ctx, N.nat, RULES.refresh.loopXfade, natNext); ENG.lbed=new StreamBed(ENG.ctx, N.nat, RULES.lobby.xfade, lobbyNext); ENG.mbeds={}; }
   const rOn=(S.place==='refresh' || S.place==='lobby') && !off && S.natOn && hasNat(S.pool);
   if(rOn){ if(ENG.rbedKey!==S.bedKey || !ENG.rbed.entry){ const e=natPick(S.pool, S.light, S.weather); if(e){ ENG.rbed.set(e, ENG.rbed.entry?RULES.refresh.bedXfade:2); ENG.natHist=(ENG.natHist||[]).concat([e]).slice(-4); ENG.log.push([Date.now(), '자연음', e.name]); } ENG.rbedKey=S.bedKey; } }
-  ENG.rbed.to(rOn?Math.pow(10,((S.place==='lobby'?RULES.lobbyGen.nature:RULES.refresh.natDb)+tr.nature)/20):0, quick?0.4:3); ENG.rbed.tick();
+  ENG.rbed.to(rOn?Math.pow(10,((S.place==='lobby'?RULES.lobbyGen.nature:RULES.refresh.natDb)+tr.nature)/20):0, quick?0.05:3); ENG.rbed.tick();
   lgTick(S, now, S.place==='lobby' && !off && S.genOn);
   /* 공용공간과 릴렉스룸 바탕: 녹음이 있는 갈래는 흘려 틂 */
   Object.keys(RULES.masks).forEach(function(k){ const want=(S.mask&&S.mask[k])||0; const e=maskEntry(k, (S.hourKey||'')); let B=ENG.mbeds[k];
@@ -99,16 +126,14 @@ function spaceApply(S, now, off, tau, dt){ const N=ENG.N, tr=ENG.trims; const qu
   /* 로비 */
   const lOn=(S.place==='lobby') && !off && S.lobbyOn; if(lOn && !ENG.lbed.entry){ const e=lobbyNext(null); if(e){ ENG.lbed.set(e, 2); ENG.log.push([Date.now(), '로비', e.name]); } }
   if(lOn && ENG.lbed.entry && ENG.lbed.lastLogged!==ENG.lbed.entry){ ENG.lbed.lastLogged=ENG.lbed.entry; if(ENG.lbed.started>1) ENG.log.push([Date.now(), '로비', ENG.lbed.entry.name]); }
-  ENG.lbed.to(lOn?Math.pow(10,(tr.lobby||0)/20):0, quick?0.4:3); ENG.lbed.tick();
-  /* 핸드팬 */
-  if(S.place==='refresh' && !off && S.hpOn){ const H=RULES.refresh.handpan; if(!ENG.hpNext || ENG.hpNext<now-5) ENG.hpNext=now+3+Math.random()*4;
-    if(now>=ENG.hpNext-0.3){ const m=hpNext(); const when=Math.max(now+0.05, ENG.hpNext); const vel=H.vel[0]+Math.random()*(H.vel[1]-H.vel[0]); const d=playNote('핸드팬', m, vel, when, N.gk, S.hpDb-6+tr.handpan);
-      ENG.counts.hp=(ENG.counts.hp||0)+1; ENG.log.push([Date.now(), '핸드팬', NN_KO(m)]); if(!(ENG.hpLeft>0)) ENG.hpLeft=H.run[0]+Math.floor(Math.random()*(H.run[1]-H.run[0]+1)); ENG.hpLeft--;
-      const decay=Math.min(3.4, d||3); ENG.hpNext=when+decay+(ENG.hpLeft>0?H.gap[0]+Math.random()*(H.gap[1]-H.gap[0]):H.rest[0]+Math.random()*(H.rest[1]-H.rest[0])); ENG.hpWhen=(ENG.hpWhen||[]).concat([when]).slice(-12); } }
+  ENG.lbed.to(lOn?Math.pow(10,(tr.lobby||0)/20):0, quick?0.05:3); ENG.lbed.tick();
+  /* 핸드팬: 마디 패턴(딩, 톤필드 세 음, 가장자리 탁) */
+  if(S.place==='refresh' && !off && S.hpOn){ if(!ENG.hpNext || ENG.hpNext<now-5) ENG.hpNext=now+1.5;
+    if(now>=ENG.hpNext-0.5){ const when=Math.max(now+0.1, ENG.hpNext); const len=hpPhrase(when, N.gate.handpan, S.hpDb-6); const P=RULES.refresh.handpan.pat; ENG.hpNext=when+len+P.rest[0]+Math.random()*(P.rest[1]-P.rest[0]); } }
   else ENG.hpNext=0;
   /* 심장 */
   if(!off && S.heart && S.heart.env>0.01){ const L=pick('sig','heart'); if(!ENG.hbNext || ENG.hbNext<now-2) ENG.hbNext=now+0.2;
-    if(L.length && now>=ENG.hbNext-0.3){ const b=L[Math.floor(Math.random()*L.length)]; const when=Math.max(now+0.05, ENG.hbNext); oneShot(b, N.sig, when, RULES.refresh.heartDb-6+20*Math.log10(S.heart.env)+tr.heart, 0, 0); ENG.hbNext=when+60/S.heart.bpm; ENG.counts.hb=(ENG.counts.hb||0)+1; ENG.hbWhen=(ENG.hbWhen||[]).concat([when]).slice(-12); } }
+    if(L.length && now>=ENG.hbNext-0.3){ const b=L[Math.floor(Math.random()*L.length)]; const when=Math.max(now+0.05, ENG.hbNext); oneShot(b, N.gate.heart, when, RULES.refresh.heartDb-6+20*Math.log10(S.heart.env), 0, 0); ENG.hbNext=when+60/S.heart.bpm; ENG.counts.hb=(ENG.counts.hb||0)+1; ENG.hbWhen=(ENG.hbWhen||[]).concat([when]).slice(-12); } }
   else ENG.hbNext=0; }
 const NN_KO=function(m){ return ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'][((m%12)+12)%12]+(Math.floor(m/12)-1); };
 function logKeep(){ if(typeof window!=='undefined' && window.logKeepHook) window.logKeepHook(); }

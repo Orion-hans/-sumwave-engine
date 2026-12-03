@@ -37,16 +37,16 @@ function lgMelody(L, ch, ci, beat){ const G=RULES.lobbyGen, M=G.modes[L.mode], K
   const cell=RH[Math.floor(Math.random()*RH.length)]; let cur=near(L.last||((lo+hi)/2)); const notes=[]; let b=0;
   cell.forEach(function(d, k){ let st=[-1,1,-1,1,2,-2,0][Math.floor(Math.random()*7)]; if(ci===1 && k===0) st=Math.abs(st)||1; cur=Math.max(0, Math.min(sc.length-1, cur+st)); if(b%4===0 || d>=2){ let j=cur, best=-1; for(let r=0;r<4;r++){ if(j+r<sc.length && ct(sc[j+r])){ best=j+r; break; } if(j-r>=0 && ct(sc[j-r])){ best=j-r; break; } } if(best>=0) cur=best; } notes.push({b:b, d:d, m:sc[cur]}); b+=d; });
   L.last=notes[notes.length-1].m; if(ci===0) L.motif={root:ch.root, notes:notes}; return notes; }
-function lgBar(L, S, t, beat){ const G=RULES.lobbyGen, sec=G.sections[L.sec], N=ENG.N, tr=ENG.trims; const tg=tr.gen||0;
+function lgBar(L, S, t, beat){ const G=RULES.lobbyGen, sec=G.sections[L.sec], N=ENG.N, tr=ENG.trims; const tg=0;   /* 크기는 층 문에서 */
   const barIn=L.secBars-L.barLeft; const ci=Math.floor(barIn/G.chordBars)%L.prog.length; const ch=lgChord(L.mode, L.prog[ci]); const start=(barIn%G.chordBars===0); const span=G.chordBars*4*beat;
   if(!start) return;
   const db=function(x, k){ return x+20*Math.log10(Math.max(1e-3,k))+tg-6; };
   /* 끝나는 구간의 마지막 화음은 조금 길게 끌어 다음 구간과 겹침 */
-  if(sec.pad) lgVoice(ch, 50, 4).forEach(function(m){ playNote('패드', lgFit('패드', m), 0.5, t, N.gk, db(G.db.pad-3, sec.pad), span+0.6, 2.2); });
-  if(sec.str) lgVoice(ch, 62, 3).forEach(function(m){ playNote('현', lgFit('현', m), 0.5, t+0.05, N.gk, db(G.db.str-3, sec.str), span+0.4, 1.8); });
-  if(sec.bass){ const r=lgNear(ch.root, 33); playNote('베이스', lgFit('베이스', r), 0.5, t, N.gk, db(G.db.bass, sec.bass), span-0.3, 1.0); }
-  if(sec.mel){ lgMelody(L, ch, ci, beat).forEach(function(n){ const v=0.38+Math.random()*0.14+(n.d>=2?0.05:0); playNote(L.mel, n.m, v, t+n.b*beat, N.gk, db(G.db.mel, sec.mel)); }); ENG.counts.lg=(ENG.counts.lg||0)+1; }
-  if(sec.arp && Math.random()<sec.arp){ const v=lgVoice(ch, 55, 4).concat(lgVoice(ch, 67, 3)); v.forEach(function(m, q){ playNote(G.arpInst, lgFit(G.arpInst, m), 0.32+q*0.02, t+(4*beat)+q*beat/2, N.gk, db(G.db.arp, 1)); }); }
+  if(sec.pad) lgVoice(ch, 50, 4).forEach(function(m){ playNote('패드', lgFit('패드', m), 0.5, t, N.gate.gen, db(G.db.pad-3, sec.pad), span+0.6, 2.2); });
+  if(sec.str) lgVoice(ch, 62, 3).forEach(function(m){ playNote('현', lgFit('현', m), 0.5, t+0.05, N.gate.gen, db(G.db.str-3, sec.str), span+0.4, 1.8); });
+  if(sec.bass){ const r=lgNear(ch.root, 33); playNote('베이스', lgFit('베이스', r), 0.5, t, N.gate.gen, db(G.db.bass, sec.bass), span-0.3, 1.0); }
+  if(sec.mel){ lgMelody(L, ch, ci, beat).forEach(function(n){ const v=0.38+Math.random()*0.14+(n.d>=2?0.05:0); playNote(L.mel, n.m, v, t+n.b*beat, N.gate.gen, db(G.db.mel, sec.mel)); }); ENG.counts.lg=(ENG.counts.lg||0)+1; }
+  if(sec.arp && Math.random()<sec.arp){ const v=lgVoice(ch, 55, 4).concat(lgVoice(ch, 67, 3)); v.forEach(function(m, q){ playNote(G.arpInst, lgFit(G.arpInst, m), 0.32+q*0.02, t+(4*beat)+q*beat/2, N.gate.gen, db(G.db.arp, 1)); }); }
   L.chordNow=lgName(L.mode, L.prog[ci]); }
 function lgTick(S, now, on){ const G=RULES.lobbyGen; const L=ENG.lg||(ENG.lg={}); const beat=60/G.bpm, bar=4*beat;
   if(!on){ L.next=0; return; }
