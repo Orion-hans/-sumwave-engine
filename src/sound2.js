@@ -15,12 +15,13 @@ function fxApply(fx, now, tau){ const N=ENG.N; fx=fx||{}; const m=fx.muffle||0, 
   N.wG.gain.setTargetAtTime(w*0.9, now, tau); N.wDepth.gain.setTargetAtTime(w*0.006, now, tau); if(N.pDepth) N.pDepth.gain.setTargetAtTime(w*0.85, now, tau); }
 
 /* 같은 힘으로 겹치기(사인, 코사인 꼴). 가운데서 꺼지는 느낌이 없음 */
-function epRamp(p, to, t, dur, up){ const N=64, c=new Float32Array(N), from=p.value; for(let i=0;i<N;i++){ const u=i/(N-1); const w=up?Math.sin(0.5*Math.PI*u):Math.cos(0.5*Math.PI*u); c[i]=up?from+(to-from)*w:to+(from-to)*w; } p.cancelScheduledValues(t); p.setValueAtTime(from, t); try{ p.setValueCurveAtTime(c, t+0.001, Math.max(0.05,dur)); }catch(err){ p.linearRampToValueAtTime(to, t+dur); } }
+function epRamp(p, to, t, dur, up){ try{ if(p.cancelAndHoldAtTime) p.cancelAndHoldAtTime(t); else p.cancelScheduledValues(t); }catch(err){} const N=64, c=new Float32Array(N), from=p.value; for(let i=0;i<N;i++){ const u=i/(N-1); const w=up?Math.sin(0.5*Math.PI*u):Math.cos(0.5*Math.PI*u); c[i]=up?from+(to-from)*w:to+(from-to)*w; }
+  try{ p.setValueCurveAtTime(c, t+0.002, Math.max(0.05,dur)); }catch(err){ try{ p.cancelScheduledValues(0); p.setValueAtTime(from, t); p.linearRampToValueAtTime(to, t+dur); }catch(e2){} } }
 /* 흘려 트는 바탕: 소리 요소 둘을 번갈아 겹쳐 끊김 없이. 다음 곡을 고르는 함수를 주면 곡 목록처럼 넘어감 */
 function StreamBed(ctx, out, xf, nextFn){ const self=this; this.ctx=ctx; this.g=ctx.createGain(); this.g.gain.value=0; this.g.connect(out); this.xf=xf||6; this.nextFn=nextFn||null; this.cur=-1; this.entry=null; this.target=0; this.paused=true;
   this.v=[0,1].map(function(){ const el=new Audio(); el.preload='auto'; const src=ctx.createMediaElementSource(el); const g=ctx.createGain(); g.gain.value=0; src.connect(g); g.connect(self.g); return {el:el, g:g, e:null, norm:0}; }); }
 StreamBed.prototype.play=function(e, xf, randomStart){ const self=this, C=this.ctx, now=C.currentTime; const i=(this.cur+1)%2; const v=this.v[i]; const el=v.el; if(!e.url) e.url=URL.createObjectURL(e.file);
-  v.e=e; v.norm=e.norm||1; if(el.src!==e.url) el.src=e.url;
+  v.e=e; v.norm=e.norm||1; if(el.src!==e.url) el.src=e.url; el.preservesPitch=false; el.mozPreservesPitch=false; el.webkitPreservesPitch=false; el.playbackRate=e.rate||1; el.defaultPlaybackRate=e.rate||1;
   const go=function(){ try{ el.currentTime=(randomStart && el.duration>90)?Math.random()*(el.duration-60):0; }catch(err){} const p=el.play(); if(p&&p.catch) p.catch(function(){ self.blocked=true; }); };
   if(el.readyState>=1) go(); else el.addEventListener('loadedmetadata', go, {once:true});
   epRamp(v.g.gain, v.norm, now, xf, true);
@@ -39,7 +40,7 @@ StreamBed.prototype.name=function(){ return this.entry?this.entry.name:''; };
 StreamBed.prototype.pos=function(){ if(this.cur<0) return 0; return this.v[this.cur].el.currentTime||0; };
 
 /* 재료 목록: 긴 자연음과 로비 곡은 파일만 쥐고 있다가 흘려 틂. 가락 재료는 필요할 때 풂 */
-ENG.files={nat:{}, lobby:{}, mel:{}, sw:{}}; ENG.sizeTab={}; ENG.melState={};
+ENG.files={nat:{}, lobby:{}, mel:{}, sw:{}, swn:{}}; ENG.sizeTab={}; ENG.melState={};
 const NATKEY={}; Object.keys(RULES.nat).forEach(function(k){ NATKEY[RULES.nat[k]]=k; });
 function sizeKey(e){ return e.name+'|'+(e.file?e.file.size:0); }
 function sizeCache(){ try{ return JSON.parse(localStorage.getItem('sw_size')||'{}'); }catch(err){ return {}; } }
@@ -113,9 +114,11 @@ function logKeep(){ if(typeof window!=='undefined' && window.logKeepHook) window
 /* 숨웨이브 바닥(드론, 패드, 숨 스웰): 녹음 파일은 흘려 틀고, 한 파일이 끝나면 같은 갈래의 다른 파일로 겹쳐 넘어감 */
 const SWKEY={'드론':'drone','패드':'pad','스웰':'swell'};
 function swRec(k){ return !!(ENG.files.sw && ENG.files.sw[k] && ENG.files.sw[k].length); }
-function swStream(k, v, now){ ENG.swb=ENG.swb||{}; let B=ENG.swb[k]; if(!swRec(k)){ if(B) B.to(0,1); return; }
-  if(!B){ B=ENG.swb[k]=new StreamBed(ENG.ctx, k==='swell'?ENG.N.breath:ENG.N.sw, RULES.sumwave.swap.xfade, function(prev){ const L=ENG.files.sw[k]; if(L.length<2) return prev; let e=prev, guard=0; while(e===prev && guard++<20) e=L[Math.floor(Math.random()*L.length)]; ENG.log.push([Date.now(), '숨웨이브', e.name]); return e; }); }
-  if(v>0.0005 && !B.entry){ const L=ENG.files.sw[k]; const e=L[Math.floor(Math.random()*L.length)]; B.set(e, 3); ENG.log.push([Date.now(), '숨웨이브', e.name]); }
+function swStream(k, v, now){ ENG.swb=ENG.swb||{}; ENG.swPick=ENG.swPick||{}; let B=ENG.swb[k]; if(!swRec(k)){ if(B){ B.to(0,1); B.tick(); } return; }
+  const sh=((ENG.key-2+6+120)%12)-6, rate=Math.pow(2,sh/12);   /* 화음째 뽑은 옛 파일은 D. 다른 조는 높이를 옮김 */
+  if(!B){ B=ENG.swb[k]=new StreamBed(ENG.ctx, k==='swell'?ENG.N.breath:ENG.N.sw, RULES.sumwave.swap.xfade, function(prev){ const L=ENG.files.sw[k]; let e=ENG.swPick[k]; if(L.length>1){ let g=0; while(e===ENG.swPick[k] && g++<20) e=L[Math.floor(Math.random()*L.length)]; ENG.swPick[k]=e; ENG.log.push([Date.now(), '숨웨이브', e.name]); } const s2=((ENG.key-2+6+120)%12)-6; return bedWrap(e, Math.pow(2,s2/12)); }); }
+  if(!ENG.swPick[k] || ENG.files.sw[k].indexOf(ENG.swPick[k])<0){ const L=ENG.files.sw[k]; ENG.swPick[k]=L[Math.floor(Math.random()*L.length)]; }
+  if(v>0.0005) B.set(bedWrap(ENG.swPick[k], rate), B.entry?((ENG.harm&&ENG.harm.xf)||12):3);
   B.to(v, 1.5); B.tick(); }
 /* 앰비언트 움직임: 숨웨이브 바닥에 아주 느린 필터 쓸림과 좌우 흐름(공용공간은 안 씀) */
 function motionBuild(ctx, N){ N.mov=ctx.createBiquadFilter(); N.mov.type='lowpass'; N.mov.frequency.value=20000; N.mov.Q.value=0.9; N.sw.connect(N.mov); let last=N.mov;

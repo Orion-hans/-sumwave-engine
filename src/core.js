@@ -30,6 +30,7 @@ function resolve(inp){ const why=[]; const date=inp.date; const min=date.getHour
   const sun=sunTimes(date, RULES.site.lat, RULES.site.lon); const light=lightOf(min, sun); const term=solarTerm(date); const G=RULES.groups[term.group];
   const W=RULES.weather[inp.weather]||RULES.weather.clear; const L=RULES.light[light]; const crowd=inp.crowd||'normal'; const lay=inp.layers||{};
   const S={place:inp.place, min:min, sun:sun, light:light, term:term, weather:inp.weather, crowd:crowd, why:why};
+  S.harm=inp.harmLock||harmOf(date, inp.weather); S.harmNow=!!inp.harmLock; why.push(['조', harmName(S.harm)+(inp.harmLock?' (세션 시작 때 정함)':'. '+RULES.harmony.keyWhy.split('.')[0]+', '+RULES.harmony.modeWhy.split('.')[0])]);
   S.tone=Math.min(W.tone, L.tone);
   S.mask=maskMix(lay.nature?W.mask:{}, !!lay.fire);   /* 자연음 바탕을 꺼도 모닥불은 따로 켤 수 있음 */ S.hourKey=date.getFullYear()+'-'+date.getMonth()+'-'+date.getDate()+'-'+date.getHours(); S.chimeOn=!!lay.chime; S.insts=inp.insts||RULES.melody.insts;
   /* 신호음 후보 */

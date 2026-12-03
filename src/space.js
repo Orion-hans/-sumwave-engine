@@ -37,6 +37,6 @@ function lobbyState(S, inp, date, min, lay){ const why=S.why; S.mode={id:'lobby'
   if(doff || min<a || min>=b){ S.off=true; S.dba=null; S.natMul=0; S.ambMul=0; S.density=0; if(doff) S.dayOff=doff; why.unshift(['로비', doff?doff+'. 쉬는 날':'운영 '+RULES.modes[0].from+'~'+RULES.modes[RULES.modes.length-1].to+' 밖이라 정지']); return S; }
   const sl=RULES.lobby.slots.filter(function(s){ return min>=hm(s[1]) && min<hm(s[2]==='24:00'?'23:59':s[2])+(s[2]==='24:00'?1:0); })[0]||RULES.lobby.slots[0];
   const LG=RULES.lobbyGen; S.slot=sl[0]; S.dba=LG.dba; S.lobbyOn=!!lay.music; S.chimeOn=!!lay.chime;
-  S.genOn=!!lay.gen; S.lgMode=LG.modeBySlot[sl[0]]||'major'; S.natOn=!!lay.nature; S.pool=natPool(inp.weather, S.light, false); S.bedKey=S.hourKey+'|'+inp.weather; S.mask=null;
+  S.genOn=!!lay.gen; S.lgMode=S.harm.mode; S.natOn=!!lay.nature; S.pool=natPool(inp.weather, S.light, false); S.bedKey=S.hourKey+'|'+inp.weather; S.mask=null;
   S.swOn=!!lay.sumwave; S.swBus=LG.swBus; S.breath=[5,5]; S.natMul=1; S.ambMul=1; S.fx={muffle:0, cosmos:lay.gen?LG.cosmos:0, warp:0}; S.motion=lay.motion?LG.motion:0;
-  why.unshift(['로비', lay.gen?LG.why:RULES.lobby.why]); why.push(['시간대', sl[0]+' ('+sl[1]+'~'+sl[2]+'), '+LG.modes[S.lgMode].ko+(lay.music?', 곡 폴더 '+sl[0]:'')]); return S; }
+  why.unshift(['로비', lay.gen?LG.why:RULES.lobby.why]); why.push(['시간대', sl[0]+' ('+sl[1]+'~'+sl[2]+'), '+harmName(S.harm)+(lay.music?', 곡 폴더 '+sl[0]:'')]); return S; }

@@ -134,7 +134,7 @@ ol{ margin:4px 0 0 18px; padding:0; font-size:14px; }
   <div class="row" style="margin-top:10px"><button type="button" id="opfsSave" disabled>고른 재료를 이 기기에 저장</button><button type="button" id="opfsClear">이 기기 저장분 지우기</button><span class="k" id="opfsState"></span><span class="k" id="opfsMsg"></span></div>
   <div class="k" id="sizeMsg" style="margin-top:6px"></div>
   <div class="scroll" id="matT" style="margin-top:10px"></div>
-  <div class="row" style="margin-top:12px"><div class="col">중심음<select id="key"></select></div><div class="col">음계 틀<select id="frame"><option value="0,3,5,7,10">단 5음 (0 3 5 7 10)</option><option value="0,2,5,7,10">정악 계면 (0 2 5 7 10)</option><option value="0,2,5,7,9">정악 평조 (0 2 5 7 9)</option></select></div><div class="col">조율 (센트)<input type="number" id="cents" min="-50" max="50" step="1" value="0"></div><div class="col">기준 (dBA)<input type="number" id="calib" min="30" max="80" step="0.5"></div><button type="button" id="ref">기준 소리 틀기</button><span class="k">기준 소리를 틀고 소음계로 잰 값을 적으면 목표 dBA 에 맞춰 냄</span></div>
+  <div class="row" style="margin-top:12px"><div class="col">조<select id="key"></select></div><div class="col">선법<select id="frame"></select></div><div class="col">조율 (센트)<input type="number" id="cents" min="-50" max="50" step="1" value="0"></div><div class="col">기준 (dBA)<input type="number" id="calib" min="30" max="80" step="0.5"></div><button type="button" id="ref">기준 소리 틀기</button><span class="k">기준 소리를 틀고 소음계로 잰 값을 적으면 목표 dBA 에 맞춰 냄</span></div>
   <div class="row" style="margin-top:12px"><button type="button" id="dlSheet">음판 MIDI 받기 (피아노, 하프, 가야금, 거문고, 양금)</button><button type="button" id="dlSaeng">생황 구절 MIDI 받기</button><span class="k">로직에서 패치를 걸고 트랙마다 통째로 바운스해 멜로디 폴더에 넣음. 엔진이 칸마다 잘라 씀</span></div>
 </section>
 
