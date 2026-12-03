@@ -1,5 +1,5 @@
 import io,hashlib,os,json
-FILES=('rules.js','harmony.js','core.js','space.js','audio.js','sound2.js','melgen.js','lobbygen.js','ui.js')
+FILES=('rules.js','harmony.js','breath.js','core.js','space.js','audio.js','sound2.js','melgen.js','lobbygen.js','ui.js')
 js='\n'.join(io.open(f,encoding='utf-8').read() for f in FILES)
 js+='\nwindow.__ENGX={RULES:RULES, resolve:resolve, ENG:ENG, engineStart:engineStart, engineApply:engineApply, meterDb:meterDb, sunTimes:sunTimes, solarTerm:solarTerm, placeholders:placeholders, loadFolder:loadFolder, rmsOf:rmsOf, genPhrase:genPhrase, sheetLayout:sheetLayout, sheetMidi:sheetMidi, saengMidi:saengMidi, noteSet:noteSet, sliceSheet:sliceSheet, splitPhrases:splitPhrases, m2f:m2f, sceneOf:sceneOf, natPool:natPool, fxWeather:fxWeather, natPick:natPick, hpScale:hpScale, melNeeded:melNeeded, ensureMel:ensureMel, StreamBed:StreamBed, lgChord:lgChord, lgVoice:lgVoice, harmOf:harmOf, harmSet:harmSet, bedApply:bedApply};'
 assert '</script>' not in js

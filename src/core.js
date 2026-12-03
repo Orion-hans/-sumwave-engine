@@ -51,7 +51,7 @@ function resolve(inp){ const why=[]; const date=inp.date; const min=date.getHour
   if(inp.place==='room'){ const R=RULES.sumwave.room; const C=RULES.sumwave.combos.filter(function(c){ return c.id===inp.combo; })[0]||RULES.sumwave.combos[1];
     const T=inp.roomLen||600, t=inp.roomT;
     for(let i=why.length-1;i>=0;i--) if(why[i][0]==='신호음') why.splice(i,1);
-    S.mode={id:'room', ko:'룸', role:'room'}; S.combo=C; S.breath=C.breath.slice();
+    S.mode={id:'room', ko:'릴렉스룸', role:'room'}; S.combo=C; { const cb=RULES.comboBreath[C.id]||['stable','coherent']; const bk=(inp.breathKey&&RULES.breaths[inp.breathKey])?inp.breathKey:cb[1]; S.br=Object.assign({key:bk}, RULES.breaths[bk]); S.breath=[S.br.i, S.br.o]; S.cat=cb[0]; const CT=RULES.breathCats[cb[0]]; S.bedPref={pad:CT.pad, drone:CT.drone, swell:RULES.breathTech[S.br.tech].swell}; S.points=lay.points?CT.points.slice():[]; S.swellDepth=inp.swell||RULES.swell.space.room; S.airOn=(S.br.tech==='ujjayi'); }
     if(t==null || t<0 || t>T+2){ S.off=true; S.dba=null; S.natMul=0; S.ambMul=0; S.density=0; why.push(['룸', '세션이 꺼져 있음']); return S; }
     /* 자연음 100% 1분, 2분 30초까지 30% 로, 끝 100초 앞부터 다시 100% (시그니처 한 장) */
     let nat; if(t<60) nat=1; else if(t<150) nat=1-(1-R.natLow)*smooth((t-60)/90); else if(t<T-100) nat=R.natLow; else if(t<T-30) nat=R.natLow+(1-R.natLow)*smooth((t-(T-100))/70); else nat=1;
@@ -82,7 +82,7 @@ function resolve(inp){ const why=[]; const date=inp.date; const min=date.getHour
   S.density=den; S.sigOn=den>0;
   if(M.role==='mask') why.push(['신호음 수', '업무시간이라 0']); else why.push(['신호음 수', '1분에 '+den.toFixed(1)+'번'+(lay.signal?'':' (층 꺼짐)')]);
   /* 숨웨이브와 국악기 */
-  const P=RULES.sumwave.public[M.id]; S.breath=P.breath.slice(); S.swBus=P.bus; S.swOn=!!lay.sumwave; S.gk=(lay.gugak && P.gugak)?P.gugak.slice():null; S.gkDb=RULES.sumwave.gugakDb.public;
+  const P=RULES.sumwave.public[M.id]; S.breath=P.breath.slice(); S.swellDepth=inp.swell||RULES.swell.space.public; S.swBus=P.bus; S.swOn=!!lay.sumwave; S.gk=(lay.gugak && P.gugak)?P.gugak.slice():null; S.gkDb=RULES.sumwave.gugakDb.public;
   if(lay.sumwave) why.push(['숨웨이브', '들숨 '+P.breath[0]+'초 날숨 '+P.breath[1]+'초, 바탕보다 '+(-P.bus)+' dB 아래']);
   if(lay.gugak) why.push(['가락', '구절 사이 '+P.gugak[0]+'~'+P.gugak[1]+'초'+(M.role==='mask'?' (업무시간이라 드물게)':'')+'. 악기: '+S.insts.join(', ')]);
   return S; }

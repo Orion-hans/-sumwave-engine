@@ -126,4 +126,4 @@ function motionBuild(ctx, N){ N.mov=ctx.createBiquadFilter(); N.mov.type='lowpas
   if(ctx.createStereoPanner){ N.movPan=ctx.createStereoPanner(); N.panLfo=ctx.createOscillator(); N.panLfo.frequency.value=1/RULES.motion.panSec; N.panDepth=ctx.createGain(); N.panDepth.gain.value=0; N.panLfo.connect(N.panDepth); N.panDepth.connect(N.movPan.pan); N.panLfo.start(); N.mov.connect(N.movPan); last=N.movPan; }
   last.connect(N.tone); }
 function motionApply(S, off, now){ const N=ENG.N, M=RULES.motion; const lay=(S&&S.lay)||{}; const k=(!off && S && S.motion)?S.motion:0; ENG.motionNow=k;
-  const base=k>0?M.centerHz:20000, dep=k>0?M.depthHz*k:0; N.mov.frequency.setTargetAtTime(base, now, 2); N.movDepth.gain.setTargetAtTime(dep, now, 2); if(N.panDepth) N.panDepth.gain.setTargetAtTime(M.pan*k, now, 2); }
+  const base=k>0?M.centerHz:20000, dep=(k>0 && !ENG.brFilt)?M.depthHz*k:0; if(!ENG.brFilt) N.mov.frequency.setTargetAtTime(base, now, 2); N.movDepth.gain.setTargetAtTime(dep, now, 2); if(N.panDepth) N.panDepth.gain.setTargetAtTime(M.pan*k, now, 2); }

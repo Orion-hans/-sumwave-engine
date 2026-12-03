@@ -1,5 +1,5 @@
 /* 소리: 임시 소리 만들기, 재료 읽기, 층마다 재생. 판단은 core.js 의 resolve 가 하고 여기는 그 상태를 소리로 옮김. */
-const ENG={ctx:null, on:false, speed:1, bufs:{}, real:{}, trims:{nature:0, signal:0, sumwave:0, gugak:0, fire:0, chime:0, handpan:0, heart:0, lobby:0, gen:0}, fastUntil:0, calib:45, key:2, frame:[0,3,5,7,10], cents:0, st:null, log:[], counts:{sig:0, gk:0}};
+const ENG={ctx:null, on:false, speed:1, bufs:{}, real:{}, trims:{nature:0, signal:0, sumwave:0, gugak:0, fire:0, chime:0, handpan:0, heart:0, lobby:0, gen:0, points:0}, fastUntil:0, calib:45, key:2, frame:[0,3,5,7,10], cents:0, st:null, log:[], counts:{sig:0, gk:0}};
 const rngOf=function(seed){ let a=seed>>>0; return function(){ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; };
 const m2f=function(m){ return 440*Math.pow(2,(m-69)/12); };
 /* 크기 맞추기: 바탕은 평균 -30 dBFS, 한 번 치는 소리는 가장 큰 0.4초가 -24 dBFS */
@@ -75,7 +75,7 @@ function engineStart(){ if(ENG.ctx) return ENG.ctx; const AC=window.AudioContext
   const N={}; N.master=ctx.createGain(); N.master.gain.value=0; N.tone=ctx.createBiquadFilter(); N.tone.type='lowpass'; N.tone.frequency.value=20000; N.tone.Q.value=0.5;
   N.lim=ctx.createDynamicsCompressor(); N.lim.threshold.value=-6; N.lim.ratio.value=12; N.lim.attack.value=0.003; N.lim.release.value=0.25; N.an=ctx.createAnalyser(); N.an.fftSize=4096; N.an2=ctx.createAnalyser(); N.an2.fftSize=4096; N.split=ctx.createChannelSplitter(2);
   fxBuild(ctx, N); N.master.connect(N.lim); N.lim.connect(ctx.destination); N.lim.connect(N.split); N.split.connect(N.an, 0); N.split.connect(N.an2, 1);
-  N.nat=ctx.createGain(); N.nat.connect(N.tone); N.sig=ctx.createGain(); N.sig.connect(N.tone); N.sw=ctx.createGain(); N.sw.gain.value=0; motionBuild(ctx, N); N.gk=ctx.createGain(); N.gk.connect(N.tone);
+  N.nat=ctx.createGain(); N.nat.connect(N.tone); N.sig=ctx.createGain(); N.sig.connect(N.tone); N.sw=ctx.createGain(); N.sw.gain.value=0; motionBuild(ctx, N); airBuild(ctx, N); N.gk=ctx.createGain(); N.gk.connect(N.tone);
   N.breath=ctx.createGain(); N.breath.gain.value=RULES.sumwave.lo; N.breath.connect(N.sw);
   ENG.N=N; ENG.loops={}; Object.keys(RULES.masks).forEach(function(k){ ENG.loops[k]=new Loop(ctx, N.nat); });
   ENG.sw={ swell:new Loop(ctx, N.breath), pad:new Loop(ctx, N.sw), drone:new Loop(ctx, N.sw) };
@@ -114,12 +114,7 @@ function engineApply(S){ const C=ENG.ctx; if(!C) return; const N=ENG.N, now=C.cu
   const R=RULES.sumwave.rel; ['swell','pad','drone'].forEach(function(k){ const L=ENG.sw[k]; const rec=swRec(k)||bedHas(k); const b=pick('sw', k)[0]; if(b) L.set(b); L.to((swOn&&!rec)?Math.pow(10,R[k]/20)*((b&&b._norm)||1):0, 1.5); L.tick(now); swStream(k, (swOn&&swRec(k)&&!bedHas(k))?Math.pow(10,R[k]/20):0, now); });
   try{ bedApply(S, now, swOn); }catch(err){ ENG.errs=(ENG.errs||[]).concat([String(err)]).slice(-10); }
   motionApply(S, off, now);
-  /* 숨: 한 숨씩 예약. 목표 숨이 바뀌면 숨마다 0.25초씩 다가감 */
-  if(S.breath){ if(!isFinite(ENG.breathNext) || !ENG.breathNext || ENG.breathNext<now-1) ENG.breathNext=Math.max(now+0.1, (ENG.breathEnd||0)+0.01);
-    const bkey=S.place+'|'+(S.combo?S.combo.id:'')+'|'+(S.place==='room'&&S.roomT!=null); if(ENG.breathKey!==bkey){ ENG.breathKey=bkey; if(S.place==='room') ENG.breathCur=S.breath.slice(); }   /* 룸 세션은 처음부터 그 상태의 숨으로 */
-    while(ENG.breathNext<now+0.6){ for(let i=0;i<2;i++){ const d=S.breath[i]-ENG.breathCur[i]; ENG.breathCur[i]+=Math.max(-0.25, Math.min(0.25, d)); }
-      const a=ENG.breathCur[0], b=ENG.breathCur[1], t0=ENG.breathNext, lo=RULES.sumwave.lo, hi=RULES.sumwave.hi; const K=48, up=new Float32Array(K), dn=new Float32Array(K); for(let i=0;i<K;i++){ const u=i/(K-1); up[i]=lo+(hi-lo)*(0.5-0.5*Math.cos(Math.PI*u)); dn[i]=lo+(hi-lo)*(0.5+0.5*Math.cos(Math.PI*u)); }
-      const g=N.breath.gain; if(!(a>0.5 && b>0.5)){ ENG.breathCur=S.breath.slice(); break; } try{ g.setValueCurveAtTime(up, t0, a-0.002); g.setValueCurveAtTime(dn, t0+a, b-0.002); }catch(err){ g.cancelScheduledValues(now); g.setValueAtTime(lo, now); ENG.breathNext=now+0.3; ENG.breathEnd=now; ENG.breathLog=[]; break; } ENG.breathEnd=t0+a+b; ENG.breathLog.push({t:t0, a:a, b:b}); if(ENG.breathLog.length>40) ENG.breathLog.shift(); ENG.breathNext=t0+a+b; } }
+  breathTick(S, now, off);
   /* 국악기 구절 */
   if(!off && S.gk){ const list=gkList(S); if(list.length && now>=ENG.gkBusyUntil){ if(!ENG.gkNext) ENG.gkNext=ENG.gkSoon?now+1.5:now+(S.gk[0]+Math.random()*(S.gk[1]-S.gk[0]))/((S.place==='room')?1:ENG.speed); ENG.gkSoon=false;
       if(now>=ENG.gkNext-0.6){ let when=Math.max(now+0.1, ENG.gkNext); if(RULES.sumwave.phrase.startOnInhale && S.swOn){ const br=ENG.breathLog.filter(function(x){ return x.t>=when-0.02; })[0]; when=br?br.t:ENG.breathNext; }
@@ -132,7 +127,6 @@ function engineApply(S){ const C=ENG.ctx; if(!C) return; const N=ENG.N, now=C.cu
   try{ spaceApply(S, now, off, tau, dt); }catch(err){ ENG.errs=(ENG.errs||[]).concat([String(err)]).slice(-10); }
   if(ENG.log.length>60){ ENG.log.splice(0, ENG.log.length-60); } logKeep(); }
 function meterDb(){ if(!ENG.ctx) return -120; const a=new Float32Array(ENG.N.an.fftSize); let s=0; [ENG.N.an, ENG.N.an2].forEach(function(A){ A.getFloatTimeDomainData(a); for(let i=0;i<a.length;i++) s+=a[i]*a[i]; }); return 10*Math.log10(s/(2*a.length)+1e-12); }
-function breathPhase(){ if(!ENG.ctx) return null; const now=ENG.ctx.currentTime; for(let i=ENG.breathLog.length-1;i>=0;i--){ const x=ENG.breathLog[i]; if(now>=x.t && now<x.t+x.a+x.b){ const u=now-x.t; return (u<x.a)?{ph:'들숨', u:u/x.a, left:x.a-u}:{ph:'날숨', u:(u-x.a)/x.b, left:x.a+x.b-u}; } } return null; }
 /* 재료 폴더 읽기: 폴더 이름으로 갈래를 가림(맥 파일 이름은 풀어쓴 한글이라 NFC 로 모음). 긴 자연음과 로비 곡은 파일만 쥠, 가락은 필요할 때 풂 */
 const FOLDER={ '숨웨이브':{ '드론':['sw','drone'], '스웰':['sw','swell'], '패드':['sw','pad'] } };
 function entriesOf(files){ return Array.from(files).map(function(x){ if(x && x.file) return x; return {file:x, path:(x.webkitRelativePath||x.name)}; }); }
