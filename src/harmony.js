@@ -32,7 +32,7 @@ function harmSet(key, mode, now, instant){ const first=!ENG.harm; ENG.key=key; E
 function bedNoteOf(name){ const m=/_(\d{2,3})$/.exec(name); return m?+m[1]:null; }
 function bedPatchOf(name){ return name.replace(/_(\d{2,3})$/,''); }
 function bedHas(cat){ const P=ENG.files.swn&&ENG.files.swn[cat]; return !!(P && Object.keys(P).length); }
-function bedWrap(e, rate){ ENG.wrapC=ENG.wrapC||{}; const k=e.path+'|'+rate.toFixed(5); let w=ENG.wrapC[k]; if(!w){ w=ENG.wrapC[k]={file:e.file, name:e.name, path:e.path, norm:e.norm, rms:e.rms, rate:rate, src:e}; } w.norm=e.norm; if(!e.url) e.url=URL.createObjectURL(e.file); w.url=e.url; return w; }
+function bedWrap(e, rate){ ENG.wrapC=ENG.wrapC||{}; const k=e.path+'|'+rate.toFixed(5); let w=ENG.wrapC[k]; if(!w){ w=ENG.wrapC[k]={file:e.file, name:e.name, path:e.path, norm:e.norm, rms:e.rms, rate:rate, src:e}; } w.norm=e.norm; if(!e.url) e.url=(e.file.url||URL.createObjectURL(e.file)); w.url=e.url; return w; }
 function bedApply(S, now, swOn){ const H=RULES.harmony, R=RULES.sumwave.rel; ENG.bedV=ENG.bedV||{}; ENG.bedP=ENG.bedP||{}; ENG.bedSwap=ENG.bedSwap||{}; const key=ENG.key, quart=!!(RULES.harmony.modes[ENG.mode||'major']||{}).quartal; const xf=(ENG.harm&&ENG.harm.xf)||H.keyXfade;
   ['drone','pad','swell'].forEach(function(cat){ const vs=ENG.bedV[cat]=ENG.bedV[cat]||[]; if(!bedHas(cat)){ vs.forEach(function(B){ B.to(0,1); B.tick(); }); return; }
     const P=ENG.files.swn[cat], sc=RULES.harmony.modes[ENG.mode||'major'].sc; const okT=function(n){ const T=H.bedTone[n]; return !(T && T.third4 && sc.indexOf(4)<0); }; let names=Object.keys(P).filter(okT); if(!names.length) names=Object.keys(P);

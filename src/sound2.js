@@ -20,7 +20,7 @@ function epRamp(p, to, t, dur, up){ try{ if(p.cancelAndHoldAtTime) p.cancelAndHo
 /* 흘려 트는 바탕: 소리 요소 둘을 번갈아 겹쳐 끊김 없이. 다음 곡을 고르는 함수를 주면 곡 목록처럼 넘어감 */
 function StreamBed(ctx, out, xf, nextFn){ const self=this; this.ctx=ctx; this.g=ctx.createGain(); this.g.gain.value=0; this.g.connect(out); this.xf=xf||6; this.nextFn=nextFn||null; this.cur=-1; this.entry=null; this.target=0; this.paused=true;
   this.v=[0,1].map(function(){ const el=new Audio(); el.preload='auto'; const src=ctx.createMediaElementSource(el); const g=ctx.createGain(); g.gain.value=0; src.connect(g); g.connect(self.g); return {el:el, g:g, e:null, norm:0}; }); }
-StreamBed.prototype.play=function(e, xf, randomStart){ const self=this, C=this.ctx, now=C.currentTime; const i=(this.cur+1)%2; const v=this.v[i]; const el=v.el; if(!e.url) e.url=URL.createObjectURL(e.file);
+StreamBed.prototype.play=function(e, xf, randomStart){ const self=this, C=this.ctx, now=C.currentTime; const i=(this.cur+1)%2; const v=this.v[i]; const el=v.el; if(!e.url) e.url=e.file.url||URL.createObjectURL(e.file);
   v.e=e; v.norm=e.norm||1; if(el.src!==e.url) el.src=e.url; el.preservesPitch=false; el.mozPreservesPitch=false; el.webkitPreservesPitch=false; el.playbackRate=e.rate||1; el.defaultPlaybackRate=e.rate||1;
   const go=function(){ try{ el.currentTime=(randomStart && el.duration>90)?Math.random()*(el.duration-60):0; }catch(err){} const p=el.play(); if(p&&p.catch) p.catch(function(){ self.blocked=true; }); };
   if(el.readyState>=1) go(); else el.addEventListener('loadedmetadata', go, {once:true});

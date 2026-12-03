@@ -129,6 +129,9 @@ function engineApply(S){ const C=ENG.ctx; if(!C) return; const N=ENG.N, now=C.cu
 function meterDb(){ if(!ENG.ctx) return -120; const a=new Float32Array(ENG.N.an.fftSize); let s=0; [ENG.N.an, ENG.N.an2].forEach(function(A){ A.getFloatTimeDomainData(a); for(let i=0;i<a.length;i++) s+=a[i]*a[i]; }); return 10*Math.log10(s/(2*a.length)+1e-12); }
 /* 재료 폴더 읽기: 폴더 이름으로 갈래를 가림(맥 파일 이름은 풀어쓴 한글이라 NFC 로 모음). 긴 자연음과 로비 곡은 파일만 쥠, 가락은 필요할 때 풂 */
 const FOLDER={ '숨웨이브':{ '드론':['sw','drone'], '스웰':['sw','swell'], '패드':['sw','pad'] } };
+/* 인터넷 재료: 사이트의 재료/manifest.json 목록을 File 꼴로 (받는 것은 쓸 때) */
+function webFile(url, name, size){ return {name:name, size:size||0, url:url, arrayBuffer:function(){ return fetch(url).then(function(r){ if(!r.ok) throw new Error('받기 실패 '+r.status); return r.arrayBuffer(); }); }, text:function(){ return fetch(url).then(function(r){ return r.text(); }); }}; }
+async function webList(base){ base=base||'재료/'; try{ const r=await fetch(base+'manifest.json', {cache:'no-cache'}); if(!r.ok) return []; const m=await r.json(); return m.files.map(function(f){ const nm=f.p.split('/').pop(); return {file:webFile(base+f.p.split('/').map(encodeURIComponent).join('/'), nm, f.s), path:'재료/'+f.p}; }); }catch(err){ return []; } }
 function entriesOf(files){ return Array.from(files).map(function(x){ if(x && x.file) return x; return {file:x, path:(x.webkitRelativePath||x.name)}; }); }
 async function loadFolder(files, prog){ const ctx=engineStart(); const out={mask:{}, sig:{}, sw:{}, mel:{}, notes:{}, chime:[]}; const notes=[]; const skipped=[]; let n=0; const sigKey={}; Object.keys(RULES.cats).forEach(function(k){ sigKey[RULES.cats[k]]=k; });
   const all=entriesOf(files).map(function(x){ const parts=x.path.normalize('NFC').split('/'); const i=parts.indexOf('재료'); return {file:x.file, parts:(i>=0?parts.slice(i+1):parts.slice(1)), name:x.file.name.normalize('NFC')}; });

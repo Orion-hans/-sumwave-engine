@@ -132,7 +132,7 @@ ol{ margin:4px 0 0 18px; padding:0; font-size:14px; }
 
 <section>
   <h2>재료</h2>
-  <div class="row"><button type="button" id="pickDir">재료 폴더 고르기</button><input type="file" id="dir" webkitdirectory multiple hidden><span class="k" id="matMsg">재료 폴더를 고름. 안 이름: 자연/물, 비, 바람, 눈바람, 모닥불, 바다, 숲새, 물속, 풀벌레. 신호/새, 개구리, 낙엽, 심장 같은 갈래 이름. 숨웨이브/드론, 스웰, 패드. 멜로디/피아노_음판 같은 악기 이름. 편종. 로비/아침, 점심, 오후, 저녁. 크기.json</span></div>
+  <div class="row"><button type="button" id="webMat">인터넷 재료</button><button type="button" id="pickDir">재료 폴더 고르기</button><input type="file" id="dir" webkitdirectory multiple hidden><span class="k" id="matMsg">재료 폴더를 고름. 안 이름: 자연/물, 비, 바람, 눈바람, 모닥불, 바다, 숲새, 물속, 풀벌레. 신호/새, 개구리, 낙엽, 심장 같은 갈래 이름. 숨웨이브/드론, 스웰, 패드. 멜로디/피아노_음판 같은 악기 이름. 편종. 로비/아침, 점심, 오후, 저녁. 크기.json</span></div>
   <div class="row" style="margin-top:10px"><button type="button" id="opfsSave" disabled>고른 재료를 이 기기에 저장</button><button type="button" id="opfsClear">이 기기 저장분 지우기</button><span class="k" id="opfsState"></span><span class="k" id="opfsMsg"></span></div>
   <div class="k" id="sizeMsg" style="margin-top:6px"></div>
   <div class="scroll" id="matT" style="margin-top:10px"></div>
@@ -332,7 +332,7 @@ function harmSet(key, mode, now, instant){ const first=!ENG.harm; ENG.key=key; E
 function bedNoteOf(name){ const m=/_(\d{2,3})$/.exec(name); return m?+m[1]:null; }
 function bedPatchOf(name){ return name.replace(/_(\d{2,3})$/,''); }
 function bedHas(cat){ const P=ENG.files.swn&&ENG.files.swn[cat]; return !!(P && Object.keys(P).length); }
-function bedWrap(e, rate){ ENG.wrapC=ENG.wrapC||{}; const k=e.path+'|'+rate.toFixed(5); let w=ENG.wrapC[k]; if(!w){ w=ENG.wrapC[k]={file:e.file, name:e.name, path:e.path, norm:e.norm, rms:e.rms, rate:rate, src:e}; } w.norm=e.norm; if(!e.url) e.url=URL.createObjectURL(e.file); w.url=e.url; return w; }
+function bedWrap(e, rate){ ENG.wrapC=ENG.wrapC||{}; const k=e.path+'|'+rate.toFixed(5); let w=ENG.wrapC[k]; if(!w){ w=ENG.wrapC[k]={file:e.file, name:e.name, path:e.path, norm:e.norm, rms:e.rms, rate:rate, src:e}; } w.norm=e.norm; if(!e.url) e.url=(e.file.url||URL.createObjectURL(e.file)); w.url=e.url; return w; }
 function bedApply(S, now, swOn){ const H=RULES.harmony, R=RULES.sumwave.rel; ENG.bedV=ENG.bedV||{}; ENG.bedP=ENG.bedP||{}; ENG.bedSwap=ENG.bedSwap||{}; const key=ENG.key, quart=!!(RULES.harmony.modes[ENG.mode||'major']||{}).quartal; const xf=(ENG.harm&&ENG.harm.xf)||H.keyXfade;
   ['drone','pad','swell'].forEach(function(cat){ const vs=ENG.bedV[cat]=ENG.bedV[cat]||[]; if(!bedHas(cat)){ vs.forEach(function(B){ B.to(0,1); B.tick(); }); return; }
     const P=ENG.files.swn[cat], sc=RULES.harmony.modes[ENG.mode||'major'].sc; const okT=function(n){ const T=H.bedTone[n]; return !(T && T.third4 && sc.indexOf(4)<0); }; let names=Object.keys(P).filter(okT); if(!names.length) names=Object.keys(P);
@@ -693,6 +693,9 @@ function engineApply(S){ const C=ENG.ctx; if(!C) return; const N=ENG.N, now=C.cu
 function meterDb(){ if(!ENG.ctx) return -120; const a=new Float32Array(ENG.N.an.fftSize); let s=0; [ENG.N.an, ENG.N.an2].forEach(function(A){ A.getFloatTimeDomainData(a); for(let i=0;i<a.length;i++) s+=a[i]*a[i]; }); return 10*Math.log10(s/(2*a.length)+1e-12); }
 /* 재료 폴더 읽기: 폴더 이름으로 갈래를 가림(맥 파일 이름은 풀어쓴 한글이라 NFC 로 모음). 긴 자연음과 로비 곡은 파일만 쥠, 가락은 필요할 때 풂 */
 const FOLDER={ '숨웨이브':{ '드론':['sw','drone'], '스웰':['sw','swell'], '패드':['sw','pad'] } };
+/* 인터넷 재료: 사이트의 재료/manifest.json 목록을 File 꼴로 (받는 것은 쓸 때) */
+function webFile(url, name, size){ return {name:name, size:size||0, url:url, arrayBuffer:function(){ return fetch(url).then(function(r){ if(!r.ok) throw new Error('받기 실패 '+r.status); return r.arrayBuffer(); }); }, text:function(){ return fetch(url).then(function(r){ return r.text(); }); }}; }
+async function webList(base){ base=base||'재료/'; try{ const r=await fetch(base+'manifest.json', {cache:'no-cache'}); if(!r.ok) return []; const m=await r.json(); return m.files.map(function(f){ const nm=f.p.split('/').pop(); return {file:webFile(base+f.p.split('/').map(encodeURIComponent).join('/'), nm, f.s), path:'재료/'+f.p}; }); }catch(err){ return []; } }
 function entriesOf(files){ return Array.from(files).map(function(x){ if(x && x.file) return x; return {file:x, path:(x.webkitRelativePath||x.name)}; }); }
 async function loadFolder(files, prog){ const ctx=engineStart(); const out={mask:{}, sig:{}, sw:{}, mel:{}, notes:{}, chime:[]}; const notes=[]; const skipped=[]; let n=0; const sigKey={}; Object.keys(RULES.cats).forEach(function(k){ sigKey[RULES.cats[k]]=k; });
   const all=entriesOf(files).map(function(x){ const parts=x.path.normalize('NFC').split('/'); const i=parts.indexOf('재료'); return {file:x.file, parts:(i>=0?parts.slice(i+1):parts.slice(1)), name:x.file.name.normalize('NFC')}; });
@@ -735,7 +738,7 @@ function epRamp(p, to, t, dur, up){ try{ if(p.cancelAndHoldAtTime) p.cancelAndHo
 /* 흘려 트는 바탕: 소리 요소 둘을 번갈아 겹쳐 끊김 없이. 다음 곡을 고르는 함수를 주면 곡 목록처럼 넘어감 */
 function StreamBed(ctx, out, xf, nextFn){ const self=this; this.ctx=ctx; this.g=ctx.createGain(); this.g.gain.value=0; this.g.connect(out); this.xf=xf||6; this.nextFn=nextFn||null; this.cur=-1; this.entry=null; this.target=0; this.paused=true;
   this.v=[0,1].map(function(){ const el=new Audio(); el.preload='auto'; const src=ctx.createMediaElementSource(el); const g=ctx.createGain(); g.gain.value=0; src.connect(g); g.connect(self.g); return {el:el, g:g, e:null, norm:0}; }); }
-StreamBed.prototype.play=function(e, xf, randomStart){ const self=this, C=this.ctx, now=C.currentTime; const i=(this.cur+1)%2; const v=this.v[i]; const el=v.el; if(!e.url) e.url=URL.createObjectURL(e.file);
+StreamBed.prototype.play=function(e, xf, randomStart){ const self=this, C=this.ctx, now=C.currentTime; const i=(this.cur+1)%2; const v=this.v[i]; const el=v.el; if(!e.url) e.url=e.file.url||URL.createObjectURL(e.file);
   v.e=e; v.norm=e.norm||1; if(el.src!==e.url) el.src=e.url; el.preservesPitch=false; el.mozPreservesPitch=false; el.webkitPreservesPitch=false; el.playbackRate=e.rate||1; el.defaultPlaybackRate=e.rate||1;
   const go=function(){ try{ el.currentTime=(randomStart && el.duration>90)?Math.random()*(el.duration-60):0; }catch(err){} const p=el.play(); if(p&&p.catch) p.catch(function(){ self.blocked=true; }); };
   if(el.readyState>=1) go(); else el.addEventListener('loadedmetadata', go, {once:true});
@@ -1050,7 +1053,8 @@ function lgTick(S, now, on){ const G=RULES.lobbyGen; const L=ENG.lg||(ENG.lg={})
       $('opfsMsg').textContent='이 기기에 '+n+'개 저장함 ('+Math.round(bytes/1048576)+' MB). 다음에 열면 저절로 읽음'; }catch(err){ $('opfsMsg').textContent='저장 못 함: '+err.message; } b.disabled=false; opfsInfo(); };
   let clearArm=0; $('opfsClear').onclick=async function(){ if(Date.now()-clearArm>4000){ clearArm=Date.now(); $('opfsMsg').textContent='한 번 더 누르면 이 기기에 저장한 재료를 지움 (원본 폴더는 그대로)'; return; } clearArm=0; try{ const r=await navigator.storage.getDirectory(); await r.removeEntry('재료', {recursive:true}); $('opfsMsg').textContent='이 기기 저장분을 지움'; }catch(err){ $('opfsMsg').textContent='지울 것 없음'; } opfsInfo(); };
   async function opfsInfo(){ if(!navigator.storage || !navigator.storage.getDirectory){ $('opfsMsg').textContent='이 브라우저는 기기 저장이 안 됨'; return; } const L=await opfsList(); $('opfsState').textContent=L.length?('이 기기에 저장된 재료 '+L.length+'개, '+Math.round(L.reduce(function(a,x){ return a+x.file.size; },0)/1048576)+' MB'):'이 기기에 저장된 재료 없음'; return L; }
-  (async function(){ const L=await opfsInfo(); if(L && L.length) await matLoad(L, '이 기기에서'); })();
+  (async function(){ const q=new URLSearchParams(location.search); const L=(q.get('mat')==='web')?[]:await opfsInfo(); if(L && L.length){ await matLoad(L, '이 기기에서'); return; } const W=await webList(); if(W.length) await matLoad(W, '인터넷 재료'); })();
+  $('webMat').onclick=async function(){ const W=await webList(); if(W.length) await matLoad(W, '인터넷 재료'); else $('matMsg').textContent='사이트에 재료 목록이 없음'; };
   function matTable(){ const R=ENG.real||{}, F=ENG.files||{nat:{},lobby:{},mel:{}}; const row=function(nm, v){ return '<tr><td>'+esc(nm)+'</td><td class="num">'+v+'</td></tr>'; }; const tmp='<span class="k">임시 소리</span>'; const H=['<table class="mat"><tr><th>재료</th><th>들어온 것</th></tr>'];
     Object.keys(RULES.nat).forEach(function(k){ const L=F.nat[k]||[]; H.push(row('자연/'+RULES.nat[k], L.length?L.length+'개 (흘려 틂'+(L.some(function(e){ return e.rms==null; })?', 크기 재는 중':'')+')':(RULES.masks[k]?tmp:'<span class="k">없음</span>'))); });
     Object.keys(RULES.cats).forEach(function(k){ H.push(row('신호/'+RULES.cats[k], R.sig&&R.sig[k]?R.sig[k].length+'개':tmp)); });
@@ -1174,7 +1178,7 @@ function lgTick(S, now, on){ const G=RULES.lobbyGen; const L=ENG.lg||(ENG.lg={})
     if(o.roomStart===true && UI.place==='room' && UI.roomStart==null) $('roomGo').click(); if(o.roomStart===false && UI.roomStart!=null) $('roomGo').click();
     if(typeof o.power==='boolean' && o.power!==ENG.on) power(o.power); if(typeof o.admin==='boolean') adminView(o.admin); }
   window.addEventListener('message', function(e){ const d=e.data; if(!d || typeof d!=='object') return; const o=d.sumwave||(d.type==='sumwave'?d.set:null); if(o){ const st=apiSet(o); try{ if(e.source) e.source.postMessage({sumwaveStatus:st}, e.origin==='null'?'*':e.origin); }catch(err){} } });
-  window.Sumwave={ set:apiSet, get:status, on:function(f){ if(typeof f==='function') listeners.push(f); return function(){ const i=listeners.indexOf(f); if(i>=0) listeners.splice(i,1); }; }, rules:RULES, version:'7c562808' };
+  window.Sumwave={ set:apiSet, get:status, on:function(f){ if(typeof f==='function') listeners.push(f); return function(){ const i=listeners.indexOf(f); if(i>=0) listeners.splice(i,1); }; }, rules:RULES, version:'975a6307' };
   /* 저절로 틀기(?autostart=1). 키오스크 크롬은 --autoplay-policy=no-user-gesture-required */
   if(params.get('admin')==='1') adminView(true);
   if(params.get('autostart')==='1'){ power(true); const kick=function(){ if(ENG.ctx && ENG.ctx.state==='suspended') ENG.ctx.resume(); [ENG.rbed, ENG.lbed].forEach(function(B){ if(B && B.paused===false && B.cur>=0) B.v[B.cur].el.play().catch(function(){}); }); if(ENG.mbeds) Object.keys(ENG.mbeds).forEach(function(k){ const B=ENG.mbeds[k]; if(B.cur>=0 && !B.paused) B.v[B.cur].el.play().catch(function(){}); }); };
