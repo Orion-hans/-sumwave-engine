@@ -57,7 +57,9 @@ async function ensureMel(inst){ const L=ENG.files.mel[inst]; if(!L || !L.length 
       else if(/구절판/.test(e.name)){ const ps=splitPhrases(ctx, buf, inst); ps.forEach(function(p){ p._inst=inst; (ENG.real.mel[inst]=ENG.real.mel[inst]||[]).push(p); }); }
       else { buf._inst=inst; (ENG.real.mel[inst]=ENG.real.mel[inst]||[]).push(buf); } }catch(err){ ENG.melErr=(ENG.melErr||[]).concat([e.name+' 못 읽음']); } }
   ENG.melState[inst]='done'; ENG.gkHist=[]; if(ENG.onMel) ENG.onMel(inst); }
-function melNeeded(S, lay){ if(!S || !lay) return []; if(S.place==='refresh') return lay.handpan?['핸드팬']:[]; if((S.place==='public'||S.place==='room') && lay.gugak) return (S.insts||RULES.melody.insts).concat(Object.keys(ENG.files.mel).filter(function(k){ return RULES.melody.insts.indexOf(k)<0 && k!=='핸드팬'; })); return []; }
+function melNeeded(S, lay){ if(!S || !lay) return []; const add=[]; if(lay.points && S.points) S.points.forEach(function(k){ if(ENG.files.mel[k]) add.push(k); }); if(S.chimeOn!==false && ENG.files.mel['편종']) add.push('편종');
+  let L=[]; if(S.place==='refresh') L=lay.handpan?['핸드팬']:[]; else if(S.place==='lobby') L=Object.keys(ENG.files.mel).filter(function(k){ return k!=='핸드팬'; }); else if((S.place==='public'||S.place==='room') && lay.gugak) L=(S.insts||RULES.melody.insts).concat(Object.keys(ENG.files.mel).filter(function(k){ return RULES.melody.insts.indexOf(k)<0 && k!=='핸드팬' && RULES.breathCats && !RULES.points[k]; }));
+  add.forEach(function(k){ if(L.indexOf(k)<0) L.push(k); }); return L; }
 let melQ=Promise.resolve(); function melKick(list){ list.forEach(function(inst){ if(ENG.files.mel[inst] && !ENG.melState[inst]){ ENG.melState[inst]='queued'; melQ=melQ.then(function(){ ENG.melState[inst]=null; return ensureMel(inst); }); } }); }
 
 /* 자연음 고르기: 갈래 무게, 이름 힌트(낮 밝음, 흐림 밤 어둠), 방금 튼 것은 피함 */

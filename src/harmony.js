@@ -12,6 +12,8 @@ RULES.harmony={
   modeWhy:'맑음 장조, 흐림 도리안, 비 단조, 눈 리디안, 강풍 열린 4도(믹솔리디안 음계, 패드는 4도 쌓기). 가락은 모든 악기가 이 음계를 씀',
   /* 바닥 쌓기: 중심음에서 반음 몇 개 위인지. 가장 낮은 음은 lo 위로 */
   voice:{ drone:{lo:36, iv:[0,7]}, pad:{lo:50, iv:[0,7,14], quartal:[0,5,10]}, swell:{lo:62, iv:[7,12,19]} },
+  /* 로직에서 뽑은 바닥 가운데 화음이 들어 있는 패치(2026-12-03 바운스에서 잰 값). third4: 장3도가 뿌리만큼 크게 들어 있음, 장3도가 있는 선법에서만, 음 하나로. noise: 음높이가 흐린 숨 결, 음 하나로 */
+  bedTone:{ '물결':{third4:true, single:true, why:'SO 공통 63 바닥 드론 고요: 뿌리와 장3도가 같은 크기'}, '숨결':{single:true, noise:true, why:'SO 공통 64 Breathable Atmosphere: 5도 위가 가장 크고 반음 덩어리가 섞인 숨 결'} },
   bedSwapMin:[7,12], keyXfade:40, melPause:30,
   why:'조와 선법은 정시에 편종이 울릴 때만 바뀜. 바닥은 40초에 걸쳐 새 음으로 겹쳐 넘어가고 가락은 30초 쉬었다 들어옴. 바닥 악기는 몇 분마다 다른 패치로 바뀜(7~12분). 릴렉스룸은 세션 시작 때 조로 끝까지' };
 const KEYNAME=['C','C#','D','Eb','E','F','F#','G','Ab','A','Bb','B'];
@@ -33,10 +35,11 @@ function bedHas(cat){ const P=ENG.files.swn&&ENG.files.swn[cat]; return !!(P && 
 function bedWrap(e, rate){ ENG.wrapC=ENG.wrapC||{}; const k=e.path+'|'+rate.toFixed(5); let w=ENG.wrapC[k]; if(!w){ w=ENG.wrapC[k]={file:e.file, name:e.name, path:e.path, norm:e.norm, rms:e.rms, rate:rate, src:e}; } w.norm=e.norm; if(!e.url) e.url=URL.createObjectURL(e.file); w.url=e.url; return w; }
 function bedApply(S, now, swOn){ const H=RULES.harmony, R=RULES.sumwave.rel; ENG.bedV=ENG.bedV||{}; ENG.bedP=ENG.bedP||{}; ENG.bedSwap=ENG.bedSwap||{}; const key=ENG.key, quart=!!(RULES.harmony.modes[ENG.mode||'major']||{}).quartal; const xf=(ENG.harm&&ENG.harm.xf)||H.keyXfade;
   ['drone','pad','swell'].forEach(function(cat){ const vs=ENG.bedV[cat]=ENG.bedV[cat]||[]; if(!bedHas(cat)){ vs.forEach(function(B){ B.to(0,1); B.tick(); }); return; }
-    const P=ENG.files.swn[cat], names=Object.keys(P);
+    const P=ENG.files.swn[cat], sc=RULES.harmony.modes[ENG.mode||'major'].sc; const okT=function(n){ const T=H.bedTone[n]; return !(T && T.third4 && sc.indexOf(4)<0); }; let names=Object.keys(P).filter(okT); if(!names.length) names=Object.keys(P);
     const pref=(S.bedPref&&S.bedPref[cat]&&names.indexOf(S.bedPref[cat])>=0)?S.bedPref[cat]:null; if(pref && ENG.bedP[cat]!==pref){ ENG.bedP[cat]=pref; ENG.bedSwap[cat]=now+3600; ENG.log.push([Date.now(), '숨웨이브', cat+' '+pref]); }
     if(!pref && (!ENG.bedP[cat] || names.indexOf(ENG.bedP[cat])<0 || now>ENG.bedSwap[cat])){ let nx=names[Math.floor(Math.random()*names.length)]; if(names.length>1) while(nx===ENG.bedP[cat]) nx=names[Math.floor(Math.random()*names.length)]; if(ENG.bedP[cat]) ENG.log.push([Date.now(), '숨웨이브', cat+' '+nx]); ENG.bedP[cat]=nx; ENG.bedSwap[cat]=now+60*(H.bedSwapMin[0]+Math.random()*(H.bedSwapMin[1]-H.bedSwapMin[0])); }
-    const list=P[ENG.bedP[cat]]; const V=H.voice[cat]; const iv=(cat==='pad' && quart)?V.quartal:V.iv; let base=V.lo; while(((base-key)%12+12)%12!==0) base++;
+    if(names.indexOf(ENG.bedP[cat])<0){ ENG.bedP[cat]=names[0]; ENG.bedSwap[cat]=now+60*H.bedSwapMin[0]; }
+    const list=P[ENG.bedP[cat]]; const V=H.voice[cat], TN=H.bedTone[ENG.bedP[cat]]; const iv=(TN && TN.single)?[V.iv[0]]:((cat==='pad' && quart)?V.quartal:V.iv); let base=V.lo; while(((base-key)%12+12)%12!==0) base++;
     const lvl=(swOn?Math.pow(10,R[cat]/20):0)/Math.sqrt(iv.length);
     const mn=Math.min.apply(null, list.map(function(x){ return x.m; })), mx=Math.max.apply(null, list.map(function(x){ return x.m; }));
     iv.forEach(function(d, i){ let m=base+d; while(m>mx+1) m-=12; while(m<mn-1) m+=12; let best=list[0]; list.forEach(function(x){ if(Math.abs(x.m-m)<Math.abs(best.m-m)) best=x; }); const rate=Math.pow(2,(m-best.m)/12);
