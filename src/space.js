@@ -23,7 +23,7 @@ function refreshState(S, inp, W, L, G, date, min, lay){ const R=RULES.refresh; c
   const mh=date.getMinutes()+date.getSeconds()/60; const sc=sceneOf(mh, inp.strength||'normal'); S.scene=sc;
   const wf=fxWeather(inp.weather, S.light); const sf=lay.scene?sc:{muffle:0, cosmos:0, warp:0}; const wfx=lay.wfx?wf:{muffle:0, cosmos:0, warp:0};
   S.fx={muffle:Math.max(sf.muffle, wfx.muffle), cosmos:Math.max(sf.cosmos, wfx.cosmos), warp:Math.max(sf.warp, wfx.warp)};
-  S.heart=(lay.heart && lay.scene)?{env:sc.heart, bpm:sc.bpm}:null;
+  S.heart=(lay.heart && lay.scene)?{env:sc.heart, bpm:sc.bpm}:null; S.motion=lay.motion?RULES.motion.space.refresh:0;
   why.unshift(['리프레시룸', R.why]);
   why.push(['자연음', S.pool.map(function(p){ return RULES.nat[p[0]]+' '+p[1]; }).join(', ')+'. 매시 정각에 새 녹음']);
   if(lay.scene) why.push(['장면', sc.ko+' ('+sc.a+'~'+sc.b+'분). '+(inp.strength?R.strength[inp.strength].ko:'보통')+(sc.heart>0.01?', 심장 '+sc.bpm.toFixed(1)+' bpm':'')]);

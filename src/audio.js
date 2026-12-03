@@ -75,7 +75,7 @@ function engineStart(){ if(ENG.ctx) return ENG.ctx; const AC=window.AudioContext
   const N={}; N.master=ctx.createGain(); N.master.gain.value=0; N.tone=ctx.createBiquadFilter(); N.tone.type='lowpass'; N.tone.frequency.value=20000; N.tone.Q.value=0.5;
   N.lim=ctx.createDynamicsCompressor(); N.lim.threshold.value=-6; N.lim.ratio.value=12; N.lim.attack.value=0.003; N.lim.release.value=0.25; N.an=ctx.createAnalyser(); N.an.fftSize=4096; N.an2=ctx.createAnalyser(); N.an2.fftSize=4096; N.split=ctx.createChannelSplitter(2);
   fxBuild(ctx, N); N.master.connect(N.lim); N.lim.connect(ctx.destination); N.lim.connect(N.split); N.split.connect(N.an, 0); N.split.connect(N.an2, 1);
-  N.nat=ctx.createGain(); N.nat.connect(N.tone); N.sig=ctx.createGain(); N.sig.connect(N.tone); N.sw=ctx.createGain(); N.sw.gain.value=0; N.sw.connect(N.tone); N.gk=ctx.createGain(); N.gk.connect(N.tone);
+  N.nat=ctx.createGain(); N.nat.connect(N.tone); N.sig=ctx.createGain(); N.sig.connect(N.tone); N.sw=ctx.createGain(); N.sw.gain.value=0; motionBuild(ctx, N); N.gk=ctx.createGain(); N.gk.connect(N.tone);
   N.breath=ctx.createGain(); N.breath.gain.value=RULES.sumwave.lo; N.breath.connect(N.sw);
   ENG.N=N; ENG.loops={}; Object.keys(RULES.masks).forEach(function(k){ ENG.loops[k]=new Loop(ctx, N.nat); });
   ENG.sw={ swell:new Loop(ctx, N.breath), pad:new Loop(ctx, N.sw), drone:new Loop(ctx, N.sw) };
@@ -110,7 +110,8 @@ function engineApply(S){ const C=ENG.ctx; if(!C) return; const N=ENG.N, now=C.cu
       const L=pick('sig', cat); if(L.length){ const b=L[Math.floor(Math.random()*L.length)]; oneShot(b, N.sig, now+Math.random()*0.8, RULES.level.sigOverBed-6+tr.signal+(Math.random()*4-2), Math.random()*1.6-0.8, 0.97+Math.random()*0.06); ENG.counts.sig++; ENG.log.push([Date.now(), '신호음', RULES.cats[cat]]); } } }
   /* 숨웨이브 */
   const swOn=S.swOn&&!off; const bus=swOn?Math.pow(10,((S.swBus||-8)+tr.sumwave)/20)*(S.ambMul==null?1:S.ambMul):0; N.sw.gain.setTargetAtTime(bus, now, (S.place==='room')?0.4:tau);
-  const R=RULES.sumwave.rel; ['swell','pad','drone'].forEach(function(k){ const L=ENG.sw[k]; const b=pick('sw', k)[0]; if(b) L.set(b); L.to(swOn?Math.pow(10,R[k]/20)*((b&&b._norm)||1):0, 1.5); L.tick(now); });
+  const R=RULES.sumwave.rel; ['swell','pad','drone'].forEach(function(k){ const L=ENG.sw[k]; const rec=swRec(k); const b=pick('sw', k)[0]; if(b) L.set(b); L.to((swOn&&!rec)?Math.pow(10,R[k]/20)*((b&&b._norm)||1):0, 1.5); L.tick(now); swStream(k, swOn&&rec?Math.pow(10,R[k]/20):0, now); });
+  motionApply(S, off, now);
   /* 숨: 한 숨씩 예약. 목표 숨이 바뀌면 숨마다 0.25초씩 다가감 */
   if(S.breath){ if(!isFinite(ENG.breathNext) || !ENG.breathNext || ENG.breathNext<now-1) ENG.breathNext=Math.max(now+0.1, (ENG.breathEnd||0)+0.01);
     const bkey=S.place+'|'+(S.combo?S.combo.id:'')+'|'+(S.place==='room'&&S.roomT!=null); if(ENG.breathKey!==bkey){ ENG.breathKey=bkey; if(S.place==='room') ENG.breathCur=S.breath.slice(); }   /* 룸 세션은 처음부터 그 상태의 숨으로 */
@@ -136,16 +137,18 @@ function entriesOf(files){ return Array.from(files).map(function(x){ if(x && x.f
 async function loadFolder(files, prog){ const ctx=engineStart(); const out={mask:{}, sig:{}, sw:{}, mel:{}, notes:{}, chime:[]}; const notes=[]; const skipped=[]; let n=0; const sigKey={}; Object.keys(RULES.cats).forEach(function(k){ sigKey[RULES.cats[k]]=k; });
   const all=entriesOf(files).map(function(x){ const parts=x.path.normalize('NFC').split('/'); const i=parts.indexOf('재료'); return {file:x.file, parts:(i>=0?parts.slice(i+1):parts.slice(1)), name:x.file.name.normalize('NFC')}; });
   const sz=all.filter(function(x){ return x.name==='크기.json'; })[0]; ENG.sizeTab={}; if(sz){ try{ const t=JSON.parse(await sz.file.text()); Object.keys(t).forEach(function(k){ ENG.sizeTab[k.normalize('NFC')]=t[k]; }); notes.push('크기 표 '+Object.keys(t).length+'줄'); }catch(err){ skipped.push('크기.json (못 읽음)'); } }
-  const F={nat:{}, lobby:{}, mel:{}}; const list=all.filter(function(x){ return /\.(wav|m4a|mp3|aif|aiff|flac|ogg|aac)$/i.test(x.name); });
+  const F={nat:{}, lobby:{}, mel:{}, sw:{}}; const list=all.filter(function(x){ return /\.(wav|m4a|mp3|aif|aiff|flac|ogg|aac)$/i.test(x.name); });
   for(const x of list){ const p=x.parts, nm=x.name, rel=p.join('/'); let dest=null, kind='shot';
     if(p[0]==='자연' && p.length>=3 && NATKEY[p[1]]){ const e=entryNorm({file:x.file, name:nm.replace(/\.[^.]+$/,''), path:rel}); (F.nat[NATKEY[p[1]]]=F.nat[NATKEY[p[1]]]||[]).push(e); n++; if(prog) prog(n, list.length); continue; }
     if(p[0]==='로비'){ const slot=(p.length>=3)?p[1]:'전체'; const e=entryNorm({file:x.file, name:nm.replace(/\.[^.]+$/,''), path:rel}); (F.lobby[slot]=F.lobby[slot]||[]).push(e); n++; if(prog) prog(n, list.length); continue; }
+    if(p[0]==='숨웨이브' && p.length>=3 && SWKEY[p[1]]){ const e=entryNorm({file:x.file, name:nm.replace(/\.[^.]+$/,''), path:rel}); (F.sw[SWKEY[p[1]]]=F.sw[SWKEY[p[1]]]||[]).push(e); n++; if(prog) prog(n, list.length); continue; }
     if(p[0]==='멜로디' || p[0]==='가락' || p[0]==='국악'){ const inst=(p.length>=3)?p[1]:nm.split(/[_ .]/)[0]; (F.mel[inst]=F.mel[inst]||[]).push({file:x.file, name:nm.replace(/\.[^.]+$/,'')}); n++; if(prog) prog(n, list.length); continue; }
     for(let i=0;i<p.length-1;i++){ const a=p[i], b=p[i+1]; if(FOLDER[a] && FOLDER[a][b]){ dest=FOLDER[a][b]; kind='bed'; } if(a==='신호' && sigKey[b]) dest=['sig', sigKey[b]]; if(a==='편종'){ dest=['chime']; kind='shot'; } }
     if(!dest){ skipped.push(nm); continue; }
     try{ const buf=await ctx.decodeAudioData(await x.file.arrayBuffer()); normalize(buf, kind); buf._name=nm.replace(/\.[^.]+$/,''); if(dest[0]==='chime') out.chime.push(buf); else (out[dest[0]][dest[1]]=out[dest[0]][dest[1]]||[]).push(buf); n++; }catch(err){ skipped.push(nm+' (못 읽음)'); }
     if(prog) prog(n, list.length); }
   ENG.real=out; ENG.files=F; ENG.melState={}; ENG.melErr=[]; ENG.gkHist=[]; ENG.gkLeft=0; ENG.rbedKey=null; ENG.lobbyI=null;
+  const nSw=Object.keys(F.sw).reduce(function(a,k){ return a+F.sw[k].length; },0); if(nSw) notes.push('숨웨이브 '+nSw+'개 (흘려 틂, 돌아가며 바뀜)');
   const nNat=Object.keys(F.nat).reduce(function(a,k){ return a+F.nat[k].length; },0), nLob=Object.keys(F.lobby).reduce(function(a,k){ return a+F.lobby[k].length; },0), nUn=Object.keys(F.nat).reduce(function(a,k){ return a+F.nat[k].filter(function(e){ return e.rms==null; }).length; },0);
   if(nNat) notes.push('자연음 '+nNat+'개'+(nUn?' (크기 잴 것 '+nUn+'개)':'')); if(nLob) notes.push('로비 곡 '+nLob+'개'); const mk=Object.keys(F.mel); if(mk.length) notes.push('가락 '+mk.join(', ')+' (필요할 때 풂)');
   return {n:n, skipped:skipped, out:out, notes:notes, unmeasured:nUn}; }

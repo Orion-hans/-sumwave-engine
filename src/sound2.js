@@ -39,13 +39,13 @@ StreamBed.prototype.name=function(){ return this.entry?this.entry.name:''; };
 StreamBed.prototype.pos=function(){ if(this.cur<0) return 0; return this.v[this.cur].el.currentTime||0; };
 
 /* 재료 목록: 긴 자연음과 로비 곡은 파일만 쥐고 있다가 흘려 틂. 가락 재료는 필요할 때 풂 */
-ENG.files={nat:{}, lobby:{}, mel:{}}; ENG.sizeTab={}; ENG.melState={};
+ENG.files={nat:{}, lobby:{}, mel:{}, sw:{}}; ENG.sizeTab={}; ENG.melState={};
 const NATKEY={}; Object.keys(RULES.nat).forEach(function(k){ NATKEY[RULES.nat[k]]=k; });
 function sizeKey(e){ return e.name+'|'+(e.file?e.file.size:0); }
 function sizeCache(){ try{ return JSON.parse(localStorage.getItem('sw_size')||'{}'); }catch(err){ return {}; } }
 function entryNorm(e){ const t=ENG.sizeTab[e.path]; if(t && isFinite(t.rms)){ e.rms=t.rms; e.sec=t.sec; } else { const c=sizeCache()[sizeKey(e)]; if(c!=null) e.rms=c; } e.norm=(e.rms!=null)?Math.pow(10,(-30-e.rms)/20):1; return e; }
 /* 크기 표에 없는 녹음: 하나씩 풀어서 재고 이 기기에 남김 */
-async function measureMissing(prog){ const all=[]; Object.keys(ENG.files.nat).forEach(function(k){ ENG.files.nat[k].forEach(function(e){ if(e.rms==null) all.push(e); }); }); Object.keys(ENG.files.lobby).forEach(function(k){ ENG.files.lobby[k].forEach(function(e){ if(e.rms==null) all.push(e); }); });
+async function measureMissing(prog){ const all=[]; Object.keys(ENG.files.nat).forEach(function(k){ ENG.files.nat[k].forEach(function(e){ if(e.rms==null) all.push(e); }); }); Object.keys(ENG.files.lobby).forEach(function(k){ ENG.files.lobby[k].forEach(function(e){ if(e.rms==null) all.push(e); }); }); Object.keys(ENG.files.sw||{}).forEach(function(k){ ENG.files.sw[k].forEach(function(e){ if(e.rms==null) all.push(e); }); });
   if(ENG.measuring || !all.length) return 0; ENG.measuring=true; let n=0;
   for(const e of all){ try{ const buf=await ENG.ctx.decodeAudioData(await e.file.arrayBuffer()); const r=rmsOf(buf, 0); e.rms=20*Math.log10(r.mean+1e-9); e.sec=buf.duration; e.norm=Math.pow(10,(-30-e.rms)/20); const c=sizeCache(); c[sizeKey(e)]=Math.round(e.rms*100)/100; try{ localStorage.setItem('sw_size', JSON.stringify(c)); }catch(err){} n++; if(prog) prog(n, all.length); }catch(err){ e.rms=-30; e.norm=1; e.bad=true; } }
   ENG.measuring=false; return n; }
@@ -108,3 +108,18 @@ function spaceApply(S, now, off, tau, dt){ const N=ENG.N, tr=ENG.trims; const qu
   else ENG.hbNext=0; }
 const NN_KO=function(m){ return ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'][((m%12)+12)%12]+(Math.floor(m/12)-1); };
 function logKeep(){ if(typeof window!=='undefined' && window.logKeepHook) window.logKeepHook(); }
+
+/* 숨웨이브 바닥(드론, 패드, 숨 스웰): 녹음 파일은 흘려 틀고, 한 파일이 끝나면 같은 갈래의 다른 파일로 겹쳐 넘어감 */
+const SWKEY={'드론':'drone','패드':'pad','스웰':'swell'};
+function swRec(k){ return !!(ENG.files.sw && ENG.files.sw[k] && ENG.files.sw[k].length); }
+function swStream(k, v, now){ ENG.swb=ENG.swb||{}; let B=ENG.swb[k]; if(!swRec(k)){ if(B) B.to(0,1); return; }
+  if(!B){ B=ENG.swb[k]=new StreamBed(ENG.ctx, k==='swell'?ENG.N.breath:ENG.N.sw, RULES.sumwave.swap.xfade, function(prev){ const L=ENG.files.sw[k]; if(L.length<2) return prev; let e=prev, guard=0; while(e===prev && guard++<20) e=L[Math.floor(Math.random()*L.length)]; ENG.log.push([Date.now(), '숨웨이브', e.name]); return e; }); }
+  if(v>0.0005 && !B.entry){ const L=ENG.files.sw[k]; const e=L[Math.floor(Math.random()*L.length)]; B.set(e, 3); ENG.log.push([Date.now(), '숨웨이브', e.name]); }
+  B.to(v, 1.5); B.tick(); }
+/* 앰비언트 움직임: 숨웨이브 바닥에 아주 느린 필터 쓸림과 좌우 흐름(공용공간은 안 씀) */
+function motionBuild(ctx, N){ N.mov=ctx.createBiquadFilter(); N.mov.type='lowpass'; N.mov.frequency.value=20000; N.mov.Q.value=0.9; N.sw.connect(N.mov); let last=N.mov;
+  N.movLfo=ctx.createOscillator(); N.movLfo.frequency.value=1/RULES.motion.sweepSec; N.movDepth=ctx.createGain(); N.movDepth.gain.value=0; N.movLfo.connect(N.movDepth); N.movDepth.connect(N.mov.frequency); N.movLfo.start();
+  if(ctx.createStereoPanner){ N.movPan=ctx.createStereoPanner(); N.panLfo=ctx.createOscillator(); N.panLfo.frequency.value=1/RULES.motion.panSec; N.panDepth=ctx.createGain(); N.panDepth.gain.value=0; N.panLfo.connect(N.panDepth); N.panDepth.connect(N.movPan.pan); N.panLfo.start(); N.mov.connect(N.movPan); last=N.movPan; }
+  last.connect(N.tone); }
+function motionApply(S, off, now){ const N=ENG.N, M=RULES.motion; const lay=(S&&S.lay)||{}; const k=(!off && S && S.motion)?S.motion:0; ENG.motionNow=k;
+  const base=k>0?M.centerHz:20000, dep=k>0?M.depthHz*k:0; N.mov.frequency.setTargetAtTime(base, now, 2); N.movDepth.gain.setTargetAtTime(dep, now, 2); if(N.panDepth) N.panDepth.gain.setTargetAtTime(M.pan*k, now, 2); }

@@ -59,7 +59,7 @@ function resolve(inp){ const why=[]; const date=inp.date; const min=date.getHour
     S.natMul=nat*fade; S.ambMul=amb*fade; S.roomT=t; S.roomLen=T;
     S.dba=RULES.level.mask.busy; S.density=0; S.sigOn=false;
     S.swBus=R.bus; S.swOn=!!lay.sumwave; S.natOn=!!(lay.nature||lay.fire);
-    { const wf=fxWeather(inp.weather, light); S.fx=lay.wfx?wf:{muffle:0, cosmos:0, warp:0}; }
+    { const wf=fxWeather(inp.weather, light); S.fx=lay.wfx?wf:{muffle:0, cosmos:0, warp:0}; S.motion=lay.motion?RULES.motion.space.room:0; }
     S.gk=(lay.gugak && t>=R.gugakFrom && t<T-R.gugakBeforeEnd)?R.gugakGap.slice():null; S.gkDb=RULES.sumwave.gugakDb.room;
     why.push(['룸', C.ko+': 들숨 '+C.breath[0]+'초 날숨 '+C.breath[1]+'초. '+mmss(t)+' / '+mmss(T)+', 자연음 '+Math.round(nat*100)+'%, 숨웨이브 '+Math.round(amb*100)+'%']);
     why.push(['흐름', R.why]);
