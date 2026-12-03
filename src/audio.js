@@ -1,5 +1,5 @@
 /* 소리: 임시 소리 만들기, 재료 읽기, 층마다 재생. 판단은 core.js 의 resolve 가 하고 여기는 그 상태를 소리로 옮김. */
-const ENG={ctx:null, on:false, speed:1, bufs:{}, real:{}, trims:{nature:0, signal:0, sumwave:0, gugak:0, fire:0, chime:0, handpan:0, heart:0, lobby:0}, fastUntil:0, calib:45, key:2, frame:[0,3,5,7,10], cents:0, st:null, log:[], counts:{sig:0, gk:0}};
+const ENG={ctx:null, on:false, speed:1, bufs:{}, real:{}, trims:{nature:0, signal:0, sumwave:0, gugak:0, fire:0, chime:0, handpan:0, heart:0, lobby:0, gen:0}, fastUntil:0, calib:45, key:2, frame:[0,3,5,7,10], cents:0, st:null, log:[], counts:{sig:0, gk:0}};
 const rngOf=function(seed){ let a=seed>>>0; return function(){ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; };
 const m2f=function(m){ return 440*Math.pow(2,(m-69)/12); };
 /* 크기 맞추기: 바탕은 평균 -30 dBFS, 한 번 치는 소리는 가장 큰 0.4초가 -24 dBFS */
@@ -67,7 +67,7 @@ Loop.prototype.set=function(buf){ if(this.buf===buf) return; this.buf=buf; this.
 Loop.prototype.tick=function(now){ if(!this.buf) return; const act=this.target>0.0005 || this.g.gain.value>0.0005; if(!act){ this.next=0; return; }
   const d=this.buf.duration, x=Math.min(6, d/4); const C=this.ctx;
   while(this.next<now+1.5){ const first=!this.next; const t=first?now+0.05:this.next; const s=C.createBufferSource(); s.buffer=this.buf; const g=C.createGain(); const N=64, up=new Float32Array(N), dn=new Float32Array(N); for(let i=0;i<N;i++){ up[i]=Math.sin(0.5*Math.PI*i/(N-1)); dn[i]=Math.cos(0.5*Math.PI*i/(N-1)); }
-    const off=first?Math.random()*Math.max(0,d-2*x-0.2):0; const len=d-off; g.gain.setValueAtTime(0, t); g.gain.setValueCurveAtTime(up, t, x); g.gain.setValueAtTime(1, t+x); g.gain.setValueCurveAtTime(dn, t+len-x, x);
+    const off=first?Math.random()*Math.max(0,d-2*x-0.2):0; const len=d-off; g.gain.setValueAtTime(0, t); g.gain.setValueCurveAtTime(up, t, x-0.002); g.gain.setValueAtTime(1, t+x); g.gain.setValueCurveAtTime(dn, t+len-x, x);
     s.connect(g); g.connect(this.g); s.start(t, off); s.stop(t+len+0.05); this.next=t+len-x; } };
 Loop.prototype.to=function(v, tau){ this.target=v; const now=this.ctx.currentTime; this.g.gain.cancelScheduledValues(now); this.g.gain.setTargetAtTime(v, now, Math.max(0.05, tau)); };
 
@@ -97,7 +97,7 @@ function engineApply(S){ const C=ENG.ctx; if(!C) return; const N=ENG.N, now=C.cu
   const off=!ENG.on || S.off; const tr=ENG.trims;
   const master=off?0:Math.pow(10,((S.dba||RULES.level.mask.normal)-ENG.calib)/20);
   N.master.gain.setTargetAtTime(master, now, off?Math.min(tau,2):tau); N.tone.frequency.setTargetAtTime(S.tone||20000, now, tau);
-  if(S.place==='refresh' && S.natOn && !hasNat(S.pool)) S.mask={water:1};   /* 자연 녹음이 없으면 임시 물소리 */
+  if((S.place==='refresh'||S.place==='lobby') && S.natOn && !hasNat(S.pool)) S.mask={water:(S.place==='lobby'?Math.pow(10,RULES.lobbyGen.nature/20):1)};   /* 자연 녹음이 없으면 임시 물소리 */
   /* 자연음 바탕 */
   const natG=(S.natOn&&!off)?(S.natMul==null?1:S.natMul)*Math.pow(10,tr.nature/20):0;
   Object.keys(ENG.loops).forEach(function(k){ const L=ENG.loops[k]; const b=pick('mask', k)[0]; if(b) L.set(b); const lg=(k==='fire')?Math.pow(10,tr.fire/20):1; const rec=(ENG.files.nat[k]&&ENG.files.nat[k].length)?0:1; L.to(((S.mask&&S.mask[k])||0)*natG*lg*rec*((L.buf&&L.buf._norm)||1), (S.place==='room')?0.4:tau); L.tick(now); });
@@ -117,7 +117,7 @@ function engineApply(S){ const C=ENG.ctx; if(!C) return; const N=ENG.N, now=C.cu
     const bkey=S.place+'|'+(S.combo?S.combo.id:'')+'|'+(S.place==='room'&&S.roomT!=null); if(ENG.breathKey!==bkey){ ENG.breathKey=bkey; if(S.place==='room') ENG.breathCur=S.breath.slice(); }   /* 룸 세션은 처음부터 그 상태의 숨으로 */
     while(ENG.breathNext<now+0.6){ for(let i=0;i<2;i++){ const d=S.breath[i]-ENG.breathCur[i]; ENG.breathCur[i]+=Math.max(-0.25, Math.min(0.25, d)); }
       const a=ENG.breathCur[0], b=ENG.breathCur[1], t0=ENG.breathNext, lo=RULES.sumwave.lo, hi=RULES.sumwave.hi; const K=48, up=new Float32Array(K), dn=new Float32Array(K); for(let i=0;i<K;i++){ const u=i/(K-1); up[i]=lo+(hi-lo)*(0.5-0.5*Math.cos(Math.PI*u)); dn[i]=lo+(hi-lo)*(0.5+0.5*Math.cos(Math.PI*u)); }
-      const g=N.breath.gain; if(!(a>0.5 && b>0.5)){ ENG.breathCur=S.breath.slice(); break; } g.setValueCurveAtTime(up, t0, a-0.001); ENG.breathEnd=t0+a; g.setValueCurveAtTime(dn, t0+a, b-0.001); ENG.breathEnd=t0+a+b; ENG.breathLog.push({t:t0, a:a, b:b}); if(ENG.breathLog.length>40) ENG.breathLog.shift(); ENG.breathNext=t0+a+b; } }
+      const g=N.breath.gain; if(!(a>0.5 && b>0.5)){ ENG.breathCur=S.breath.slice(); break; } try{ g.setValueCurveAtTime(up, t0, a-0.002); g.setValueCurveAtTime(dn, t0+a, b-0.002); }catch(err){ g.cancelScheduledValues(now); g.setValueAtTime(lo, now); ENG.breathNext=now+0.3; ENG.breathEnd=now; ENG.breathLog=[]; break; } ENG.breathEnd=t0+a+b; ENG.breathLog.push({t:t0, a:a, b:b}); if(ENG.breathLog.length>40) ENG.breathLog.shift(); ENG.breathNext=t0+a+b; } }
   /* 국악기 구절 */
   if(!off && S.gk){ const list=gkList(S); if(list.length && now>=ENG.gkBusyUntil){ if(!ENG.gkNext) ENG.gkNext=ENG.gkSoon?now+1.5:now+(S.gk[0]+Math.random()*(S.gk[1]-S.gk[0]))/((S.place==='room')?1:ENG.speed); ENG.gkSoon=false;
       if(now>=ENG.gkNext-0.6){ let when=Math.max(now+0.1, ENG.gkNext); if(RULES.sumwave.phrase.startOnInhale && S.swOn){ const br=ENG.breathLog.filter(function(x){ return x.t>=when-0.02; })[0]; when=br?br.t:ENG.breathNext; }

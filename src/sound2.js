@@ -84,9 +84,10 @@ function spaceApply(S, now, off, tau, dt){ const N=ENG.N, tr=ENG.trims; const qu
   /* 공용공간 바탕을 흘려 트는 녹음으로(있으면) */
   /* 리프레시룸 자연음 */
   if(!ENG.rbed){ ENG.rbed=new StreamBed(ENG.ctx, N.nat, RULES.refresh.loopXfade, natNext); ENG.lbed=new StreamBed(ENG.ctx, N.nat, RULES.lobby.xfade, lobbyNext); ENG.mbeds={}; }
-  const rOn=(S.place==='refresh') && !off && S.natOn && hasNat(S.pool);
+  const rOn=(S.place==='refresh' || S.place==='lobby') && !off && S.natOn && hasNat(S.pool);
   if(rOn){ if(ENG.rbedKey!==S.bedKey || !ENG.rbed.entry){ const e=natPick(S.pool, S.light, S.weather); if(e){ ENG.rbed.set(e, ENG.rbed.entry?RULES.refresh.bedXfade:2); ENG.natHist=(ENG.natHist||[]).concat([e]).slice(-4); ENG.log.push([Date.now(), '자연음', e.name]); } ENG.rbedKey=S.bedKey; } }
-  ENG.rbed.to(rOn?Math.pow(10,(RULES.refresh.natDb+tr.nature)/20):0, quick?0.4:3); ENG.rbed.tick();
+  ENG.rbed.to(rOn?Math.pow(10,((S.place==='lobby'?RULES.lobbyGen.nature:RULES.refresh.natDb)+tr.nature)/20):0, quick?0.4:3); ENG.rbed.tick();
+  lgTick(S, now, S.place==='lobby' && !off && S.genOn);
   /* 공용공간과 릴렉스룸 바탕: 녹음이 있는 갈래는 흘려 틂 */
   Object.keys(RULES.masks).forEach(function(k){ const want=(S.mask&&S.mask[k])||0; const e=maskEntry(k, (S.hourKey||'')); let B=ENG.mbeds[k];
     if(!e){ if(B) B.to(0, 1); return; } if(!B){ B=ENG.mbeds[k]=new StreamBed(ENG.ctx, N.nat, RULES.refresh.loopXfade, function(prev){ const L=ENG.files.nat[k]||[]; if(L.length<2) return prev; let e=prev; while(e===prev) e=L[Math.floor(Math.random()*L.length)]; return e; }); }
