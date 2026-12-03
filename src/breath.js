@@ -18,10 +18,10 @@ RULES.breaths={
   in42:{ko:'들숨 중심 4:2', i:4, h1:0, o:2, h2:0, tech:'nose'},
   in32:{ko:'빠른 들숨 3:2', i:3, h1:0, o:2, h2:0, tech:'nose'}};
 /* 숨 스웰 세기: 호흡 앰비언트 AMB5_SWELL 그대로(CC11 바닥, 꼭대기, 곡선 지수). 소리 크기는 (값/꼭대기)^2 */
-RULES.swell={ off:{ko:'끔', lo:96, hi:96, ex:1}, soft:{ko:'약하게', lo:36, hi:88, ex:1.2}, normal:{ko:'보통', lo:14, hi:100, ex:1.35}, strong:{ko:'과하게', lo:4, hi:115, ex:1.5},
+RULES.swell={ off:{ko:'끔', lo:96, hi:96, ex:1}, soft:{ko:'약하게', lo:36, hi:88, ex:1.2}, normal:{ko:'보통', lo:14, hi:100, ex:1.35}, strong:{ko:'과하게', lo:4, hi:115, ex:1.5, floorDb:-18},
   space:{public:'soft', refresh:'strong', room:'strong', lobby:'normal'},
   filt:{lo:700, hi:7000, why:'앰비언트 움직임 층이 켜져 있으면 숨웨이브 바닥의 고음이 숨을 따라 열리고 닫힘(들숨 7000 Hz, 날숨 끝 700 Hz). 멈춤에서는 그 자리에 머묾'},
-  why:'숨 스웰은 들숨에 부풀고 들숨 뒤 멈춤에서 꼭대기에 머물고, 날숨에 가라앉고 날숨 뒤 멈춤에서 바닥에 머묾. 리프레시룸과 릴렉스룸은 과하게(바닥 거의 꺼짐), 로비 보통, 공용공간 약하게' };
+  why:'숨 스웰은 들숨에 부풀고 들숨 뒤 멈춤에서 꼭대기에 머물고, 날숨에 가라앉고 날숨 뒤 멈춤에서 바닥에 머묾. 리프레시룸과 릴렉스룸은 과하게(바닥은 꼭대기보다 18 dB 아래에서 멈춰 스웰 줄이 끊기지 않음), 로비 보통, 공용공간 약하게' };
 /* 통로마다 숨의 결: 우짜이는 숨소리(걸러 낸 잡음)가 숨을 따라, 허밍은 날숨에 생황 스웰, 입술은 높은 구름 스웰 */
 RULES.breathTech={ nose:{ko:'코', swell:null}, mouth:{ko:'입', swell:null}, lips:{ko:'입술', swell:'구름높이'}, ujjayi:{ko:'목 숨소리', swell:null, air:-16}, hum:{ko:'허밍', swell:'생황'} };
 /* 릴렉스룸 여덟 조합: 호흡 앰비언트 AMB5_CATS 와 소리 묶음 AMB5_PAL */
@@ -55,7 +55,7 @@ function marksTick(S, now, off){ const L=RULES.marks[S.place]; const M=ENG.mk||(
 
 function brOf(S){ if(S.br) return S.br; const b=S.breath||[5,5]; return {ko:'들숨 '+b[0]+' 날숨 '+b[1], i:b[0], h1:0, o:b[1], h2:0, tech:'nose'}; }
 function brShape(m, t){ if(t<m.i) return 0.5-0.5*Math.cos(Math.PI*t/m.i); t-=m.i; if(t<m.h1) return 1; t-=m.h1; if(t<m.o) return 0.5+0.5*Math.cos(Math.PI*t/m.o); return 0; }
-function brGain(sh, D){ const cc=D.lo+(D.hi-D.lo)*Math.pow(sh, D.ex); return Math.pow(cc/D.hi, 2); }
+function brGain(sh, D){ const cc=D.lo+(D.hi-D.lo)*Math.pow(sh, D.ex); const g=Math.pow(cc/D.hi, 2); return D.floorDb!=null?Math.max(g, Math.pow(10, D.floorDb/20)):g; }
 /* 한 숨씩 예약. 목표 숨이 바뀌면 숨마다 0.25초씩 다가감(룸 세션은 처음부터 그 숨) */
 function breathTick(S, now, off){ const N=ENG.N; if(!S.breath && !S.br) return; try{ swbTick(S, now, off); }catch(err){} const tgt=brOf(S); const D=RULES.swell[S.swellDepth||'normal']||RULES.swell.normal;
   if(!isFinite(ENG.breathNext) || !ENG.breathNext || ENG.breathNext<now-1) ENG.breathNext=Math.max(now+0.1, (ENG.breathEnd||0)+0.01);
