@@ -51,7 +51,7 @@ function resolve(inp){ const why=[]; const date=inp.date; const min=date.getHour
   if(inp.place==='room'){ const R=RULES.sumwave.room; const C=RULES.sumwave.combos.filter(function(c){ return c.id===inp.combo; })[0]||RULES.sumwave.combos[1];
     const T=inp.roomLen||600, t=inp.roomT;
     for(let i=why.length-1;i>=0;i--) if(why[i][0]==='신호음') why.splice(i,1);
-    S.mode={id:'room', ko:'릴렉스룸', role:'room'}; S.combo=C; { const cb=RULES.comboBreath[C.id]||['stable','coherent']; const bk=(inp.breathKey&&RULES.breaths[inp.breathKey])?inp.breathKey:cb[1]; S.br=Object.assign({key:bk}, RULES.breaths[bk]); S.breath=[S.br.i, S.br.o]; S.cat=cb[0]; const CT=RULES.breathCats[cb[0]]; S.bedPref={pad:CT.pad, drone:CT.drone, swell:RULES.breathTech[S.br.tech].swell}; S.points=lay.points?CT.points.slice():[]; S.swellDepth=inp.swell||RULES.swell.space.room; S.airOn=(S.br.tech==='ujjayi'); }
+    S.mode={id:'room', ko:'릴렉스룸', role:'room'}; S.combo=C; { const cb=RULES.comboBreath[C.id]||['stable','coherent']; const bk=cb[1]; S.br=Object.assign({key:bk}, RULES.breaths[bk]); S.breath=[S.br.i, S.br.o]; S.cat=cb[0]; const CT=RULES.breathCats[cb[0]]; S.bedPref={pad:CT.pad, drone:CT.drone, swell:RULES.breathTech[S.br.tech].swell}; S.points=lay.points?CT.points.slice():[]; S.swellDepth=inp.swell||RULES.swell.space.room; S.airOn=(S.br.tech==='ujjayi'); }
     if(t==null || t<0 || t>T+2){ S.off=true; S.dba=null; S.natMul=0; S.ambMul=0; S.density=0; why.push(['룸', '세션이 꺼져 있음']); return S; }
     /* 자연음 100% 1분, 2분 30초까지 30% 로, 끝 100초 앞부터 다시 100% (시그니처 한 장) */
     let nat; if(t<60) nat=1; else if(t<150) nat=1-(1-R.natLow)*smooth((t-60)/90); else if(t<T-100) nat=R.natLow; else if(t<T-30) nat=R.natLow+(1-R.natLow)*smooth((t-(T-100))/70); else nat=1;

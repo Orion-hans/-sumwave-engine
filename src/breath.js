@@ -74,3 +74,7 @@ function pointsAtBreath(S, t0, c){ if(!S.points || !S.points.length) return; ENG
     const stepT=(P.deg==='arp')?0.18:(P.deg==='chord'?0.6:0.9);
     notes.forEach(function(m, q){ playNote(nm, m, 0.45+Math.random()*0.15, when+q*stepT, ENG.N.sig, P.db-6+(tr.points||0)); });
     ENG.ptNext[nm]=when+P.gap[0]+Math.random()*(P.gap[1]-P.gap[0]); ENG.ptLast=when; ENG.counts.pt=(ENG.counts.pt||0)+1; ENG.log.push([Date.now(), '곁 포인트', nm]); }); }
+
+/* 호흡 앰비언트의 호흡 여덟(안정형 잠재긴장형 정서저하형 회복필요형 A B). 숨, 패드와 드론 갈래, 곁 포인트를 한 번에 */
+function brCombo(S, id, lay, depth){ const cb=RULES.comboBreath[id]||RULES.comboBreath.BalanceB; const bk=cb[1]; S.br=Object.assign({key:bk, combo:id}, RULES.breaths[bk]); S.breath=[S.br.i, S.br.o]; S.cat=cb[0]; const CT=RULES.breathCats[cb[0]];
+  S.bedPref={pad:CT.pad, drone:CT.drone, swell:RULES.breathTech[S.br.tech].swell}; S.points=(lay&&lay.points)?CT.points.slice():[]; S.swellDepth=depth; S.airOn=(S.br.tech==='ujjayi'); }
