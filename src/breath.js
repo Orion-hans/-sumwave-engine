@@ -44,7 +44,7 @@ function brOf(S){ if(S.br) return S.br; const b=S.breath||[5,5]; return {ko:'들
 function brShape(m, t){ if(t<m.i) return 0.5-0.5*Math.cos(Math.PI*t/m.i); t-=m.i; if(t<m.h1) return 1; t-=m.h1; if(t<m.o) return 0.5+0.5*Math.cos(Math.PI*t/m.o); return 0; }
 function brGain(sh, D){ const cc=D.lo+(D.hi-D.lo)*Math.pow(sh, D.ex); return Math.pow(cc/D.hi, 2); }
 /* 한 숨씩 예약. 목표 숨이 바뀌면 숨마다 0.25초씩 다가감(룸 세션은 처음부터 그 숨) */
-function breathTick(S, now, off){ const N=ENG.N; if(!S.breath && !S.br) return; const tgt=brOf(S); const D=RULES.swell[S.swellDepth||'normal']||RULES.swell.normal;
+function breathTick(S, now, off){ const N=ENG.N; if(!S.breath && !S.br) return; try{ swbTick(S, now, off); }catch(err){} const tgt=brOf(S); const D=RULES.swell[S.swellDepth||'normal']||RULES.swell.normal;
   if(!isFinite(ENG.breathNext) || !ENG.breathNext || ENG.breathNext<now-1) ENG.breathNext=Math.max(now+0.1, (ENG.breathEnd||0)+0.01);
   const bkey=S.place+'|'+(S.combo?S.combo.id:'')+'|'+(S.place==='room'&&S.roomT!=null); if(ENG.breathKey!==bkey || !ENG.brCur){ ENG.breathKey=bkey; ENG.brCur=Object.assign({}, tgt); }
   const filt=!off && S.motion>0 && S.place!=='public';
@@ -56,7 +56,7 @@ function breathTick(S, now, off){ const N=ENG.N; if(!S.breath && !S.br) return; 
     if(filt){ try{ const f=N.mov.frequency; if(f.cancelAndHoldAtTime) f.cancelAndHoldAtTime(t0); f.setValueCurveAtTime(fc, t0, C-0.004); ENG.brFilt=true; }catch(err){} }
     if(N.air && S.airOn){ try{ const ag=N.air.gain; const ac=new Float32Array(K); const amp=Math.pow(10,(RULES.breathTech.ujjayi.air||-16)/20); for(let j=0;j<K;j++){ const t=C*j/(K-1); const sh=brShape(c, t); const breathing=(t<c.i)||(t>=c.i+c.h1 && t<c.i+c.h1+c.o); ac[j]=amp*(breathing?(0.35+0.65*Math.sin(Math.PI*Math.min(1, (t<c.i?t/c.i:(t-c.i-c.h1)/c.o)))):0.02)*(0.6+0.4*sh); } if(ag.cancelAndHoldAtTime) ag.cancelAndHoldAtTime(t0); ag.setValueCurveAtTime(ac, t0, C-0.004); }catch(err){} }
     ENG.breathEnd=t0+C; ENG.breathLog.push({t:t0, i:c.i, h1:c.h1, o:c.o, h2:c.h2, a:c.i, b:c.h1+c.o+c.h2}); if(ENG.breathLog.length>40) ENG.breathLog.shift(); ENG.breathNext=t0+C;
-    if(!off) pointsAtBreath(S, t0, c); }
+    if(!off) pointsAtBreath(S, t0, c); if(!off && !c.h1 && !c.h2) swbCycle(c, t0, C); }
   if(!filt && ENG.brFilt){ try{ N.mov.frequency.cancelScheduledValues(now); N.mov.frequency.setValueAtTime(N.mov.frequency.value, now); }catch(err){} ENG.brFilt=false; } }
 function breathPhase(){ if(!ENG.ctx) return null; const now=ENG.ctx.currentTime; for(let i=ENG.breathLog.length-1;i>=0;i--){ const x=ENG.breathLog[i]; const C=x.i+x.h1+x.o+x.h2; if(now>=x.t && now<x.t+C){ let u=now-x.t;
       if(u<x.i) return {ph:'들숨', u:u/x.i, left:x.i-u, sh:brShape(x,u)}; if(u<x.i+x.h1) return {ph:'멈춤', u:1, left:x.i+x.h1-u, sh:1}; if(u<x.i+x.h1+x.o) return {ph:'날숨', u:(u-x.i-x.h1)/x.o, left:x.i+x.h1+x.o-u, sh:brShape(x,u)}; return {ph:'멈춤', u:0, left:C-u, sh:0}; } } return null; }
@@ -78,3 +78,20 @@ function pointsAtBreath(S, t0, c){ if(!S.points || !S.points.length) return; ENG
 /* 호흡 앰비언트의 호흡 여덟(안정형 잠재긴장형 정서저하형 회복필요형 A B). 숨, 패드와 드론 갈래, 곁 포인트를 한 번에 */
 function brCombo(S, id, lay, depth){ const cb=RULES.comboBreath[id]||RULES.comboBreath.BalanceB; const bk=cb[1]; S.br=Object.assign({key:bk, combo:id}, RULES.breaths[bk]); S.breath=[S.br.i, S.br.o]; S.cat=cb[0]; const CT=RULES.breathCats[cb[0]];
   S.bedPref={pad:CT.pad, drone:CT.drone, swell:RULES.breathTech[S.br.tech].swell}; S.points=(lay&&lay.points)?CT.points.slice():[]; S.swellDepth=depth; S.airOn=(S.br.tech==='ujjayi'); }
+
+/* 로직에서 숨 모양을 구운 스웰(숨웨이브/스웰숨/패치_숨_음): 과하게(AMB5 strong) 의 숨 다섯(4:4 5:5 4:6 5:7 4:8), 조 E D C A 의 스웰 음.
+   파일은 두 숨 길이(숨 시작이 0초). 숨마다 그 숨 하나를 숨 시작에 맞춰 틂(30 ms 겹침). 맞는 파일이 없으면 엔진이 길게 뽑은 음에 숨을 입힘 */
+RULES.swellBake={ depth:'strong', why:'숨 모양을 로직 CC11(생황은 CC1)로 구운 스웰. 과하게, 숨 다섯, 조 E D C A 에서 씀. 그 밖은 엔진이 숨을 입힘' };
+function swbPlan(S, off){ const F=ENG.files; if(off || !S.swOn || !F || !F.swb || !S.br || (S.swellDepth||'normal')!==RULES.swellBake.depth) return null; const pt=ENG.bedP&&ENG.bedP.swell; const P=pt&&F.swb[pt]; const sk=S.br.key; const L=P&&P[sk]; if(!L) return null;
+  const V=RULES.harmony.voice.swell; let base=V.lo; while(((base-ENG.key)%12+12)%12!==0) base++; const notes=V.iv.map(function(d){ return base+d; }); if(notes.some(function(m){ return !L[m]; })) return null;
+  return {key:pt+'|'+sk+'|'+notes.join(','), patch:pt, shape:sk, notes:notes, ents:notes.map(function(m){ return L[m]; }), i:S.br.i, C:S.br.i+(S.br.h1||0)+S.br.o+(S.br.h2||0)}; }
+function swbTick(S, now, off){ const pl=swbPlan(S, off); ENG.swbBuf=ENG.swbBuf||{};
+  if(!pl){ if(ENG.swbOn){ ENG.swbOn=false; ENG.swbKey=null; ENG.log.push([Date.now(), '숨 스웰', '엔진이 숨을 입힘']); } ENG.swbPl=null; return; }
+  const bc=ENG.brCur; const same=!!bc && Math.abs(bc.i-S.br.i)<0.02 && Math.abs(bc.o-S.br.o)<0.02 && !(bc.h1>0.01) && !(bc.h2>0.01);
+  const ready=same && pl.ents.every(function(e){ return ENG.swbBuf[e.path] && ENG.swbBuf[e.path]!=='loading'; });
+  pl.ents.forEach(function(e){ if(!ENG.swbBuf[e.path]){ ENG.swbBuf[e.path]='loading'; e.file.arrayBuffer().then(function(ab){ return ENG.ctx.decodeAudioData(ab); }).then(function(b){ ENG.swbBuf[e.path]=b; }).catch(function(){ ENG.swbBuf[e.path]=null; delete ENG.swbBuf[e.path]; }); } });
+  ENG.swbPl=ready?pl:null; if(ready && (!ENG.swbOn || ENG.swbKey!==pl.key)){ ENG.swbOn=true; ENG.swbKey=pl.key; ENG.log.push([Date.now(), '숨 스웰', '구운 숨 '+pl.patch+' '+pl.shape]); } else if(!ready && ENG.swbOn){ ENG.swbOn=false; ENG.swbKey=null; ENG.log.push([Date.now(), '숨 스웰', '숨이 바뀌는 중, 엔진이 숨을 입힘']); } }
+function swbCycle(c, t0, C){ const pl=ENG.swbPl; if(!ENG.swbOn || !pl || Math.abs(pl.C-C)>0.02 || Math.abs(pl.i-c.i)>0.02) return false; const ctx=ENG.ctx, R=RULES.sumwave.rel; ENG.swbK=(ENG.swbK||0)^1; const X=0.03;
+  pl.ents.forEach(function(e){ const b=ENG.swbBuf[e.path]; if(!b || b==='loading') return; const off=Math.min(ENG.swbK*C, Math.max(0, b.duration-C)); const s=ctx.createBufferSource(); s.buffer=b; const g=ctx.createGain(); const lv=Math.pow(10,R.swell/20)/Math.sqrt(pl.ents.length)*(e.norm||1);
+    g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(lv, t0+X); g.gain.setValueAtTime(lv, t0+C-0.005); g.gain.linearRampToValueAtTime(0, t0+C+X); s.connect(g); g.connect(ENG.N.sw); s.start(t0, off, C+X); s.stop(t0+C+X+0.05); });
+  return true; }
