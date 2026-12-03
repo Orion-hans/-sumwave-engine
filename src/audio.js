@@ -128,6 +128,7 @@ function engineApply(S){ const C=ENG.ctx; if(!C) return; const N=ENG.N, now=C.cu
         const inst=ENG.gkInst, gdb=(S.gkDb==null?-9:S.gkDb)-6; let dur, label;
         const VG=vGroup(N.gate.gugak);
         if(inst==='피아노' && RULES.melody.pianoPiece.places.indexOf(S.place)>=0 && useNotes(inst)){ dur=pianoPiece(when, VG.g, gdb+RULES.melody.pianoPiece.db); ENG.gkLeft=1; label='피아노 곡'; }
+        else if(useNotes(inst) && RULES.breathMel.insts.indexOf(inst)>=0){ if(ENG.gkStInst!==inst){ ENG.gkStInst=inst; ENG.gkSt={ph:0, mot:null}; } dur=playBreathPhrase(inst, ENG.gkSt, when, VG.g, gdb); label=inst+' 숨 가락 ('+({A:'제시',A2:'대답',B:'조임',R:'풂'})[ENG.lastPhrase.form]+')'; }
         else if(useNotes(inst)){ if(ENG.gkStInst!==inst){ ENG.gkStInst=inst; ENG.gkSt={ph:0, mot:null}; } dur=playPhrase(inst, ENG.gkSt, when, VG.g, gdb); label=inst+' 지은 가락 ('+['물음','되풀이','높게','닫음'][(ENG.gkSt.ph+3)%4]+')'; }
         else { const avoid=ENG.gkHist.slice(-Math.min(RULES.sumwave.phrase.noRepeat, list.length-1)); let cand=list.filter(function(b){ return avoid.indexOf(b)<0; }); const roleC=cand.filter(function(b){ return (b._name||'').indexOf(ENG.gkRole)>=0; }); if(roleC.length) cand=roleC; if(!cand.length) cand=list;
           const b=cand[Math.floor(Math.random()*cand.length)]; dur=oneShot(b, VG.g, when, gdb, 0, 0); ENG.gkHist.push(b); if(ENG.gkHist.length>12) ENG.gkHist.shift(); ENG.gkRole=(ENG.gkRole==='여는')?'닫는':'여는'; label=b._name||'구절'; }
