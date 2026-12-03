@@ -1,5 +1,5 @@
 /* 소리: 임시 소리 만들기, 재료 읽기, 층마다 재생. 판단은 core.js 의 resolve 가 하고 여기는 그 상태를 소리로 옮김. */
-const ENG={ctx:null, on:false, speed:1, bufs:{}, real:{}, trims:{nature:0, signal:0, sumwave:0, gugak:0, fire:0, chime:0, handpan:0, heart:0, lobby:0, gen:0, points:0}, fastUntil:0, calib:45, key:2, frame:[0,3,5,7,10], cents:0, st:null, log:[], counts:{sig:0, gk:0}};
+const ENG={lite:/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent)), ctx:null, on:false, speed:1, bufs:{}, real:{}, trims:{nature:0, signal:0, sumwave:0, gugak:0, fire:0, chime:0, handpan:0, heart:0, lobby:0, gen:0, points:0}, fastUntil:0, calib:45, key:2, frame:[0,3,5,7,10], cents:0, st:null, log:[], counts:{sig:0, gk:0}};
 const rngOf=function(seed){ let a=seed>>>0; return function(){ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; };
 const m2f=function(m){ return 440*Math.pow(2,(m-69)/12); };
 /* 크기 맞추기: 바탕은 평균 -30 dBFS, 한 번 치는 소리는 가장 큰 0.4초가 -24 dBFS */

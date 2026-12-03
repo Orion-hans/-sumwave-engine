@@ -65,7 +65,15 @@
   ['simDate','simTime'].forEach(function(id){ $(id).onchange=function(){ if(UI.clock==='sim') $('clockSim').onclick(); }; });
   /* 누른 순간에 소리 요소를 깨움(사파리는 누른 순간에만 틀게 해 줌) */
   function wake(){ if(ENG.ctx && ENG.ctx.state!=='running') ENG.ctx.resume(); const bs=[ENG.rbed, ENG.lbed].concat(ENG.mbeds?Object.keys(ENG.mbeds).map(function(k){ return ENG.mbeds[k]; }):[]); bs.forEach(function(B){ if(B && B.cur>=0){ const el=B.v[B.cur].el; const p=el.play(); if(p&&p.catch) p.catch(function(){}); B.paused=false; } }); }
-  function power(on){ engineStart(); wake(); manual(); ENG.on=on; $('power').textContent=on?'멈춤':'틀기'; $('power').classList.toggle('go', !on); tick(); }
+  /* 휴대폰: 트는 동안 화면을 켜 두고(꺼지면 브라우저가 소리를 멈춤), 아이폰은 무음 스위치와 상관없이 재생으로. 돌아오면 다시 깨움 */
+  let wakeL=null; function keepAwake(on){ try{ if(navigator.audioSession) navigator.audioSession.type=on?'playback':'auto'; }catch(err){}
+    if(on && navigator.wakeLock && !wakeL && document.visibilityState==='visible'){ navigator.wakeLock.request('screen').then(function(w){ wakeL=w; w.addEventListener('release', function(){ wakeL=null; }); }).catch(function(){}); }
+    if(!on && wakeL){ try{ wakeL.release(); }catch(err){} wakeL=null; }
+    try{ if('mediaSession' in navigator){ navigator.mediaSession.metadata=new MediaMetadata({title:'숨웨이브', artist:'사운드오아시스', album:(RULES.spaces.filter(function(s){ return s.id===UI.place; })[0]||{}).ko||''}); navigator.mediaSession.playbackState=on?'playing':'paused'; } }catch(err){} }
+  document.addEventListener('visibilitychange', function(){ if(document.visibilityState==='visible' && ENG.on){ wake(); keepAwake(true); } });
+  window.addEventListener('focus', function(){ if(ENG.on) wake(); });
+  setInterval(function(){ if(ENG.on && ENG.ctx && ENG.ctx.state!=='running' && document.visibilityState==='visible'){ ENG.ctx.resume().catch(function(){}); ENG.resumeTry=(ENG.resumeTry||0)+1; if(ENG.resumeTry>3) $('autoMsg').hidden=false; } else ENG.resumeTry=0; }, 1500);
+  function power(on){ engineStart(); wake(); manual(); keepAwake(on); ENG.on=on; $('power').textContent=on?'멈춤':'틀기'; $('power').classList.toggle('go', !on); tick(); }
   $('power').onclick=function(){ power(!ENG.on); };
   /* 운영 시간 상관없이: 쉬는 날, 야간, 운영 시간 밖에도 소리 남(들어 보기용). 이 기기에 남음 */
   try{ UI.always=localStorage.getItem('sw_always')==='1'; }catch(err){} if(params.get('always')==='1') UI.always=true; $('always').checked=UI.always;
