@@ -38,7 +38,7 @@ function placeholders(ctx){ const B={}; const K=ENG.key, sh=((K-2+6+120)%12)-6, 
   const scale=[];
   /* 모닥불 바탕: 낮게 웅웅대는 불길과 탁탁 튀는 소리 */
   B.mask.fire=[normalize(mkBuf(ctx, 20, 2, function(d, sr, c){ const R=rngOf(15+c*77); noiseFill(d, R, 350, 40, sr); const m=slowMod(d.length, sr, R, 3, 0.5); for(let i=0;i<d.length;i++) d[i]*=m[i]*0.6; const R2=rngOf(915+c); for(let k=0;k<110;k++){ const i0=Math.floor(R2()*(d.length-2000)), N=Math.floor((0.002+R2()*0.012)*sr), a=0.3+R2()*1.2; for(let i=0;i<N;i++){ d[i0+i]+=(R2()*2-1)*a*Math.exp(-i/N*5); } } }), 'bed')];
-  /* 가락 구절 자리(임시 소리). 악기마다 소리 내는 꼴이 다름 */
+  /* 멜로디 구절 자리(임시 소리). 악기마다 소리 내는 꼴이 다름 */
   const VOICE={
     '피아노':{lo:Kn+24, hi:Kn+43, parts:[1,0.5,0.28,0.16,0.09,0.05], dec:1.4, att:0.004, n:[5,7], dur:[0.9,2.2], bass:true},
     '하프':{lo:Kn+19, hi:Kn+46, parts:[1,0.35,0.12,0.05], dec:1.0, att:0.003, n:[7,9], dur:[0.22,0.3], arp:true},
@@ -83,16 +83,16 @@ function engineStart(){ if(ENG.ctx) return ENG.ctx; const AC=window.AudioContext
   return ctx; }
 /* 재료가 있으면 재료, 없으면 임시 소리 */
 function pick(group, key){ const r=ENG.real[group]&&ENG.real[group][key]; if(r&&r.length) return r; const p=ENG.bufs[group]; return key==null?p:(p&&p[key])||[]; }
-/* 가락 구절: 악기마다. 재료가 있는 악기는 재료, 없으면 임시 소리. 한 악기로 넷에서 여섯 구절을 이어 감 */
+/* 멜로디 구절: 악기마다. 재료가 있는 악기는 재료, 없으면 임시 소리. 한 악기로 넷에서 여섯 구절을 이어 감 */
 function melOf(inst){ const r=ENG.real.mel&&ENG.real.mel[inst]; if(r&&r.length) return r; return (ENG.bufs.mel&&ENG.bufs.mel[inst])||[]; }
 function melInsts(S){ const all=(S.insts||RULES.melody.insts).slice(); if(ENG.real.mel) Object.keys(ENG.real.mel).forEach(function(k){ if(all.indexOf(k)<0 && RULES.melody.insts.indexOf(k)<0 && (!ENG.instOff||!ENG.instOff[k])) all.push(k); }); return all.filter(function(k){ if(k==='생황' && ENG.key!==2 && !(ENG.real.notes&&ENG.real.notes['생황'])) return false; return melOf(k).length>0 || !!RULES.melody.note[k]; }); }
-/* 음판으로 가락을 짓는 악기인지: 치고 뜯는 악기 다섯. 그 악기에 구절 파일만 넣고 음판이 없으면 구절을 씀 */
+/* 음판으로 멜로디를 짓는 악기인지: 치고 뜯는 악기 다섯. 그 악기에 구절 파일만 넣고 음판이 없으면 구절을 씀 */
 function useNotes(inst){ if(!RULES.melody.note[inst]) return false; const hasPh=ENG.real.mel&&ENG.real.mel[inst]&&ENG.real.mel[inst].length, hasNt=ENG.real.notes&&ENG.real.notes[inst]&&ENG.real.notes[inst].length; return !(hasPh && !hasNt); }
 function gkList(S){ const ins=melInsts(S); if(!ins.length) return []; if(ins.indexOf(ENG.gkInst)<0 || !(ENG.gkLeft>0)){ const others=ins.filter(function(k){ return k!==ENG.gkInst; }); const pool=others.length?others:ins; ENG.gkInst=pool[Math.floor(Math.random()*pool.length)]; const H=RULES.melody.hold; ENG.gkLeft=H[0]+Math.floor(Math.random()*(H[1]-H[0]+1)); } const L=melOf(ENG.gkInst); return (L.length||!RULES.melody.note[ENG.gkInst])?L:[null]; }
 function oneShot(buf, out, when, gainDb, pan, rate){ const C=ENG.ctx; const s=C.createBufferSource(); s.buffer=buf; if(rate) s.playbackRate.value=rate; const g=C.createGain(); g.gain.value=Math.pow(10,gainDb/20)*(buf._norm||1); let last=g;
   if(pan!=null && C.createStereoPanner){ const p=C.createStereoPanner(); p.pan.value=pan; g.connect(p); last=p; } s.connect(g); last.connect(out); s.start(when); return buf.duration/(rate||1); }
 
-/* 소리 묶음: 미리 걸어 두는 가락 구절, 피아노 곡, 핸드팬 구절은 묶음 하나로. 조가 바뀌면 묶음을 거둬 옛 조 음이 남지 않게 */
+/* 소리 묶음: 미리 걸어 두는 멜로디 구절, 피아노 곡, 핸드팬 구절은 묶음 하나로. 조가 바뀌면 묶음을 거둬 옛 조 음이 남지 않게 */
 function vGroup(out){ const C=ENG.ctx, now=C.currentTime; ENG.vg=(ENG.vg||[]).filter(function(x){ if(x.until<now){ try{ x.g.disconnect(); }catch(err){} return false; } return true; }); const g=C.createGain(); g.connect(out); const o={g:g, until:now+600}; ENG.vg.push(o); return o; }
 function vGroupFade(now){ (ENG.vg||[]).forEach(function(x){ x.g.gain.cancelScheduledValues(now); x.g.gain.setTargetAtTime(0, now, RULES.harmony.melFade/3); x.until=now+RULES.harmony.melFade+1; }); }
 /* 층 문: 켜져 있으면 손으로 맞춘 크기, 꺼지면 0. 0.03초 안에 */
@@ -128,16 +128,16 @@ function engineApply(S){ const C=ENG.ctx; if(!C) return; const N=ENG.N, now=C.cu
         const inst=ENG.gkInst, gdb=(S.gkDb==null?-9:S.gkDb)-6; let dur, label;
         const VG=vGroup(N.gate.gugak);
         if(inst==='피아노' && RULES.melody.pianoPiece.places.indexOf(S.place)>=0 && useNotes(inst)){ dur=pianoPiece(when, VG.g, gdb+RULES.melody.pianoPiece.db); ENG.gkLeft=1; label='피아노 곡'; }
-        else if(useNotes(inst) && RULES.breathMel.insts.indexOf(inst)>=0){ if(ENG.gkStInst!==inst){ ENG.gkStInst=inst; ENG.gkSt={ph:0, mot:null}; } dur=playBreathPhrase(inst, ENG.gkSt, when, VG.g, gdb); label=inst+' 숨 가락 ('+({A:'제시',A2:'대답',B:'조임',R:'풂'})[ENG.lastPhrase.form]+')'; }
-        else if(useNotes(inst)){ if(ENG.gkStInst!==inst){ ENG.gkStInst=inst; ENG.gkSt={ph:0, mot:null}; } dur=playPhrase(inst, ENG.gkSt, when, VG.g, gdb); label=inst+' 지은 가락 ('+['물음','되풀이','높게','닫음'][(ENG.gkSt.ph+3)%4]+')'; }
+        else if(useNotes(inst) && RULES.breathMel.insts.indexOf(inst)>=0){ if(ENG.gkStInst!==inst){ ENG.gkStInst=inst; ENG.gkSt={ph:0, mot:null}; } dur=playBreathPhrase(inst, ENG.gkSt, when, VG.g, gdb); label=inst+' 숨 멜로디 ('+({A:'제시',A2:'대답',B:'조임',R:'풂'})[ENG.lastPhrase.form]+')'; }
+        else if(useNotes(inst)){ if(ENG.gkStInst!==inst){ ENG.gkStInst=inst; ENG.gkSt={ph:0, mot:null}; } dur=playPhrase(inst, ENG.gkSt, when, VG.g, gdb); label=inst+' 지은 멜로디 ('+['물음','되풀이','높게','닫음'][(ENG.gkSt.ph+3)%4]+')'; }
         else { const avoid=ENG.gkHist.slice(-Math.min(RULES.sumwave.phrase.noRepeat, list.length-1)); let cand=list.filter(function(b){ return avoid.indexOf(b)<0; }); const roleC=cand.filter(function(b){ return (b._name||'').indexOf(ENG.gkRole)>=0; }); if(roleC.length) cand=roleC; if(!cand.length) cand=list;
           const b=cand[Math.floor(Math.random()*cand.length)]; dur=oneShot(b, VG.g, when, gdb, 0, 0); ENG.gkHist.push(b); if(ENG.gkHist.length>12) ENG.gkHist.shift(); ENG.gkRole=(ENG.gkRole==='여는')?'닫는':'여는'; label=b._name||'구절'; }
-        VG.until=when+dur+10; ENG.gkBusyUntil=when+dur; ENG.gkNext=0; ENG.counts.gk++; ENG.gkLeft--; ENG.gkWhen=(ENG.gkWhen||[]).concat([when]).slice(-8); ENG.log.push([Date.now(), '가락', label]); } } }
+        VG.until=when+dur+10; ENG.gkBusyUntil=when+dur; ENG.gkNext=0; ENG.counts.gk++; ENG.gkLeft--; ENG.gkWhen=(ENG.gkWhen||[]).concat([when]).slice(-8); ENG.log.push([Date.now(), '멜로디', label]); } } }
   else { ENG.gkNext=0; }
   try{ spaceApply(S, now, off, tau, dt); }catch(err){ ENG.errs=(ENG.errs||[]).concat([String(err)]).slice(-10); }
   if(ENG.log.length>60){ ENG.log.splice(0, ENG.log.length-60); } logKeep(); }
 function meterDb(){ if(!ENG.ctx) return -120; const a=new Float32Array(ENG.N.an.fftSize); let s=0; [ENG.N.an, ENG.N.an2].forEach(function(A){ A.getFloatTimeDomainData(a); for(let i=0;i<a.length;i++) s+=a[i]*a[i]; }); return 10*Math.log10(s/(2*a.length)+1e-12); }
-/* 재료 폴더 읽기: 폴더 이름으로 갈래를 가림(맥 파일 이름은 풀어쓴 한글이라 NFC 로 모음). 긴 자연음과 로비 곡은 파일만 쥠, 가락은 필요할 때 풂 */
+/* 재료 폴더 읽기: 폴더 이름으로 갈래를 가림(맥 파일 이름은 풀어쓴 한글이라 NFC 로 모음). 긴 자연음과 로비 곡은 파일만 쥠, 멜로디는 필요할 때 풂 */
 const FOLDER={ '숨웨이브':{ '드론':['sw','drone'], '스웰':['sw','swell'], '패드':['sw','pad'] } };
 /* 인터넷 재료: 사이트의 재료/manifest.json 목록을 File 꼴로 (받는 것은 쓸 때) */
 function webFile(url, name, size){ return {name:name, size:size||0, url:url, arrayBuffer:function(){ return fetch(url).then(function(r){ if(!r.ok) throw new Error('받기 실패 '+r.status); return r.arrayBuffer(); }); }, text:function(){ return fetch(url).then(function(r){ return r.text(); }); }}; }
@@ -152,7 +152,7 @@ async function loadFolder(files, prog){ const ctx=engineStart(); const out={mask
     if(p[0]==='로비'){ const slot=(p.length>=3)?p[1]:'전체'; const e=entryNorm({file:x.file, name:nm.replace(/\.[^.]+$/,''), path:rel}); (F.lobby[slot]=F.lobby[slot]||[]).push(e); n++; if(prog) prog(n, list.length); continue; }
     if(p[0]==='숨웨이브' && p[1]==='스웰숨' && p.length>=3){ const e=entryNorm({file:x.file, name:nm.replace(/\.[^.]+$/,''), path:rel}); const mm=/^(.+)_([a-z0-9]+)_(\d+)$/.exec(e.name); if(mm){ F.swb=F.swb||{}; const a=F.swb[mm[1]]=F.swb[mm[1]]||{}; const b=a[mm[2]]=a[mm[2]]||{}; b[+mm[3]]=e; n++; if(prog) prog(n, list.length); continue; } }
     if(p[0]==='숨웨이브' && p.length>=3 && SWKEY[p[1]]){ const e=entryNorm({file:x.file, name:nm.replace(/\.[^.]+$/,''), path:rel}); const bn=bedNoteOf(e.name); if(bn!=null){ const c=SWKEY[p[1]], pt=bedPatchOf(e.name); F.swn[c]=F.swn[c]||{}; (F.swn[c][pt]=F.swn[c][pt]||[]).push({m:bn, e:e}); } else (F.sw[SWKEY[p[1]]]=F.sw[SWKEY[p[1]]]||[]).push(e); n++; if(prog) prog(n, list.length); continue; }
-    if(p[0]==='멜로디' || p[0]==='가락' || p[0]==='국악'){ const inst=(p.length>=3)?p[1]:nm.split(/[_ .]/)[0]; (F.mel[inst]=F.mel[inst]||[]).push({file:x.file, name:nm.replace(/\.[^.]+$/,'')}); n++; if(prog) prog(n, list.length); continue; }
+    if(p[0]==='멜로디' || p[0]==='멜로디' || p[0]==='국악'){ const inst=(p.length>=3)?p[1]:nm.split(/[_ .]/)[0]; (F.mel[inst]=F.mel[inst]||[]).push({file:x.file, name:nm.replace(/\.[^.]+$/,'')}); n++; if(prog) prog(n, list.length); continue; }
     for(let i=0;i<p.length-1;i++){ const a=p[i], b=p[i+1]; if(FOLDER[a] && FOLDER[a][b]){ dest=FOLDER[a][b]; kind='bed'; } if(a==='신호' && sigKey[b]) dest=['sig', sigKey[b]]; if(a==='편종'){ dest=['chime']; kind='shot'; } }
     if(!dest){ skipped.push(nm); continue; }
     try{ const buf=await ctx.decodeAudioData(await x.file.arrayBuffer()); normalize(buf, kind); buf._name=nm.replace(/\.[^.]+$/,''); if(dest[0]==='chime') out.chime.push(buf); else (out[dest[0]][dest[1]]=out[dest[0]][dest[1]]||[]).push(buf); n++; }catch(err){ skipped.push(nm+' (못 읽음)'); }
@@ -160,5 +160,5 @@ async function loadFolder(files, prog){ const ctx=engineStart(); const out={mask
   ENG.real=out; ENG.files=F; ENG.bedP={}; ENG.wrapC={}; ENG.melState={}; ENG.melErr=[]; ENG.gkHist=[]; ENG.gkLeft=0; ENG.rbedKey=null; ENG.lobbyI=null;
   const nSwn=Object.keys(F.swn).reduce(function(a,k){ return a+Object.keys(F.swn[k]).length; },0); if(nSwn) notes.push('바닥 음 하나씩 패치 '+nSwn+'개'); const nSw=Object.keys(F.sw).reduce(function(a,k){ return a+F.sw[k].length; },0); if(nSw) notes.push('숨웨이브 '+nSw+'개 (흘려 틂, 돌아가며 바뀜)');
   const nNat=Object.keys(F.nat).reduce(function(a,k){ return a+F.nat[k].length; },0), nLob=Object.keys(F.lobby).reduce(function(a,k){ return a+F.lobby[k].length; },0), nUn=Object.keys(F.nat).reduce(function(a,k){ return a+F.nat[k].filter(function(e){ return e.rms==null; }).length; },0);
-  if(nNat) notes.push('자연음 '+nNat+'개'+(nUn?' (크기 잴 것 '+nUn+'개)':'')); if(nLob) notes.push('로비 곡 '+nLob+'개'); const mk=Object.keys(F.mel); if(mk.length) notes.push('가락 '+mk.join(', ')+' (필요할 때 풂)');
+  if(nNat) notes.push('자연음 '+nNat+'개'+(nUn?' (크기 잴 것 '+nUn+'개)':'')); if(nLob) notes.push('로비 곡 '+nLob+'개'); const mk=Object.keys(F.mel); if(mk.length) notes.push('멜로디 '+mk.join(', ')+' (필요할 때 풂)');
   return {n:n, skipped:skipped, out:out, notes:notes, unmeasured:nUn}; }

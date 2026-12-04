@@ -65,7 +65,7 @@ function resolve(inp){ const why=[]; const date=inp.date; const min=date.getHour
     S.gk=(lay.gugak && t>=R.gugakFrom && t<T-R.gugakBeforeEnd)?R.gugakGap.slice():null; S.gkDb=RULES.sumwave.gugakDb.room;
     why.push(['룸', C.ko+': 들숨 '+C.breath[0]+'초 날숨 '+C.breath[1]+'초. '+mmss(t)+' / '+mmss(T)+', 자연음 '+Math.round(nat*100)+'%, 숨웨이브 '+Math.round(amb*100)+'%']);
     why.push(['흐름', R.why]);
-    if(lay.gugak) why.push(['가락', (S.gk?('구절 사이 '+R.gugakGap[0]+'~'+R.gugakGap[1]+'초, 들숨 첫머리에서 시작'):('구절은 '+mmss(R.gugakFrom)+' 부터 끝 '+mmss(R.gugakBeforeEnd)+' 앞까지만'))+'. 악기: '+S.insts.join(', ')]);
+    if(lay.gugak) why.push(['멜로디', (S.gk?('구절 사이 '+R.gugakGap[0]+'~'+R.gugakGap[1]+'초, 들숨 첫머리에서 시작'):('구절은 '+mmss(R.gugakFrom)+' 부터 끝 '+mmss(R.gugakBeforeEnd)+' 앞까지만'))+'. 악기: '+S.insts.join(', ')]);
     return S; }
 
   const doff=inp.always?null:dayOff(date, inp.ops); S.dayKey=ymd(date);
@@ -85,5 +85,5 @@ function resolve(inp){ const why=[]; const date=inp.date; const min=date.getHour
   /* 숨웨이브와 국악기 */
   const P=RULES.sumwave.public[M.id]; S.breath=P.breath.slice(); S.swellDepth=inp.swell||RULES.swell.space.public; S.swBus=P.bus; S.swOn=!!lay.sumwave; S.gk=(lay.gugak && P.gugak)?P.gugak.slice():null; S.gkDb=RULES.sumwave.gugakDb.public;
   if(lay.sumwave) why.push(['숨웨이브', '들숨 '+P.breath[0]+'초 날숨 '+P.breath[1]+'초, 바탕보다 '+(-P.bus)+' dB 아래']);
-  if(lay.gugak) why.push(['가락', '구절 사이 '+P.gugak[0]+'~'+P.gugak[1]+'초'+(M.role==='mask'?' (업무시간이라 드물게)':'')+'. 악기: '+S.insts.join(', ')]);
+  if(lay.gugak) why.push(['멜로디', '구절 사이 '+P.gugak[0]+'~'+P.gugak[1]+'초'+(M.role==='mask'?' (업무시간이라 드물게)':'')+'. 악기: '+S.insts.join(', ')]);
   return S; }

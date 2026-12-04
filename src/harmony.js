@@ -9,7 +9,7 @@ RULES.harmony={
     aeolian:{ko:'단조', sc:[0,2,3,5,7,8,10]},
     lydian:{ko:'리디안', sc:[0,2,4,6,7,9,11]},
     open:{ko:'열린 4도', sc:[0,2,4,5,7,9,10], quartal:true}},
-  modeWhy:'맑음 장조, 흐림 도리안, 비 단조, 눈 리디안, 강풍 열린 4도(믹솔리디안 음계, 패드는 4도 쌓기). 가락은 모든 악기가 이 음계를 씀',
+  modeWhy:'맑음 장조, 흐림 도리안, 비 단조, 눈 리디안, 강풍 열린 4도(믹솔리디안 음계, 패드는 4도 쌓기). 멜로디는 모든 악기가 이 음계를 씀',
   /* 바닥 쌓기: 중심음에서 반음 몇 개 위인지. 가장 낮은 음은 lo 위로 */
   voice:{ drone:{lo:36, iv:[0,7], deg:[0,4]}, pad:{lo:50, iv:[0,7,14], quartal:[0,5,10], deg:[0,4,9]}, swell:{lo:62, iv:[7,12,19], deg:[4,7,9]}, gugak:{lo:48, iv:[12,16], deg:[7,9]} },
   /* 화음 진행(음계 자리, 0 = 으뜸). 자리마다 화음 하나 길이(초). 화음이 바뀌면 바닥 음이 chordXf 초에 걸쳐 새 음으로 */
@@ -33,7 +33,7 @@ RULES.harmony={
   bedXfade:20, swbUnder:0.5,
   bedWhy:'바닥 패치가 바뀌거나 장면 바닥으로 넘어갈 때 적어도 20초 겹침(조 바뀜은 40초). 구운 숨 스웰을 틀 때도 스웰 바닥 줄을 반 크기로 깔아 날숨 바닥에서 소리가 끊기지 않음',
   bedSwapMin:[7,12], keyXfade:40, melPause:30, melFade:3,
-  why:'조와 선법은 정시에 편종이 울릴 때만 바뀜. 바닥은 40초에 걸쳐 새 음으로 겹쳐 넘어가고 가락은 30초 쉬었다 들어옴. 바닥 악기는 몇 분마다 다른 패치로 바뀜(7~12분). 릴렉스룸은 세션 시작 때 조로 끝까지' };
+  why:'조와 선법은 정시에 편종이 울릴 때만 바뀜. 바닥은 40초에 걸쳐 새 음으로 겹쳐 넘어가고 멜로디는 30초 쉬었다 들어옴. 바닥 악기는 몇 분마다 다른 패치로 바뀜(7~12분). 릴렉스룸은 세션 시작 때 조로 끝까지' };
 const KEYNAME=['C','C#','D','Eb','E','F','F#','G','Ab','A','Bb','B'];
 function harmOf(date, weather){ const H=RULES.harmony; const k=H.keyByHour[date.getHours()]; return {key:(k==null?2:k), mode:H.modeByWeather[weather]||'major'}; }
 function harmName(h){ return h?KEYNAME[h.key]+' '+RULES.harmony.modes[h.mode].ko:''; }

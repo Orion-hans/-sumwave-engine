@@ -1,4 +1,4 @@
-/* 로비: 지어 트는 음악. 화성 진행 위에 패드, 현, 베이스, 가락, 하프 펼침을 구간마다 쌓고 덜어 냄. 자연음과 숨웨이브는 아래에 넓게 */
+/* 로비: 지어 트는 음악. 화성 진행 위에 패드, 현, 베이스, 멜로디, 하프 펼침을 구간마다 쌓고 덜어 냄. 자연음과 숨웨이브는 아래에 넓게 */
 RULES.lobbyGen={ bpm:64, chordBars:2, dba:45,
   modes:{
     major:{ko:'장조', sc:[0,2,4,5,7,9,11], mel:[0,2,4,5,7,9,11], prog:[[1,5,6,4],[1,4,6,5],[6,4,1,5],[4,1,5,6],[1,6,4,5]]},
@@ -20,7 +20,7 @@ RULES.lobbyGen={ bpm:64, chordBars:2, dba:45,
   melInsts:['피아노','하프','가야금','양금'], arpInst:'하프',
   db:{pad:-5, str:-7, bass:-8, mel:-2, arp:-11},
   nature:-12, swBus:-14, cosmos:0.3, motion:0.5,
-  why:'64 BPM, 화음 하나에 두 마디, 진행 네 화음(여덟 마디). 구간: 열림(패드), 노래(패드 베이스 가락), 커짐(현과 하프 펼침까지), 쉼(패드와 현만). 조와 선법은 엔진 전체 규칙(시간이 조, 날씨가 선법)을 따름. 가락 악기는 노래 구간마다 피아노, 하프, 가야금, 양금 가운데 하나. 큰 공간이라 가락이 앞에 서고 우주 울림 0.3 을 늘 깔아 넓게' };
+  why:'64 BPM, 화음 하나에 두 마디, 진행 네 화음(여덟 마디). 구간: 열림(패드), 노래(패드 베이스 멜로디), 커짐(현과 하프 펼침까지), 쉼(패드와 현만). 조와 선법은 엔진 전체 규칙(시간이 조, 날씨가 선법)을 따름. 멜로디는 노래 구간마다 피아노, 하프, 가야금, 양금 가운데 하나. 큰 공간이라 멜로디가 앞에 서고 우주 울림 0.3 을 늘 깔아 넓게' };
 
 function lgChord(mode, deg){ const M=RULES.lobbyGen.modes[mode], K=ENG.key; const d=deg-1; const pc=[0,2,4,6].map(function(o){ return (K+M.sc[(d+o)%7])%12; }); return {deg:deg, pcs:pc, root:pc[0]}; }
 function lgNear(pc, lo){ let m=lo; while(((m%12)+12)%12!==pc) m++; return m; }
@@ -31,8 +31,8 @@ function lgSection(L, S){ const G=RULES.lobbyGen; L.i=(L.i==null)?0:L.i+1; if(L.
   const n=sec.bars[0]+8*Math.floor(Math.random()*((sec.bars[1]-sec.bars[0])/8+1)); L.sec=id; L.secBars=n; L.barLeft=n; L.mode=S.lgMode||'major';
   if(id==='song' || !L.prog || L.progMode!==L.mode){ const P=G.modes[L.mode].prog; let p=P[Math.floor(Math.random()*P.length)]; if(P.length>1) while(p===L.prog) p=P[Math.floor(Math.random()*P.length)]; L.prog=p; L.progMode=L.mode; const I=G.melInsts; let mi=I[Math.floor(Math.random()*I.length)]; if(I.length>1) while(mi===L.mel) mi=I[Math.floor(Math.random()*I.length)]; L.mel=mi; L.motif=null; }
   if(id==='piano') lgPianoSetup(L, n);
-  ENG.log.push([Date.now(), '로비', sec.ko+', '+G.modes[L.mode].ko+' '+L.prog.map(function(d){ return lgName(L.mode, d); }).join(' ')+(sec.mel?', 가락 '+L.mel:'')]); }
-/* 두 마디 가락 조각: 센박은 화음 음, 나머지는 가락 음계 안에서 이웃 음 */
+  ENG.log.push([Date.now(), '로비', sec.ko+', '+G.modes[L.mode].ko+' '+L.prog.map(function(d){ return lgName(L.mode, d); }).join(' ')+(sec.mel?', 멜로디 '+L.mel:'')]); }
+/* 두 마디 멜로디 조각: 센박은 화음 음, 나머지는 멜로디 음계 안에서 이웃 음 */
 function lgMelody(L, ch, ci, beat){ const G=RULES.lobbyGen, M=G.modes[L.mode], K=ENG.key, C=RULES.melody.note[L.mel]; const lo=Math.max(C.lo, C.mlo), hi=Math.min(C.hi, C.mhi);
   const sc=[]; for(let m=lo;m<=hi;m++) if(M.mel.indexOf(((m-K)%12+12)%12)>=0 || ch.pcs.indexOf(((m%12)+12)%12)>=0) sc.push(m);
   const ct=function(m){ return ch.pcs.slice(0,3).indexOf(((m%12)+12)%12)>=0; };
@@ -60,10 +60,10 @@ function lgBar(L, S, t, beat){ const G=RULES.lobbyGen, sec=G.sections[L.sec], N=
 /* 피아노 곡 짜기: 부분 차례와 B 진행 */
 function lgPianoSetup(L, n){ const G=RULES.lobbyGen, PF=G.piano; const parts=PF.forms[(n>=56)?1:0]; const P=G.modes[L.mode].prog; if(!L.prog) L.prog=P[Math.floor(Math.random()*P.length)]; let pb=P[Math.floor(Math.random()*P.length)]; for(let q=0;q<6 && pb===L.prog;q++) pb=P[Math.floor(Math.random()*P.length)];
   L.pf={parts:parts, progB:(pb[0]===1)?[pb[1],pb[2],pb[3],5]:pb, mot:null}; L.secBars=L.barLeft=PF.intro+parts.length*8+PF.outro; L.mel='피아노'; return L.secBars; }
-/* 공용공간 가락에서 피아노가 걸리면 한 곡을 통째로 걸어 둠. 돌려주는 것: 길이(초) */
+/* 공용공간 멜로디에서 피아노가 걸리면 한 곡을 통째로 걸어 둠. 돌려주는 것: 길이(초) */
 function pianoPiece(when, out, gdb){ const G=RULES.lobbyGen; const mode=G.modes[ENG.mode]?ENG.mode:'major'; const n=(Math.random()<0.5)?40:56; const L={mode:mode, prog:null, out:out, dbMel:gdb+6};
   const bars=lgPianoSetup(L, n); const beat=60/G.bpm, bar=4*beat; const dbf=function(x, k){ return x+20*Math.log10(Math.max(1e-3,k))-6; };
-  for(let k=0;k<bars;k++) lgPiano(L, null, when+k*bar, beat, k, dbf); ENG.log.push([Date.now(), '가락', '피아노 곡 '+bars+'마디, '+G.modes[mode].ko+' '+L.prog.map(function(d){ return lgName(mode, d); }).join(' ')]); return bars*bar+4; }
+  for(let k=0;k<bars;k++) lgPiano(L, null, when+k*bar, beat, k, dbf); ENG.log.push([Date.now(), '멜로디', '피아노 곡 '+bars+'마디, '+G.modes[mode].ko+' '+L.prog.map(function(d){ return lgName(mode, d); }).join(' ')]); return bars*bar+4; }
 /* 피아노 곡 한 마디 */
 function lgPianoPart(L, barIn){ const PF=RULES.lobbyGen.piano, pf=L.pf; if(barIn<PF.intro) return {part:'intro', k:barIn}; const j=barIn-PF.intro, pi=Math.floor(j/8); if(pi>=pf.parts.length) return {part:'outro', k:j-pf.parts.length*8}; return {part:pf.parts[pi], k:j%8, last:pi===pf.parts.length-1}; }
 function lgPianoProg(L, part, last){ const p=(part==='B'||part==='B2')?L.pf.progB:L.prog; return last?[p[0], p[1], 5, 1]:p; }

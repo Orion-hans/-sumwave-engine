@@ -1,7 +1,7 @@
 /* 효과 사슬, 흘려 트는 바탕(긴 녹음은 통째로 안 풀고 흘려서 틂), 리프레시룸과 로비 소리, 재료 목록 */
 /* 우주 울림: 7초, 갈수록 어두워지는 잡음 */
 function irMake(ctx, sec){ const sr=ctx.sampleRate, n=Math.floor(sec*sr); const b=ctx.createBuffer(2, n, sr); for(let c=0;c<2;c++){ const d=b.getChannelData(c); const R=rngOf(77+c*13); let lp=0, e=0; for(let i=0;i<n;i++){ const t=i/sr; const f=300+6000*Math.exp(-t/1.6); const a=1-Math.exp(-2*Math.PI*f/sr); lp+=a*((R()*2-1)-lp); const env=Math.exp(-t/(sec/5))*Math.min(1, t/0.12); d[i]=lp*env; e+=d[i]*d[i]; } const g=1/Math.sqrt(e+1e-9); for(let i=0;i<n;i++) d[i]*=g; } return b; }
-/* 가락과 울림 악기의 공간 울림. 계산으로 만든 좌우 따로 잔향(녹음된 잔향 파일은 안 씀) */
+/* 멜로디와 울림 악기의 공간 울림. 계산으로 만든 좌우 따로 잔향(녹음된 잔향 파일은 안 씀) */
 RULES.reverb={ irs:{ room:{sec:1.3, pre:0.006, hf:5000, er:[]}, hall:{sec:2.6, pre:0.02, hf:4200, er:[]}, forest:{sec:1.9, pre:0.012, hf:3200, er:[[0.031,0.5],[0.047,0.35],[0.083,0.3],[0.121,0.22],[0.177,0.15]]} },
   place:{ public:{ir:'hall', wet:-15}, lobby:{ir:'hall', wet:-16}, refresh:{ir:'forest', wet:-15}, room:{ir:'room', wet:-15} },
   why:'샘플 바운스에 패치 잔향이 이미 조금 있어서 젖은 소리는 낮게. 룸은 작은 방, 공용공간과 로비는 홀, 리프레시룸은 숲(이른 메아리 몇 번)' };
@@ -55,7 +55,7 @@ StreamBed.prototype.tick=function(){ if(this.cur<0) return; const now=this.ctx.c
 StreamBed.prototype.name=function(){ return this.entry?this.entry.name:''; };
 StreamBed.prototype.pos=function(){ if(this.cur<0) return 0; return this.v[this.cur].el.currentTime||0; };
 
-/* 재료 목록: 긴 자연음과 로비 곡은 파일만 쥐고 있다가 흘려 틂. 가락 재료는 필요할 때 풂 */
+/* 재료 목록: 긴 자연음과 로비 곡은 파일만 쥐고 있다가 흘려 틂. 멜로디 재료는 필요할 때 풂 */
 ENG.files={nat:{}, lobby:{}, mel:{}, sw:{}, swn:{}}; ENG.sizeTab={}; ENG.melState={};
 const NATKEY={}; Object.keys(RULES.nat).forEach(function(k){ NATKEY[RULES.nat[k]]=k; });
 function sizeKey(e){ return e.name+'|'+(e.file?e.file.size:0); }
@@ -66,7 +66,7 @@ async function measureMissing(prog){ const all=[]; Object.keys(ENG.files.nat).fo
   if(ENG.measuring || !all.length) return 0; ENG.measuring=true; let n=0;
   for(const e of all){ try{ const buf=await ENG.ctx.decodeAudioData(await e.file.arrayBuffer()); const r=rmsOf(buf, 0); e.rms=20*Math.log10(r.mean+1e-9); e.sec=buf.duration; e.norm=Math.pow(10,(-30-e.rms)/20); const c=sizeCache(); c[sizeKey(e)]=Math.round(e.rms*100)/100; try{ localStorage.setItem('sw_size', JSON.stringify(c)); }catch(err){} n++; if(prog) prog(n, all.length); }catch(err){ e.rms=-30; e.norm=1; e.bad=true; } }
   ENG.measuring=false; return n; }
-/* 가락 재료 풀기(악기 하나씩, 처음 필요할 때) */
+/* 멜로디 재료 풀기(악기 하나씩, 처음 필요할 때) */
 async function ensureMel(inst){ let L=ENG.files.mel[inst]; if(!L || !L.length || ENG.melState[inst]) return; ENG.melState[inst]='loading'; const ctx=ENG.ctx;
   if(RULES.melody.note[inst] && L.some(function(e){ return /음판/.test(e.name); })) L=L.filter(function(e){ return !/구절판/.test(e.name); });   /* 음판이 있으면 구절판은 안 씀 */
   for(const e of L){ try{ const buf=await ctx.decodeAudioData(await e.file.arrayBuffer()); normalize(buf, 'shot'); buf._name=e.name;

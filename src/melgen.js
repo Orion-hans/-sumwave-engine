@@ -1,4 +1,4 @@
-/* 가락 짓기: 치고 뜯는 악기(피아노, 하프, 가야금, 거문고, 양금)는 음판의 음을 골라 그 자리에서 가락을 지어 연주. 생황과 녹음 악기는 구절 고르기. */
+/* 멜로디 짓기: 치고 뜯는 악기(피아노, 하프, 가야금, 거문고, 양금)는 음판의 음을 골라 그 자리에서 멜로디를 지어 연주. 생황과 녹음 악기는 구절 고르기. */
 function sheetLayout(inst){ const C=RULES.melody.note[inst]; const ks=C.keys||(function(){ const a=[]; for(let m=C.lo;m<=C.hi;m+=RULES.melody.step) a.push(m); return a; })(); const L=[]; ks.forEach(function(k, j){ C.vel.forEach(function(v, li){ const m=C.at?C.at[j]:k+(C.snd||0); L.push({k:k, m:m, layer:li, vel:v}); }); }); return L; }
 /* 음판이 실제로 내는 높이 범위 */
 function noteRange(inst){ const L=sheetLayout(inst); let lo=999, hi=-999; L.forEach(function(n){ if(n.m<lo) lo=n.m; if(n.m>hi) hi=n.m; }); return {lo:Math.ceil(lo), hi:Math.floor(hi)}; }
@@ -49,7 +49,7 @@ function genPhrase(inst, st){ const C=RULES.melody.note[inst]; const K=ENG.key, 
 function playPhrase(inst, st, when, out, gainDb){ const P=genPhrase(inst, st); let tail=0; const orn=RULES.melody.orn[inst]; const oOn=!!(orn && ENG.real.notes && ENG.real.notes[orn] && ENG.real.notes[orn].length);
   P.ev.forEach(function(e){ if(e.rep && oOn) return; const useO=oOn && e.main && e.d>=RULES.melody.ornMin; const d=playNote(useO?orn:inst, e.m, e.v, when+e.t, out, gainDb); if(e.t+d>tail) tail=e.t+d; }); st.ph++; ENG.lastPhrase={inst:inst, ev:P.ev, form:P.form, when:when}; return Math.max(P.dur, Math.min(tail, P.dur+4)); }
 
-/* 숨 가락: 명상 앱 호흡 앰비언트와 사운드 명상의 양금 주제 뼈대를 옮김. 숨 하나에 들숨 음(오름), 들숨 끝 꼭대기, 날숨 음(내림). 숨 두세 개가 한 묶음,
+/* 숨 멜로디: 명상 앱 호흡 앰비언트와 사운드 명상의 양금 주제 뼈대를 옮김. 숨 하나에 들숨 음(오름), 들숨 끝 꼭대기, 날숨 음(내림). 숨 두세 개가 한 묶음,
    묶음 차례는 제시 대답(한 칸 올림) 조임(음 하나 더, 높게) 풂(낮고 여리게, 끝은 바탕음 아래). 가야금 거문고 생황 하프는 그 뼈대를 제 음역으로 옮겨 저마다의 주법으로 */
 RULES.breathMel={ insts:['양금','가야금','거문고','생황','하프'],
   themes:[{i:[0,1],pk:3,o:[2,0]},{i:[0,2],pk:3,o:[1,0]},{i:[-1,1],pk:3,o:[2,1,0]},{i:[0],pk:2,o:[1,0]},{i:[0,1,2],pk:4,o:[2,0]},{i:[1,0],pk:3,o:[2,0]},{i:[0,1],pk:4,o:[3,1,0]},
@@ -104,7 +104,7 @@ function genBreathPhrase(inst, st, when){ const B=RULES.breathMel, R=Math.random
     ev.push(e);
     if(nx && !n.peak && n.m-nx.m>=4 && R()<0.25){ const q=step(n.m,-1); if(q!=null && q>nx.m) ev.push({t:(n.t+nx.t)/2, m:q, v:Math.max(0.28,(n.v+nx.v)/220-0.04), d:0.5}); } });
   st.blk++; ev.sort(function(a,b){ return a.t-b.t; }); const end=BR[BR.length-1].t0+BR[BR.length-1].C; return {ev:ev, t0:BR[0].t0, dur:end-when, form:typ}; }
-/* 숨 가락 치기. 주법: trem 떨림(양금은 트릴 음판), bup 추성(아래 음에서 밀어 올림), bdown 퇴성(끝에서 꺾어 내림), vib 농현 음판 */
+/* 숨 멜로디 치기. 주법: trem 떨림(양금은 트릴 음판), bup 추성(아래 음에서 밀어 올림), bdown 퇴성(끝에서 꺾어 내림), vib 농현 음판 */
 function playBreathPhrase(inst, st, when, out, gainDb){ const P=genBreathPhrase(inst, st, when); const orn=RULES.melody.orn[inst]; const oOn=!!(orn && ENG.real.notes && ENG.real.notes[orn] && ENG.real.notes[orn].length); let tail=0;
   P.ev.forEach(function(e){ const t=Math.max(when, e.t); let d=0;
     if(e.art==='vib' && oOn) d=playNote(orn, e.m, e.v, t, out, gainDb);
