@@ -108,3 +108,5 @@ function swbCycle(c, t0, C){ const pl=ENG.swbPl; if(!ENG.swbOn || !pl || Math.ab
   pl.ents.forEach(function(e){ const b=ENG.swbBuf[e.path]; if(!b || b==='loading') return; const off=Math.min(ENG.swbK*C, Math.max(0, b.duration-C)); const s=ctx.createBufferSource(); s.buffer=b; const g=ctx.createGain(); const lv=Math.pow(10,R.swell/20)/Math.sqrt(pl.ents.length)*(e.norm||1);
     g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(lv, t0+X); g.gain.setValueAtTime(lv, t0+C-0.005); g.gain.linearRampToValueAtTime(0, t0+C+X); s.connect(g); g.connect(ENG.N.sw); s.start(t0, off, C+X); s.stop(t0+C+X+0.05); });
   return true; }
+/* 신스 바닥과 국악기 바닥 섞기(형 2026-12-04 "우주 느낌 나는 건 패드가 50% 까지, 덜한 건 20% 까지. 국악기가 그 위에서 드론이든 호흡 스웰이든") */
+RULES.blend={ synthLo:0.2, synthHi:0.5, cosmosFull:0.7, breathP:0.5, why:'신스 바닥(드론 패드 스웰) 몫은 우주 느낌(우주 효과 세기, 0.7 이면 다) 따라 20% 에서 50%, 나머지는 국악기 바닥(해금 대금 세피리 훈, 아쟁 생황). 우주 장면 바닥이 걸리면 50%. 국악기 바닥은 몇 분마다 숨 스웰(숨 따라 부풂)과 드론(고르게) 가운데 하나로, 공용공간은 드론만. 크기는 몫의 제곱근' };

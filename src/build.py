@@ -3,14 +3,14 @@ FILES=('rules.js','harmony.js','breath.js','core.js','space.js','audio.js','soun
 js='\n'.join(io.open(f,encoding='utf-8').read() for f in FILES)
 js+='\nwindow.__ENGX={RULES:RULES, resolve:resolve, ENG:ENG, engineStart:engineStart, engineApply:engineApply, meterDb:meterDb, sunTimes:sunTimes, solarTerm:solarTerm, placeholders:placeholders, loadFolder:loadFolder, rmsOf:rmsOf, genPhrase:genPhrase, genBreathPhrase:genBreathPhrase, playBreathPhrase:playBreathPhrase, lgSection:lgSection, vGroup:vGroup, pianoPiece:pianoPiece, lgBar:lgBar, playPhrase:playPhrase, hpPhrase:hpPhrase, noteRange:noteRange, sheetLayout:sheetLayout, sheetMidi:sheetMidi, saengMidi:saengMidi, noteSet:noteSet, sliceSheet:sliceSheet, splitPhrases:splitPhrases, m2f:m2f, sceneOf:sceneOf, natPool:natPool, fxWeather:fxWeather, natPick:natPick, hpScale:hpScale, melNeeded:melNeeded, ensureMel:ensureMel, StreamBed:StreamBed, lgChord:lgChord, lgVoice:lgVoice, harmOf:harmOf, harmSet:harmSet, bedApply:bedApply};'
 assert '</script>' not in js
-ver=hashlib.md5(js.encode()).hexdigest()[:8]
+ver=hashlib.md5((js+io.open('shell.html',encoding='utf-8').read()).encode()).hexdigest()[:8]
 js=js.replace('__VER__', ver)
 h=io.open('shell.html',encoding='utf-8').read().replace('/*__JS__*/','(function(){\n"use strict";\n'+js+'\n})();')
 for bad in ('—','·'): assert bad not in h, repr(bad)
 io.open('out.html','w',encoding='utf-8').write(h)
 os.makedirs('dist',exist_ok=True)
 io.open('dist/index.html','w',encoding='utf-8').write(h)
-man={"name":"숨웨이브 엔진","short_name":"숨웨이브","description":"사운드오아시스 공간 사운드 자동 재생","lang":"ko","start_url":"./","scope":"./","display":"standalone","background_color":"#15171a","theme_color":"#1f5f8b",
+man={"name":"숨웨이브 엔진","short_name":"숨웨이브","description":"사운드오아시스 공간 사운드 자동 재생","lang":"ko","start_url":"./","scope":"./","display":"standalone","background_color":"#26332b","theme_color":"#26332b",
  "icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icon-512.png","sizes":"512x512","type":"image/png"},{"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"},{"src":"icon.svg","sizes":"any","type":"image/svg+xml"}]}
 io.open('dist/manifest.webmanifest','w',encoding='utf-8').write(json.dumps(man,ensure_ascii=False,indent=1))
 sw='''/* 숨웨이브 엔진 앱 껍데기 저장(재료는 기기 저장소 OPFS 에 따로) */
