@@ -43,7 +43,7 @@ RULES.idiom={
     '첼로':{romantic:4, cinematic:4, chorale:2, classic:2, ballad:2, tango:2, float:2, exotic:1},
     '고토':{gugak:3, minyo:3, minimal:3, arp:2, float:1, folk:1},
     '샤쿠하치':{gugak:4, float:4, call:2, cinematic:1},
-    '향피리':{gugak:4, minyo:4, float:2, ballad:1, folk:1, call:1},
+    '향피리':{gugak:4, minyo:4, float:2, ballad:1, call:1},
     '아쟁':{gugak:4, minyo:3, call:3, float:2, cinematic:1},
     '가야금':{gugak:4, minyo:4, folk:3, anime:2, arp:2, minimal:2, baroque:1, float:1, waltz:1, exotic:1},
     '양금':{minimal:3, arp:3, folk:3, baroque:2, minyo:2, kids:2, anime:1, float:1, waltz:1, classic:1},
@@ -65,7 +65,7 @@ RULES.idiom={
     night:{inst:{'일렉피아노':4,'피아노':3,'거문고':3,'가야금':2,'양금':1,'비브라폰':4,'첼로':3,'나일론기타':2,'샤쿠하치':2,'향피리':1,'하프':1,'아쟁':2,'편경':1,'생황':1}, bpm:[60,72], lean:{lofi:1.6, jazz:1.6, float:1.5, impress:1.4, ballad:1.2, kids:0.3, hook:0.5}}},
   /* 악기 음역(작곡 앱 INST lo hi, 음판이 있는 자리 안으로) 과 세기(작곡 앱 v) */
   inst:{'피아노':{lo:57, hi:84, v:[46,66]}, '일렉피아노':{lo:55, hi:81, v:[48,66]}, '하프':{lo:50, hi:84, v:[48,70]}, '비브라폰':{lo:55, hi:86, v:[44,64]}, '마림바':{lo:50, hi:84, v:[46,66]}, '나일론기타':{lo:52, hi:79, v:[50,72]},
-    '첼로':{lo:45, hi:72, v:[60,84]}, '고토':{lo:57, hi:79, v:[50,72]}, '샤쿠하치':{lo:62, hi:76, v:[56,76]}, '향피리':{lo:60, hi:77, v:[54,72]}, '아쟁':{lo:45, hi:67, v:[56,78]},
+    '첼로':{lo:45, hi:72, v:[60,84]}, '고토':{lo:57, hi:79, v:[50,72]}, '샤쿠하치':{lo:62, hi:76, v:[56,76]}, '향피리':{lo:62, hi:77, v:[54,72]}, '아쟁':{lo:45, hi:67, v:[56,78]},
     '가야금':{lo:55, hi:79, v:[50,72]}, '양금':{lo:60, hi:79, v:[44,62]}, '거문고':{lo:40, hi:64, v:[56,80]}, '편경':{lo:72, hi:84, v:[50,70]}},
   rel:{'피아노':0.7, '일렉피아노':0.5, '비브라폰':1.2},
   maxSec:75,

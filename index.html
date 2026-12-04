@@ -252,11 +252,11 @@ const RULES={
       '마림바':{lo:45, hi:87, slot:5, vel:[45,85], patch:'SO 비트 27 말렛 선율 Marimba'},
       '나일론기타':{lo:43, hi:82, slot:6, vel:[50,85], patch:'SO 플레이 19 기타 선율 Classical Acoustic Guitar'},
       '고토':{lo:55, hi:82, slot:6, vel:[50,90], skip:[55], patch:'Japanese Koto (로직 라이브러리 그대로, SO 패치 없음). 55 는 기음이 옥타브보다 28 dB 작아 한 옥타브 위로 들려 안 씀'},
-      /* 이어 부르는 악기: 두 반음마다, 겹 0 곧은 소리, 겹 1 떠는 소리(첼로 CC14 70 은 떨림 표준편차 3~5 센트, 향피리 38 Vibrato 는 22~65 센트에 가운데가 20~55 센트 낮음, 아쟁 40 Vibrato 는 37~70 센트. 샤쿠하치는 두 겹이 같음. 잰 값 _작업/tunemel.json). att 는 음 머리 길이(이어 부를 때 건너뜀), hold 는 한 표본으로 버티는 길이 */
-      '첼로':{lo:36, hi:72, step:2, slot:5, vel:[80,80], leg:true, att:0.13, hold:2.9, rel:0.6, patch:'SO 플레이 30 첼로 선율 스트라디바리 (Stradivari Cello, 키스위치 12 Virtuoso)'},
-      '샤쿠하치':{lo:60, hi:80, step:2, slot:5.5, vel:[80,80], leg:true, att:0.1, hold:3.7, rel:0.4, patch:'SO 플레이 46 플루트 선율 Japanese Shakuhachi Flute (CC1 로 떨림이 안 걸려 두 겹이 같음)'},
-      '향피리':{lo:57, hi:77, step:2, slot:5.5, vel:[80,80], leg:true, att:0.1, hold:3.7, rel:0.35, patch:'SO 플레이 51 국악기 선율 향피리 (DecentSampler Piri(Hyang), 키스위치 36 Legato 38 Vibrato, CC1 100)'},
-      '아쟁':{lo:43, hi:71, step:2, slot:5.5, vel:[80,80], leg:true, att:0.14, hold:3.7, rel:0.6, patch:'SO 플레이 50 국악기 아쟁 산조 (DecentSampler Ajaeng(Sanjo), 키스위치 36 Legato 40 Vibrato, CC1 100)'},
+      /* 이어 부르는 악기: 두 반음마다, 겹 0 곧은 소리, 겹 1 떠는 소리(첼로 CC14 70 은 떨림 표준편차 3~5 센트, 향피리 38 Vibrato 는 22~65 센트에 가운데가 20~55 센트 낮음, 아쟁 40 Vibrato 는 37~70 센트. 샤쿠하치는 두 겹이 같음. 잰 값 _작업/tunemel.json). att 는 이어 부를 때 건너뛰는 음 머리(그 자리 크기가 버티는 크기와 2 dB 안: 첼로 활 부풀림 0.7초, 아쟁 활 머리 강세 +8 dB 가 1.2초에 가라앉음, 2026-12-04 잼), joinOff 는 긴 음을 이어 붙일 때 표본 안 시작점, hold 는 한 표본으로 버티는 길이 */
+      '첼로':{lo:36, hi:72, step:2, slot:5, vel:[80,80], leg:true, att:0.7, joinOff:0.8, hold:2.9, rel:0.6, patch:'SO 플레이 30 첼로 선율 스트라디바리 (Stradivari Cello, 키스위치 12 Virtuoso)'},
+      '샤쿠하치':{lo:60, hi:80, step:2, slot:5.5, vel:[80,80], leg:true, att:0.15, hold:3.7, rel:0.4, patch:'SO 플레이 46 플루트 선율 Japanese Shakuhachi Flute (CC1 로 떨림이 안 걸려 두 겹이 같음)'},
+      '향피리':{lo:57, hi:77, step:2, slot:5.5, vel:[80,80], leg:true, att:0.25, joinOff:1.0, hold:3.7, rel:0.35, patch:'SO 플레이 51 국악기 선율 향피리 (DecentSampler Piri(Hyang), 키스위치 36 Legato 38 Vibrato, CC1 100)'},
+      '아쟁':{lo:43, hi:71, step:2, slot:5.5, vel:[80,80], leg:true, att:1.2, joinOff:1.3, hold:3.7, rel:0.6, patch:'SO 플레이 50 국악기 아쟁 산조 (DecentSampler Ajaeng(Sanjo), 키스위치 36 Legato 40 Vibrato, CC1 100)'},
       /* 핸드팬은 리프레시룸 것. 반음마다 한 음, 한 겹 */
       /* 로비가 지어 트는 음악의 받침: 한 겹, 길게 끄는 음 */
       '패드':{lo:38, hi:74, slot:12, vel:[80], patch:'SO 중후 02 호흡 패드 (Warm Synth Pad)'},
@@ -1079,7 +1079,7 @@ RULES.breathMel={ insts:['양금','가야금','거문고','생황','하프','일
     {i:[2,1],pk:3,o:[1,-1,0]},{i:[0,2,1],pk:4,o:[2,1,0]},{i:[0],pk:4,o:[3,2,0]},{i:[1,2],pk:3,o:[0,1,0]},{i:[0,-1],pk:2,o:[3,1,0]}],
   ri:{1:[[0],[0.2]], 2:[[0,0.5],[0,0.6],[0.2,0.6]], 3:[[0,0.34,0.67],[0,0.3,0.6]]}, ro:{2:[[0.3,0.65],[0.4,0.75],[0.25,0.6]], 3:[[0.2,0.45,0.7],[0.3,0.55,0.8]]},
   form:['A','A2','B','R'], rv:{A:0, A2:2, B:6, R:-5},
-  range:{'양금':[55,81], '가야금':[57,79], '거문고':[47,64], '생황':[69,86], '하프':[60,84], '일렉피아노':[57,81], '나일론기타':[52,79], '비브라폰':[60,84], '마림바':[57,84], '고토':[57,79], '편경':[72,84], '첼로':[48,69], '샤쿠하치':[62,79], '향피리':[59,76], '아쟁':[46,67]}, center:{'양금':62, '편경':76},
+  range:{'양금':[55,81], '가야금':[57,79], '거문고':[47,64], '생황':[69,86], '하프':[60,84], '일렉피아노':[57,81], '나일론기타':[52,79], '비브라폰':[60,84], '마림바':[57,84], '고토':[57,79], '편경':[72,84], '첼로':[48,69], '샤쿠하치':[62,79], '향피리':[62,76], '아쟁':[46,67]}, center:{'양금':62, '편경':76},
   why:'명상 앱 양금 주제(THS 열둘)와 묶음 넷(제시 대답 조임 풂)을 그대로. 루바토(꼭대기로 당기고 뒤로 기댐), 세기, 꾸밈(꼭대기 위 이웃음 걸림, 지나는 음, 떨림). 가야금은 맑게 뜯는 소리 위주에 첫 음 싸랭, 꼭대기 추성, 끝 긴 음 퇴성, 조임 꼭대기 떨림(가끔만). 거문고는 첫 음 대점, 조임에서 잔가락(자출), 꼭대기 추성과 끝 퇴성 가끔. 생황은 뼈대음만 길게 위 5도 4도 겹음. 숨 길이는 지금 숨을 따름' };
 function bmScale(lo, hi){ const K=ENG.key, F=ENG.frame, a=[]; for(let m=lo-14;m<=hi+14;m++) if(F.indexOf(((m-K)%12+12)%12)>=0) a.push(m); return a; }
 function bmChord(){ const K=ENG.key, F=ENG.frame; const c=[0,7]; if(F.indexOf(4)>=0) c.push(4); else if(F.indexOf(3)>=0) c.push(3); if(F.indexOf(2)>=0) c.push(2); return c.map(function(p){ return (K+p)%12; }); }
@@ -1163,8 +1163,8 @@ function legRender(inst, lines, when, out, gainDb){ const C=RULES.melody.note[in
     L.forEach(function(e, i){ const nx=L[i+1]; const ts=Math.max(when, e.t); const te=nx?Math.max(ts+0.12, nx.t):tEnd; if(i>0) G.gain.setTargetAtTime(lvOf(e.v), ts-0.05, 0.3);
       const r0=Math.pow(2, (ENG.cents||0)/1200); const segs=[]; const first=(i===0), xin=first?0.006:XF, xout=nx?XF:REL;
       const a=first?ts:ts-XF*0.5, b=nx?te+XF*0.5:te; const useVib=hasVib && (b-a)>=LG.vibAfter;
-      if(useVib){ segs.push({layer:0, a:a, b:ts+LG.vibAt+LG.vibXf, off:first?0:ATT, xin:xin, xout:LG.vibXf}); let ca=ts+LG.vibAt, off=ATT+LG.vibAt, cx=LG.vibXf; while(ca<b-0.05){ const cb=Math.min(b, ca+HOLD-off); segs.push({layer:1, a:ca, b:cb, off:off, xin:cx, xout:(cb>=b-1e-3)?xout:LG.joinXf}); if(cb>=b-1e-3) break; ca=cb-LG.joinXf; off=LG.joinOff; cx=LG.joinXf; } }
-      else { let ca=a, off=first?0:ATT, cx=xin; while(ca<b-0.05){ const cb=Math.min(b, ca+HOLD-off); segs.push({layer:0, a:ca, b:cb, off:off, xin:cx, xout:(cb>=b-1e-3)?xout:LG.joinXf}); if(cb>=b-1e-3) break; ca=cb-LG.joinXf; off=LG.joinOff; cx=LG.joinXf; } }
+      if(useVib){ segs.push({layer:0, a:a, b:ts+LG.vibAt+LG.vibXf, off:first?0:ATT, xin:xin, xout:LG.vibXf}); let ca=ts+LG.vibAt, off=ATT+LG.vibAt, cx=LG.vibXf; while(ca<b-0.05){ const cb=Math.min(b, ca+HOLD-off); segs.push({layer:1, a:ca, b:cb, off:off, xin:cx, xout:(cb>=b-1e-3)?xout:LG.joinXf}); if(cb>=b-1e-3) break; ca=cb-LG.joinXf; off=(C.joinOff||LG.joinOff); cx=LG.joinXf; } }
+      else { let ca=a, off=first?0:ATT, cx=xin; while(ca<b-0.05){ const cb=Math.min(b, ca+HOLD-off); segs.push({layer:0, a:ca, b:cb, off:off, xin:cx, xout:(cb>=b-1e-3)?xout:LG.joinXf}); if(cb>=b-1e-3) break; ca=cb-LG.joinXf; off=(C.joinOff||LG.joinOff); cx=LG.joinXf; } }
       /* 음높이 꾸밈: 반음 단위 곡선(시각, 반음) */
       let bend=null; if(e.art==='bup'){ const lo=stepOf(e.m,-1); bend=[[ts,lo-e.m],[ts+0.14,lo-e.m],[ts+0.42,0]]; } else if(e.art==='gup'){ const up=stepOf(e.m,1); bend=[[ts,up-e.m],[ts+0.09,up-e.m],[ts+0.17,0]]; } else if(e.art==='bdown' && !nx){ const lo=stepOf(e.m,-1); const h=Math.max(ts+0.6, te-0.55); bend=[[ts,0],[h,0],[Math.min(te+0.2, h+0.45),lo-e.m]]; }
       segs.forEach(function(sg){ const best=legBest(inst, e.m, sg.layer); if(!best) return; const s=ctx.createBufferSource(); s.buffer=best.buf; const rr=r0*Math.pow(2,(e.m-best.m)/12); s.playbackRate.setValueAtTime(rr, sg.a);
@@ -1243,7 +1243,7 @@ RULES.idiom={
     '첼로':{romantic:4, cinematic:4, chorale:2, classic:2, ballad:2, tango:2, float:2, exotic:1},
     '고토':{gugak:3, minyo:3, minimal:3, arp:2, float:1, folk:1},
     '샤쿠하치':{gugak:4, float:4, call:2, cinematic:1},
-    '향피리':{gugak:4, minyo:4, float:2, ballad:1, folk:1, call:1},
+    '향피리':{gugak:4, minyo:4, float:2, ballad:1, call:1},
     '아쟁':{gugak:4, minyo:3, call:3, float:2, cinematic:1},
     '가야금':{gugak:4, minyo:4, folk:3, anime:2, arp:2, minimal:2, baroque:1, float:1, waltz:1, exotic:1},
     '양금':{minimal:3, arp:3, folk:3, baroque:2, minyo:2, kids:2, anime:1, float:1, waltz:1, classic:1},
@@ -1265,7 +1265,7 @@ RULES.idiom={
     night:{inst:{'일렉피아노':4,'피아노':3,'거문고':3,'가야금':2,'양금':1,'비브라폰':4,'첼로':3,'나일론기타':2,'샤쿠하치':2,'향피리':1,'하프':1,'아쟁':2,'편경':1,'생황':1}, bpm:[60,72], lean:{lofi:1.6, jazz:1.6, float:1.5, impress:1.4, ballad:1.2, kids:0.3, hook:0.5}}},
   /* 악기 음역(작곡 앱 INST lo hi, 음판이 있는 자리 안으로) 과 세기(작곡 앱 v) */
   inst:{'피아노':{lo:57, hi:84, v:[46,66]}, '일렉피아노':{lo:55, hi:81, v:[48,66]}, '하프':{lo:50, hi:84, v:[48,70]}, '비브라폰':{lo:55, hi:86, v:[44,64]}, '마림바':{lo:50, hi:84, v:[46,66]}, '나일론기타':{lo:52, hi:79, v:[50,72]},
-    '첼로':{lo:45, hi:72, v:[60,84]}, '고토':{lo:57, hi:79, v:[50,72]}, '샤쿠하치':{lo:62, hi:76, v:[56,76]}, '향피리':{lo:60, hi:77, v:[54,72]}, '아쟁':{lo:45, hi:67, v:[56,78]},
+    '첼로':{lo:45, hi:72, v:[60,84]}, '고토':{lo:57, hi:79, v:[50,72]}, '샤쿠하치':{lo:62, hi:76, v:[56,76]}, '향피리':{lo:62, hi:77, v:[54,72]}, '아쟁':{lo:45, hi:67, v:[56,78]},
     '가야금':{lo:55, hi:79, v:[50,72]}, '양금':{lo:60, hi:79, v:[44,62]}, '거문고':{lo:40, hi:64, v:[56,80]}, '편경':{lo:72, hi:84, v:[50,70]}},
   rel:{'피아노':0.7, '일렉피아노':0.5, '비브라폰':1.2},
   maxSec:75,
@@ -1690,7 +1690,7 @@ function lgTick(S, now, on){ const G=RULES.lobbyGen; const L=ENG.lg||(ENG.lg={})
     if(o.roomStart===true && UI.place==='room' && UI.roomStart==null) $('roomGo').click(); if(o.roomStart===false && UI.roomStart!=null) $('roomGo').click();
     if(typeof o.power==='boolean' && o.power!==ENG.on) power(o.power); if(typeof o.admin==='boolean') adminView(o.admin); }
   window.addEventListener('message', function(e){ const d=e.data; if(!d || typeof d!=='object') return; const o=d.sumwave||(d.type==='sumwave'?d.set:null); if(o){ const st=apiSet(o); try{ if(e.source) e.source.postMessage({sumwaveStatus:st}, e.origin==='null'?'*':e.origin); }catch(err){} } });
-  window.Sumwave={ set:apiSet, get:status, on:function(f){ if(typeof f==='function') listeners.push(f); return function(){ const i=listeners.indexOf(f); if(i>=0) listeners.splice(i,1); }; }, rules:RULES, version:'93149e96' };
+  window.Sumwave={ set:apiSet, get:status, on:function(f){ if(typeof f==='function') listeners.push(f); return function(){ const i=listeners.indexOf(f); if(i>=0) listeners.splice(i,1); }; }, rules:RULES, version:'c6bd34aa' };
   /* 저절로 틀기(?autostart=1). 키오스크 크롬은 --autoplay-policy=no-user-gesture-required */
   if(params.get('admin')==='1') adminView(true);
   if(params.get('autostart')==='1'){ power(true); const kick=function(){ if(ENG.ctx && ENG.ctx.state==='suspended') ENG.ctx.resume(); [ENG.rbed, ENG.lbed].forEach(function(B){ if(B && B.paused===false && B.cur>=0) B.v[B.cur].el.play().catch(function(){}); }); if(ENG.mbeds) Object.keys(ENG.mbeds).forEach(function(k){ const B=ENG.mbeds[k]; if(B.cur>=0 && !B.paused) B.v[B.cur].el.play().catch(function(){}); }); };
@@ -1711,7 +1711,7 @@ function lgTick(S, now, on){ const G=RULES.lobbyGen; const L=ENG.lg||(ENG.lg={})
   window.__UI=UI; window.__tick=tick; setInterval(tick, 250); tick();
 })();
 
-window.__ENGX={RULES:RULES, resolve:resolve, ENG:ENG, engineStart:engineStart, engineApply:engineApply, meterDb:meterDb, sunTimes:sunTimes, solarTerm:solarTerm, placeholders:placeholders, loadFolder:loadFolder, rmsOf:rmsOf, genPhrase:genPhrase, genBreathPhrase:genBreathPhrase, playBreathPhrase:playBreathPhrase, playLegato:playLegato, playIdiom:playIdiom, idChoose:idChoose, idSlot:idSlot, harmSet:harmSet, noteSet:noteSet, lgSection:lgSection, vGroup:vGroup, pianoPiece:pianoPiece, lgBar:lgBar, playPhrase:playPhrase, hpPhrase:hpPhrase, noteRange:noteRange, sheetLayout:sheetLayout, sheetMidi:sheetMidi, saengMidi:saengMidi, noteSet:noteSet, sliceSheet:sliceSheet, splitPhrases:splitPhrases, m2f:m2f, sceneOf:sceneOf, natPool:natPool, fxWeather:fxWeather, natPick:natPick, hpScale:hpScale, melNeeded:melNeeded, ensureMel:ensureMel, StreamBed:StreamBed, lgChord:lgChord, lgVoice:lgVoice, harmOf:harmOf, harmSet:harmSet, bedApply:bedApply};
+window.__ENGX={RULES:RULES, resolve:resolve, ENG:ENG, engineStart:engineStart, engineApply:engineApply, meterDb:meterDb, sunTimes:sunTimes, solarTerm:solarTerm, placeholders:placeholders, loadFolder:loadFolder, rmsOf:rmsOf, genPhrase:genPhrase, genBreathPhrase:genBreathPhrase, playBreathPhrase:playBreathPhrase, playLegato:playLegato, legRender:legRender, playIdiom:playIdiom, idChoose:idChoose, idSlot:idSlot, harmSet:harmSet, noteSet:noteSet, lgSection:lgSection, vGroup:vGroup, pianoPiece:pianoPiece, lgBar:lgBar, playPhrase:playPhrase, hpPhrase:hpPhrase, noteRange:noteRange, sheetLayout:sheetLayout, sheetMidi:sheetMidi, saengMidi:saengMidi, noteSet:noteSet, sliceSheet:sliceSheet, splitPhrases:splitPhrases, m2f:m2f, sceneOf:sceneOf, natPool:natPool, fxWeather:fxWeather, natPick:natPick, hpScale:hpScale, melNeeded:melNeeded, ensureMel:ensureMel, StreamBed:StreamBed, lgChord:lgChord, lgVoice:lgVoice, harmOf:harmOf, harmSet:harmSet, bedApply:bedApply};
 })();
 </script>
 <script>

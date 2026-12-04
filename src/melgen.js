@@ -56,7 +56,7 @@ RULES.breathMel={ insts:['양금','가야금','거문고','생황','하프','일
     {i:[2,1],pk:3,o:[1,-1,0]},{i:[0,2,1],pk:4,o:[2,1,0]},{i:[0],pk:4,o:[3,2,0]},{i:[1,2],pk:3,o:[0,1,0]},{i:[0,-1],pk:2,o:[3,1,0]}],
   ri:{1:[[0],[0.2]], 2:[[0,0.5],[0,0.6],[0.2,0.6]], 3:[[0,0.34,0.67],[0,0.3,0.6]]}, ro:{2:[[0.3,0.65],[0.4,0.75],[0.25,0.6]], 3:[[0.2,0.45,0.7],[0.3,0.55,0.8]]},
   form:['A','A2','B','R'], rv:{A:0, A2:2, B:6, R:-5},
-  range:{'양금':[55,81], '가야금':[57,79], '거문고':[47,64], '생황':[69,86], '하프':[60,84], '일렉피아노':[57,81], '나일론기타':[52,79], '비브라폰':[60,84], '마림바':[57,84], '고토':[57,79], '편경':[72,84], '첼로':[48,69], '샤쿠하치':[62,79], '향피리':[59,76], '아쟁':[46,67]}, center:{'양금':62, '편경':76},
+  range:{'양금':[55,81], '가야금':[57,79], '거문고':[47,64], '생황':[69,86], '하프':[60,84], '일렉피아노':[57,81], '나일론기타':[52,79], '비브라폰':[60,84], '마림바':[57,84], '고토':[57,79], '편경':[72,84], '첼로':[48,69], '샤쿠하치':[62,79], '향피리':[62,76], '아쟁':[46,67]}, center:{'양금':62, '편경':76},
   why:'명상 앱 양금 주제(THS 열둘)와 묶음 넷(제시 대답 조임 풂)을 그대로. 루바토(꼭대기로 당기고 뒤로 기댐), 세기, 꾸밈(꼭대기 위 이웃음 걸림, 지나는 음, 떨림). 가야금은 맑게 뜯는 소리 위주에 첫 음 싸랭, 꼭대기 추성, 끝 긴 음 퇴성, 조임 꼭대기 떨림(가끔만). 거문고는 첫 음 대점, 조임에서 잔가락(자출), 꼭대기 추성과 끝 퇴성 가끔. 생황은 뼈대음만 길게 위 5도 4도 겹음. 숨 길이는 지금 숨을 따름' };
 function bmScale(lo, hi){ const K=ENG.key, F=ENG.frame, a=[]; for(let m=lo-14;m<=hi+14;m++) if(F.indexOf(((m-K)%12+12)%12)>=0) a.push(m); return a; }
 function bmChord(){ const K=ENG.key, F=ENG.frame; const c=[0,7]; if(F.indexOf(4)>=0) c.push(4); else if(F.indexOf(3)>=0) c.push(3); if(F.indexOf(2)>=0) c.push(2); return c.map(function(p){ return (K+p)%12; }); }
@@ -140,8 +140,8 @@ function legRender(inst, lines, when, out, gainDb){ const C=RULES.melody.note[in
     L.forEach(function(e, i){ const nx=L[i+1]; const ts=Math.max(when, e.t); const te=nx?Math.max(ts+0.12, nx.t):tEnd; if(i>0) G.gain.setTargetAtTime(lvOf(e.v), ts-0.05, 0.3);
       const r0=Math.pow(2, (ENG.cents||0)/1200); const segs=[]; const first=(i===0), xin=first?0.006:XF, xout=nx?XF:REL;
       const a=first?ts:ts-XF*0.5, b=nx?te+XF*0.5:te; const useVib=hasVib && (b-a)>=LG.vibAfter;
-      if(useVib){ segs.push({layer:0, a:a, b:ts+LG.vibAt+LG.vibXf, off:first?0:ATT, xin:xin, xout:LG.vibXf}); let ca=ts+LG.vibAt, off=ATT+LG.vibAt, cx=LG.vibXf; while(ca<b-0.05){ const cb=Math.min(b, ca+HOLD-off); segs.push({layer:1, a:ca, b:cb, off:off, xin:cx, xout:(cb>=b-1e-3)?xout:LG.joinXf}); if(cb>=b-1e-3) break; ca=cb-LG.joinXf; off=LG.joinOff; cx=LG.joinXf; } }
-      else { let ca=a, off=first?0:ATT, cx=xin; while(ca<b-0.05){ const cb=Math.min(b, ca+HOLD-off); segs.push({layer:0, a:ca, b:cb, off:off, xin:cx, xout:(cb>=b-1e-3)?xout:LG.joinXf}); if(cb>=b-1e-3) break; ca=cb-LG.joinXf; off=LG.joinOff; cx=LG.joinXf; } }
+      if(useVib){ segs.push({layer:0, a:a, b:ts+LG.vibAt+LG.vibXf, off:first?0:ATT, xin:xin, xout:LG.vibXf}); let ca=ts+LG.vibAt, off=ATT+LG.vibAt, cx=LG.vibXf; while(ca<b-0.05){ const cb=Math.min(b, ca+HOLD-off); segs.push({layer:1, a:ca, b:cb, off:off, xin:cx, xout:(cb>=b-1e-3)?xout:LG.joinXf}); if(cb>=b-1e-3) break; ca=cb-LG.joinXf; off=(C.joinOff||LG.joinOff); cx=LG.joinXf; } }
+      else { let ca=a, off=first?0:ATT, cx=xin; while(ca<b-0.05){ const cb=Math.min(b, ca+HOLD-off); segs.push({layer:0, a:ca, b:cb, off:off, xin:cx, xout:(cb>=b-1e-3)?xout:LG.joinXf}); if(cb>=b-1e-3) break; ca=cb-LG.joinXf; off=(C.joinOff||LG.joinOff); cx=LG.joinXf; } }
       /* 음높이 꾸밈: 반음 단위 곡선(시각, 반음) */
       let bend=null; if(e.art==='bup'){ const lo=stepOf(e.m,-1); bend=[[ts,lo-e.m],[ts+0.14,lo-e.m],[ts+0.42,0]]; } else if(e.art==='gup'){ const up=stepOf(e.m,1); bend=[[ts,up-e.m],[ts+0.09,up-e.m],[ts+0.17,0]]; } else if(e.art==='bdown' && !nx){ const lo=stepOf(e.m,-1); const h=Math.max(ts+0.6, te-0.55); bend=[[ts,0],[h,0],[Math.min(te+0.2, h+0.45),lo-e.m]]; }
       segs.forEach(function(sg){ const best=legBest(inst, e.m, sg.layer); if(!best) return; const s=ctx.createBufferSource(); s.buffer=best.buf; const rr=r0*Math.pow(2,(e.m-best.m)/12); s.playbackRate.setValueAtTime(rr, sg.a);
