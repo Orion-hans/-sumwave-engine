@@ -150,7 +150,7 @@ const SWKEY={'드론':'drone','패드':'pad','스웰':'swell','먹먹':'muffle',
 function swRec(k){ return !!(ENG.files.sw && ENG.files.sw[k] && ENG.files.sw[k].length); }
 function swStream(k, v, now){ ENG.swb=ENG.swb||{}; ENG.swPick=ENG.swPick||{}; let B=ENG.swb[k]; if(!swRec(k)){ if(B){ B.to(0,1); B.tick(); } return; }
   const sh=((ENG.key-2+6+120)%12)-6, rate=Math.pow(2,sh/12);   /* 화음째 뽑은 옛 파일은 D. 다른 조는 높이를 옮김 */
-  if(!B){ B=ENG.swb[k]=new StreamBed(ENG.ctx, k==='swell'?ENG.N.breath:ENG.N.sw, RULES.sumwave.swap.xfade, function(prev){ const L=ENG.files.sw[k]; let e=ENG.swPick[k]; if(L.length>1){ let g=0; while(e===ENG.swPick[k] && g++<20) e=L[Math.floor(Math.random()*L.length)]; ENG.swPick[k]=e; ENG.log.push([Date.now(), '숨웨이브', e.name]); } const s2=((ENG.key-2+6+120)%12)-6; return bedWrap(e, Math.pow(2,s2/12)); }); }
+  if(!B){ B=ENG.swb[k]=new StreamBed(ENG.ctx, (typeof bedOut==='function')?bedOut(k, k==='swell'?'breath':'sw'):(k==='swell'?ENG.N.breath:ENG.N.sw), RULES.sumwave.swap.xfade, function(prev){ const L=ENG.files.sw[k]; let e=ENG.swPick[k]; if(L.length>1){ let g=0; while(e===ENG.swPick[k] && g++<20) e=L[Math.floor(Math.random()*L.length)]; ENG.swPick[k]=e; ENG.log.push([Date.now(), '숨웨이브', e.name]); } const s2=((ENG.key-2+6+120)%12)-6; return bedWrap(e, Math.pow(2,s2/12)); }); }
   if(!ENG.swPick[k] || ENG.files.sw[k].indexOf(ENG.swPick[k])<0){ const L=ENG.files.sw[k]; ENG.swPick[k]=L[Math.floor(Math.random()*L.length)]; }
   if(v>0.0005) B.set(bedWrap(ENG.swPick[k], rate), B.entry?((ENG.harm&&ENG.harm.xf)||12):3);
   B.to(v, 1.5); B.tick(); }

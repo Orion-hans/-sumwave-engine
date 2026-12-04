@@ -65,6 +65,10 @@ function chordName(deg){ const sc=RULES.harmony.modes[ENG.mode||'major'].sc; con
 function chordOffs(cat, deg, quart){ const H=RULES.harmony, sc=RULES.harmony.modes[ENG.mode||'major'].sc; const at=function(x){ const d=deg+x; return sc[((d%7)+7)%7]+12*Math.floor(d/7); };
   if(cat==='pad' && quart) return [0,5,10].map(function(o){ return at(0)+o; });
   return H.voice[cat].deg.map(at); }
+/* ★ 2026-12-04 형 "우리 수치들 다듬어 보자"(SMGS 대역표: 150~300Hz 는 주인 하나). 바닥 줄은 드론이 낮은 중역 주인, 패드 숨 스웰 국악기 바닥은 얕게 비켜 줌 */
+RULES.harmony.bedEq={ pad:{hz:300, db:-2, q:0.7}, swell:{hz:300, db:-2, q:0.7}, gugak:{hz:250, db:-1.5, q:0.8}, why:'드론이 150~300Hz 주인. 패드와 숨 스웰은 300Hz 둘레 -2 dB(Q 0.7, 넓게), 국악기 바닥은 250Hz 둘레 -1.5 dB(Q 0.8). 작곡 앱 설명서의 낮은 중역 비켜 주기와 같은 값' };
+function bedOut(cat, line){ const E=RULES.harmony.bedEq[cat], dest=(line==='breath')?ENG.N.breath:ENG.N.sw; if(!E) return dest; ENG.bedEqN=ENG.bedEqN||{}; const k=cat+'|'+line; let f=ENG.bedEqN[k];
+  if(!f){ f=ENG.ctx.createBiquadFilter(); f.type='peaking'; f.frequency.value=E.hz; f.Q.value=E.q; f.gain.value=E.db; f.connect(dest); ENG.bedEqN[k]=f; } return f; }
 function bedGugak(name){ const T=RULES.harmony.bedTone[name]; return !!(T && T.gugak); }
 /* 국악기 바닥 자리에 쓸 패치: 국악 폴더 넷과 드론 스웰 폴더의 국악기(아쟁 생황). 자리 묶음이 있으면 그 안에서 */
 function gkPool(S){ const F=ENG.files.swn||{}, out={}; Object.keys(F.gugak||{}).forEach(function(k){ out[k]=F.gugak[k]; }); ['drone','swell'].forEach(function(c){ Object.keys(F[c]||{}).forEach(function(k){ if(bedGugak(k)) out[k]=F[c][k]; }); });
@@ -88,6 +92,6 @@ function bedApply(S, now, swOn){ const H=RULES.harmony, R=RULES.sumwave.rel, BL=
     const mn=Math.min.apply(null, list.map(function(x){ return x.m; })), mx=Math.max.apply(null, list.map(function(x){ return x.m; }));
     const chordOnly=ENG.chordAt && now-ENG.chordAt<2 && ENG.harm && now-ENG.harm.at>H.chordXf+2;
     offs.forEach(function(d, i){ let m=base+d; while(m>mx+1) m-=12; while(m<mn-1) m+=12; let best=list[0]; list.forEach(function(x){ if(Math.abs(x.m-m)<Math.abs(best.m-m)) best=x; }); const rate=Math.pow(2,(m-best.m-((best.e&&best.e.cents)||0)/100)/12);
-      let B=vs[i]; if(!B){ B=vs[i]=new StreamBed(ENG.ctx, (cat==='swell'||vkey==='gugak_breath')?ENG.N.breath:ENG.N.sw, 8, function(prev){ return prev; }); }
+      let B=vs[i]; if(!B){ B=vs[i]=new StreamBed(ENG.ctx, bedOut(cat, (cat==='swell'||vkey==='gugak_breath')?'breath':'sw'), 8, function(prev){ return prev; }); }
       const w=bedWrap(best.e, rate); const fin=(TN&&TN.fadeIn)||((cat==='gugak'||bedGugak(ENG.bedP[cat]))?H.gkFadeIn:0), f0=B.entry?(chordOnly && B.entry.src && bedPatchOf(B.entry.name)===ENG.bedP[cat]?H.chordXf:Math.max(xf, H.bedXfade)):3; if(lvl>0.0005) B.set(w, fin?Math.max(f0,fin):f0); if(fin && lvl>0.0005 && !B.riseUntil && B.g.gain.value<lvl*0.3) B.rise(lvl, fin); else B.to(lvl, fin?fin/3:1.5); B.tick(); });
     for(let i=offs.length;i<vs.length;i++){ vs[i].to(0,2); vs[i].tick(); } }); }
