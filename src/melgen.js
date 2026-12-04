@@ -51,7 +51,7 @@ function playPhrase(inst, st, when, out, gainDb){ const P=genPhrase(inst, st); l
 
 /* 숨 멜로디: 명상 앱 호흡 앰비언트와 사운드 명상의 양금 주제 뼈대를 옮김. 숨 하나에 들숨 음(오름), 들숨 끝 꼭대기, 날숨 음(내림). 숨 두세 개가 한 묶음,
    묶음 차례는 제시 대답(한 칸 올림) 조임(음 하나 더, 높게) 풂(낮고 여리게, 끝은 바탕음 아래). 가야금 거문고 생황 하프는 그 뼈대를 제 음역으로 옮겨 저마다의 주법으로 */
-RULES.breathMel={ insts:['양금','가야금','거문고','생황','하프','일렉피아노','나일론기타','비브라폰','마림바','고토','편경','첼로','샤쿠하치','향피리','아쟁'],
+RULES.breathMel={ insts:['양금','가야금','거문고','생황','하프','일렉피아노','나일론기타','비브라폰','마림바','고토','편경','첼로'],
   themes:[{i:[0,1],pk:3,o:[2,0]},{i:[0,2],pk:3,o:[1,0]},{i:[-1,1],pk:3,o:[2,1,0]},{i:[0],pk:2,o:[1,0]},{i:[0,1,2],pk:4,o:[2,0]},{i:[1,0],pk:3,o:[2,0]},{i:[0,1],pk:4,o:[3,1,0]},
     {i:[2,1],pk:3,o:[1,-1,0]},{i:[0,2,1],pk:4,o:[2,1,0]},{i:[0],pk:4,o:[3,2,0]},{i:[1,2],pk:3,o:[0,1,0]},{i:[0,-1],pk:2,o:[3,1,0]}],
   ri:{1:[[0],[0.2]], 2:[[0,0.5],[0,0.6],[0.2,0.6]], 3:[[0,0.34,0.67],[0,0.3,0.6]]}, ro:{2:[[0.3,0.65],[0.4,0.75],[0.25,0.6]], 3:[[0.2,0.45,0.7],[0.3,0.55,0.8]]},
@@ -103,8 +103,8 @@ function genBreathPhrase(inst, st, when){ const B=RULES.breathMel, R=Math.random
         for(let r=0;r<k;r++){ ix+=dir; const q=sc[ix]; if(q==null || q<rg[0]-7 || q>rg[1]+3 || q===nx.m) break; ev.push({t:t0+r*sp, m:q, v:Math.max(0.27,n.v/110-0.13+r*0.02), d:sp*1.5, orn:true}); } }
       if(n.peak && R()<0.3*0.2*ten) e.art='bup'; else if(n.last && R()<(n.mid?0.1:0.06)) e.art='bdown'; else if(n.mid && R()<0.04) e.art='vib'; }
     else if(inst==='생황'){ if(!(n.first || n.peak || n.last)) return; const up=[7,5].map(function(x){ return n.m+x; }).filter(function(x){ return sc.indexOf(x)>=0 && x<=rg[1]+4; })[0]; e.d=Math.max(1.5, gap+0.3); if(up!=null) ev.push({t:n.t+0.03, m:up, v:Math.max(0.3,e.v-0.08), d:e.d}); }
-    else { if(n.first && R()<0.4*ten){ const bl=(inst==='편경'||inst==='일렉피아노')?[]:sc.filter(function(q){ return q<n.m && q>=n.m-12 && q>=rg[0]-3 && isC(q); }).slice(-2); bl.forEach(function(q, j){ ev.push({t:n.t-0.08*(bl.length-j), m:q, v:Math.max(0.24,n.v/110-0.12), d:1.2, orn:true}); }); }
-      if(n.peak && R()<0.3*ten && gap>0.6){ const up=step(n.m,1); if(up!=null && inR(up)){ ev.push({t:n.t, m:up, v:(n.v+2)/110, d:0.35}); e.t+=0.3; } } }
+    else { const plain=(RULES.idiom && RULES.idiom.noOrn && RULES.idiom.noOrn.indexOf(inst)>=0); if(n.first && !plain && R()<0.4*ten){ const bl=(inst==='편경'||inst==='일렉피아노')?[]:sc.filter(function(q){ return q<n.m && q>=n.m-12 && q>=rg[0]-3 && isC(q); }).slice(-2); bl.forEach(function(q, j){ ev.push({t:n.t-0.08*(bl.length-j), m:q, v:Math.max(0.24,n.v/110-0.12), d:1.2, orn:true}); }); }
+      if(!plain && n.peak && R()<0.3*ten && gap>0.6){ const up=step(n.m,1); if(up!=null && inR(up)){ ev.push({t:n.t, m:up, v:(n.v+2)/110, d:0.35}); e.t+=0.3; } } }
     ev.push(e);
     if(nx && !n.peak && n.m-nx.m>=4 && R()<0.25){ const q=step(n.m,-1); if(q!=null && q>nx.m) ev.push({t:(n.t+nx.t)/2, m:q, v:Math.max(0.28,(n.v+nx.v)/220-0.04), d:0.5, br:n.br}); } });
   st.blk++; ev.sort(function(a,b){ return a.t-b.t; }); const end=BR[BR.length-1].t0+BR[BR.length-1].C; return {ev:ev, t0:BR[0].t0, dur:end-when, form:typ, brs:BR}; }
@@ -143,7 +143,7 @@ function legRender(inst, lines, when, out, gainDb){ const C=RULES.melody.note[in
       if(useVib){ segs.push({layer:0, a:a, b:ts+LG.vibAt+LG.vibXf, off:first?0:ATT, xin:xin, xout:LG.vibXf}); let ca=ts+LG.vibAt, off=ATT+LG.vibAt, cx=LG.vibXf; while(ca<b-0.05){ const cb=Math.min(b, ca+HOLD-off); segs.push({layer:1, a:ca, b:cb, off:off, xin:cx, xout:(cb>=b-1e-3)?xout:LG.joinXf}); if(cb>=b-1e-3) break; ca=cb-LG.joinXf; off=(C.joinOff||LG.joinOff); cx=LG.joinXf; } }
       else { let ca=a, off=first?0:ATT, cx=xin; while(ca<b-0.05){ const cb=Math.min(b, ca+HOLD-off); segs.push({layer:0, a:ca, b:cb, off:off, xin:cx, xout:(cb>=b-1e-3)?xout:LG.joinXf}); if(cb>=b-1e-3) break; ca=cb-LG.joinXf; off=(C.joinOff||LG.joinOff); cx=LG.joinXf; } }
       /* 음높이 꾸밈: 반음 단위 곡선(시각, 반음) */
-      let bend=null; if(e.art==='bup'){ const lo=stepOf(e.m,-1); bend=[[ts,lo-e.m],[ts+0.14,lo-e.m],[ts+0.42,0]]; } else if(e.art==='gup'){ const up=stepOf(e.m,1); bend=[[ts,up-e.m],[ts+0.09,up-e.m],[ts+0.17,0]]; } else if(e.art==='bdown' && !nx){ const lo=stepOf(e.m,-1); const h=Math.max(ts+0.6, te-0.55); bend=[[ts,0],[h,0],[Math.min(te+0.2, h+0.45),lo-e.m]]; }
+      const ART=(C.noArt && C.noArt.indexOf(e.art)>=0)?'':e.art; let bend=null; if(ART==='bup'){ const lo=stepOf(e.m,-1); bend=[[ts,lo-e.m],[ts+0.14,lo-e.m],[ts+0.42,0]]; } else if(ART==='gup'){ const up=stepOf(e.m,1); bend=[[ts,up-e.m],[ts+0.09,up-e.m],[ts+0.17,0]]; } else if(ART==='bdown' && !nx){ const lo=stepOf(e.m,-1); const h=Math.max(ts+0.6, te-0.55); bend=[[ts,0],[h,0],[Math.min(te+0.2, h+0.45),lo-e.m]]; }
       segs.forEach(function(sg){ const best=legBest(inst, e.m, sg.layer); if(!best) return; const s=ctx.createBufferSource(); s.buffer=best.buf; const rr=r0*Math.pow(2,(e.m-best.m)/12); s.playbackRate.setValueAtTime(rr, sg.a);
         if(bend) bend.forEach(function(p){ if(p[0]>=sg.a-0.01) s.playbackRate.linearRampToValueAtTime(rr*Math.pow(2,p[1]/12), Math.max(sg.a+0.001,p[0])); else if(p[0]<sg.a) s.playbackRate.setValueAtTime(rr*Math.pow(2,p[1]/12), sg.a); });
         const g=ctx.createGain(), lv=Math.pow(10,gainDb/20)*best.g, len=Math.max(0.05, sg.b-sg.a); g.gain.value=0; const N=24, up=new Float32Array(N), dn=new Float32Array(N); for(let q=0;q<N;q++){ const u=q/(N-1); up[q]=lv*Math.sin(0.5*Math.PI*u); dn[q]=lv*Math.cos(0.5*Math.PI*u); }

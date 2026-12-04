@@ -238,7 +238,7 @@ const RULES={
   masks:{water:'물', rain:'비', wind:'바람', snowwind:'눈바람', fire:'모닥불'},
   fire:{db:-4, why:'손으로 켜는 층. 켜면 바탕 힘의 합에 들어가서 전체 크기는 그대로'},
   chime:{overBed:3, minGapSec:3, why:'정시마다 편종 한 번. 시각을 알리는 가장 또렷한 신호'},
-  melody:{insts:['피아노','일렉피아노','하프','나일론기타','비브라폰','마림바','고토','첼로','샤쿠하치','생황','거문고','가야금','양금','향피리','아쟁','편경'], hold:[4,6], ko:{'일렉피아노':'일렉 피아노','나일론기타':'나일론 기타'}, why:'멜로디는 한 악기로 넷에서 여섯 구절을 이어 가고 그다음 다른 악기로 넘어감. 구절마다 악기가 바뀌면 산만해서',
+  melody:{insts:['피아노','일렉피아노','하프','나일론기타','비브라폰','마림바','고토','첼로','생황','거문고','가야금','양금','편경'], hold:[4,6], ko:{'일렉피아노':'일렉 피아노','나일론기타':'나일론 기타'}, why:'멜로디는 한 악기로 넷에서 여섯 구절을 이어 가고 그다음 다른 악기로 넘어감. 구절마다 악기가 바뀌면 산만해서',
     /* 치고 뜯는 악기는 음 하나씩 뽑은 음판으로 엔진이 멜로디를 그 자리에서 지음. 음판은 단3도마다 한 음, 여린 것과 센 것 두 겹 */
     step:3, note:{
       '피아노':{lo:48, hi:84, slot:8, vel:[45,80], mlo:62, mhi:81, patch:'Kontakt > Cinematic Studio Piano/CSP Piano'},
@@ -252,11 +252,9 @@ const RULES={
       '마림바':{lo:45, hi:87, slot:5, vel:[45,85], patch:'SO 비트 27 말렛 선율 Marimba'},
       '나일론기타':{lo:43, hi:82, slot:6, vel:[50,85], patch:'SO 플레이 19 기타 선율 Classical Acoustic Guitar'},
       '고토':{lo:55, hi:82, slot:6, vel:[50,90], skip:[55], patch:'Japanese Koto (로직 라이브러리 그대로, SO 패치 없음). 55 는 기음이 옥타브보다 28 dB 작아 한 옥타브 위로 들려 안 씀'},
+      /* 2026-12-04 16:36 형 "향피리 샤쿠하치, 아쟁산조는 다 빼야겠어. 첼로의 밴딩같이 위로 올라가는 그런 소리는 빼야겠어": 세 악기 뺌, 첼로 noArt(밑에서 올려 꺾기 bup, 위에서 꾸며 내리기 gup 안 씀) */
       /* 이어 부르는 악기: 두 반음마다, 겹 0 곧은 소리, 겹 1 떠는 소리(첼로 CC14 70 은 떨림 표준편차 3~5 센트, 향피리 38 Vibrato 는 22~65 센트에 가운데가 20~55 센트 낮음, 아쟁 40 Vibrato 는 37~70 센트. 샤쿠하치는 두 겹이 같음. 잰 값 _작업/tunemel.json). att 는 이어 부를 때 건너뛰는 음 머리(그 자리 크기가 버티는 크기와 2 dB 안: 첼로 활 부풀림 0.7초, 아쟁 활 머리 강세 +8 dB 가 1.2초에 가라앉음, 2026-12-04 잼), joinOff 는 긴 음을 이어 붙일 때 표본 안 시작점, hold 는 한 표본으로 버티는 길이 */
-      '첼로':{lo:36, hi:72, step:2, slot:5, vel:[80,80], leg:true, att:0.7, joinOff:0.8, hold:2.9, rel:0.6, patch:'SO 플레이 30 첼로 선율 스트라디바리 (Stradivari Cello, 키스위치 12 Virtuoso)'},
-      '샤쿠하치':{lo:60, hi:80, step:2, slot:5.5, vel:[80,80], leg:true, att:0.15, hold:3.7, rel:0.4, patch:'SO 플레이 46 플루트 선율 Japanese Shakuhachi Flute (CC1 로 떨림이 안 걸려 두 겹이 같음)'},
-      '향피리':{lo:57, hi:77, step:2, slot:5.5, vel:[80,80], leg:true, att:0.25, joinOff:1.0, hold:3.7, rel:0.35, patch:'SO 플레이 51 국악기 선율 향피리 (DecentSampler Piri(Hyang), 키스위치 36 Legato 38 Vibrato, CC1 100)'},
-      '아쟁':{lo:43, hi:71, step:2, slot:5.5, vel:[80,80], leg:true, att:1.2, joinOff:1.3, hold:3.7, rel:0.6, patch:'SO 플레이 50 국악기 아쟁 산조 (DecentSampler Ajaeng(Sanjo), 키스위치 36 Legato 40 Vibrato, CC1 100)'},
+      '첼로':{lo:36, hi:72, step:2, slot:5, vel:[80,80], leg:true, att:0.7, joinOff:0.8, noArt:['bup','gup'], hold:2.9, rel:0.6, patch:'SO 플레이 30 첼로 선율 스트라디바리 (Stradivari Cello, 키스위치 12 Virtuoso)'},
       /* 핸드팬은 리프레시룸 것. 반음마다 한 음, 한 겹 */
       /* 로비가 지어 트는 음악의 받침: 한 겹, 길게 끄는 음 */
       '패드':{lo:38, hi:74, slot:12, vel:[80], patch:'SO 중후 02 호흡 패드 (Warm Synth Pad)'},
@@ -1074,7 +1072,7 @@ function playPhrase(inst, st, when, out, gainDb){ const P=genPhrase(inst, st); l
 
 /* 숨 멜로디: 명상 앱 호흡 앰비언트와 사운드 명상의 양금 주제 뼈대를 옮김. 숨 하나에 들숨 음(오름), 들숨 끝 꼭대기, 날숨 음(내림). 숨 두세 개가 한 묶음,
    묶음 차례는 제시 대답(한 칸 올림) 조임(음 하나 더, 높게) 풂(낮고 여리게, 끝은 바탕음 아래). 가야금 거문고 생황 하프는 그 뼈대를 제 음역으로 옮겨 저마다의 주법으로 */
-RULES.breathMel={ insts:['양금','가야금','거문고','생황','하프','일렉피아노','나일론기타','비브라폰','마림바','고토','편경','첼로','샤쿠하치','향피리','아쟁'],
+RULES.breathMel={ insts:['양금','가야금','거문고','생황','하프','일렉피아노','나일론기타','비브라폰','마림바','고토','편경','첼로'],
   themes:[{i:[0,1],pk:3,o:[2,0]},{i:[0,2],pk:3,o:[1,0]},{i:[-1,1],pk:3,o:[2,1,0]},{i:[0],pk:2,o:[1,0]},{i:[0,1,2],pk:4,o:[2,0]},{i:[1,0],pk:3,o:[2,0]},{i:[0,1],pk:4,o:[3,1,0]},
     {i:[2,1],pk:3,o:[1,-1,0]},{i:[0,2,1],pk:4,o:[2,1,0]},{i:[0],pk:4,o:[3,2,0]},{i:[1,2],pk:3,o:[0,1,0]},{i:[0,-1],pk:2,o:[3,1,0]}],
   ri:{1:[[0],[0.2]], 2:[[0,0.5],[0,0.6],[0.2,0.6]], 3:[[0,0.34,0.67],[0,0.3,0.6]]}, ro:{2:[[0.3,0.65],[0.4,0.75],[0.25,0.6]], 3:[[0.2,0.45,0.7],[0.3,0.55,0.8]]},
@@ -1126,8 +1124,8 @@ function genBreathPhrase(inst, st, when){ const B=RULES.breathMel, R=Math.random
         for(let r=0;r<k;r++){ ix+=dir; const q=sc[ix]; if(q==null || q<rg[0]-7 || q>rg[1]+3 || q===nx.m) break; ev.push({t:t0+r*sp, m:q, v:Math.max(0.27,n.v/110-0.13+r*0.02), d:sp*1.5, orn:true}); } }
       if(n.peak && R()<0.3*0.2*ten) e.art='bup'; else if(n.last && R()<(n.mid?0.1:0.06)) e.art='bdown'; else if(n.mid && R()<0.04) e.art='vib'; }
     else if(inst==='생황'){ if(!(n.first || n.peak || n.last)) return; const up=[7,5].map(function(x){ return n.m+x; }).filter(function(x){ return sc.indexOf(x)>=0 && x<=rg[1]+4; })[0]; e.d=Math.max(1.5, gap+0.3); if(up!=null) ev.push({t:n.t+0.03, m:up, v:Math.max(0.3,e.v-0.08), d:e.d}); }
-    else { if(n.first && R()<0.4*ten){ const bl=(inst==='편경'||inst==='일렉피아노')?[]:sc.filter(function(q){ return q<n.m && q>=n.m-12 && q>=rg[0]-3 && isC(q); }).slice(-2); bl.forEach(function(q, j){ ev.push({t:n.t-0.08*(bl.length-j), m:q, v:Math.max(0.24,n.v/110-0.12), d:1.2, orn:true}); }); }
-      if(n.peak && R()<0.3*ten && gap>0.6){ const up=step(n.m,1); if(up!=null && inR(up)){ ev.push({t:n.t, m:up, v:(n.v+2)/110, d:0.35}); e.t+=0.3; } } }
+    else { const plain=(RULES.idiom && RULES.idiom.noOrn && RULES.idiom.noOrn.indexOf(inst)>=0); if(n.first && !plain && R()<0.4*ten){ const bl=(inst==='편경'||inst==='일렉피아노')?[]:sc.filter(function(q){ return q<n.m && q>=n.m-12 && q>=rg[0]-3 && isC(q); }).slice(-2); bl.forEach(function(q, j){ ev.push({t:n.t-0.08*(bl.length-j), m:q, v:Math.max(0.24,n.v/110-0.12), d:1.2, orn:true}); }); }
+      if(!plain && n.peak && R()<0.3*ten && gap>0.6){ const up=step(n.m,1); if(up!=null && inR(up)){ ev.push({t:n.t, m:up, v:(n.v+2)/110, d:0.35}); e.t+=0.3; } } }
     ev.push(e);
     if(nx && !n.peak && n.m-nx.m>=4 && R()<0.25){ const q=step(n.m,-1); if(q!=null && q>nx.m) ev.push({t:(n.t+nx.t)/2, m:q, v:Math.max(0.28,(n.v+nx.v)/220-0.04), d:0.5, br:n.br}); } });
   st.blk++; ev.sort(function(a,b){ return a.t-b.t; }); const end=BR[BR.length-1].t0+BR[BR.length-1].C; return {ev:ev, t0:BR[0].t0, dur:end-when, form:typ, brs:BR}; }
@@ -1166,7 +1164,7 @@ function legRender(inst, lines, when, out, gainDb){ const C=RULES.melody.note[in
       if(useVib){ segs.push({layer:0, a:a, b:ts+LG.vibAt+LG.vibXf, off:first?0:ATT, xin:xin, xout:LG.vibXf}); let ca=ts+LG.vibAt, off=ATT+LG.vibAt, cx=LG.vibXf; while(ca<b-0.05){ const cb=Math.min(b, ca+HOLD-off); segs.push({layer:1, a:ca, b:cb, off:off, xin:cx, xout:(cb>=b-1e-3)?xout:LG.joinXf}); if(cb>=b-1e-3) break; ca=cb-LG.joinXf; off=(C.joinOff||LG.joinOff); cx=LG.joinXf; } }
       else { let ca=a, off=first?0:ATT, cx=xin; while(ca<b-0.05){ const cb=Math.min(b, ca+HOLD-off); segs.push({layer:0, a:ca, b:cb, off:off, xin:cx, xout:(cb>=b-1e-3)?xout:LG.joinXf}); if(cb>=b-1e-3) break; ca=cb-LG.joinXf; off=(C.joinOff||LG.joinOff); cx=LG.joinXf; } }
       /* 음높이 꾸밈: 반음 단위 곡선(시각, 반음) */
-      let bend=null; if(e.art==='bup'){ const lo=stepOf(e.m,-1); bend=[[ts,lo-e.m],[ts+0.14,lo-e.m],[ts+0.42,0]]; } else if(e.art==='gup'){ const up=stepOf(e.m,1); bend=[[ts,up-e.m],[ts+0.09,up-e.m],[ts+0.17,0]]; } else if(e.art==='bdown' && !nx){ const lo=stepOf(e.m,-1); const h=Math.max(ts+0.6, te-0.55); bend=[[ts,0],[h,0],[Math.min(te+0.2, h+0.45),lo-e.m]]; }
+      const ART=(C.noArt && C.noArt.indexOf(e.art)>=0)?'':e.art; let bend=null; if(ART==='bup'){ const lo=stepOf(e.m,-1); bend=[[ts,lo-e.m],[ts+0.14,lo-e.m],[ts+0.42,0]]; } else if(ART==='gup'){ const up=stepOf(e.m,1); bend=[[ts,up-e.m],[ts+0.09,up-e.m],[ts+0.17,0]]; } else if(ART==='bdown' && !nx){ const lo=stepOf(e.m,-1); const h=Math.max(ts+0.6, te-0.55); bend=[[ts,0],[h,0],[Math.min(te+0.2, h+0.45),lo-e.m]]; }
       segs.forEach(function(sg){ const best=legBest(inst, e.m, sg.layer); if(!best) return; const s=ctx.createBufferSource(); s.buffer=best.buf; const rr=r0*Math.pow(2,(e.m-best.m)/12); s.playbackRate.setValueAtTime(rr, sg.a);
         if(bend) bend.forEach(function(p){ if(p[0]>=sg.a-0.01) s.playbackRate.linearRampToValueAtTime(rr*Math.pow(2,p[1]/12), Math.max(sg.a+0.001,p[0])); else if(p[0]<sg.a) s.playbackRate.setValueAtTime(rr*Math.pow(2,p[1]/12), sg.a); });
         const g=ctx.createGain(), lv=Math.pow(10,gainDb/20)*best.g, len=Math.max(0.05, sg.b-sg.a); g.gain.value=0; const N=24, up=new Float32Array(N), dn=new Float32Array(N); for(let q=0;q<N;q++){ const u=q/(N-1); up[q]=lv*Math.sin(0.5*Math.PI*u); dn[q]=lv*Math.cos(0.5*Math.PI*u); }
@@ -1241,10 +1239,7 @@ RULES.idiom={
     '마림바':{minimal:4, arp:3, folk:2, hook:2, kids:1, bossa:1},
     '나일론기타':{bossa:4, tango:3, folk:3, classic:2, romantic:2, ballad:2, waltz:2},
     '첼로':{romantic:4, cinematic:4, chorale:2, classic:2, ballad:2, tango:2, float:2, exotic:1},
-    '고토':{gugak:3, minyo:3, minimal:3, arp:2, float:1, folk:1},
-    '샤쿠하치':{gugak:4, float:4, call:2, cinematic:1},
-    '향피리':{gugak:4, minyo:4, float:2, ballad:1, call:1},
-    '아쟁':{gugak:4, minyo:3, call:3, float:2, cinematic:1},
+    '고토':{gugak:3, minyo:3, float:3, minimal:1, folk:1},
     '가야금':{gugak:4, minyo:4, folk:3, anime:2, arp:2, minimal:2, baroque:1, float:1, waltz:1, exotic:1},
     '양금':{minimal:3, arp:3, folk:3, baroque:2, minyo:2, kids:2, anime:1, float:1, waltz:1, classic:1},
     '거문고':{gugak:4, call:4, minyo:3, cinematic:1, lofi:1, float:1, blues:1},
@@ -1252,21 +1247,24 @@ RULES.idiom={
   /* 공간 결 무게(작곡 앱 IDCTX amb): 앰비언트 자리에서 덜 쓰는 결 */
   ctx:{arp:0.6, jazz:0.3, bossa:0.6, citypop:0.8, osti:0.2, hook:0.4, blues:0.6, synthwave:0.6, exotic:0.6, kids:0.6},
   /* 숨 멜로디를 고를 몫: 공용공간은 결 멜로디 위주, 릴렉스룸은 숨 멜로디 위주. 국악기와 생황은 숨 멜로디를 조금 더 */
-  breath:{public:0.2, room:0.7, gugak:1.6, gk:['가야금','거문고','양금','향피리','아쟁','생황','편경']},
+  breath:{public:0.2, room:0.7, gugak:1.6, gk:['가야금','거문고','양금','생황','편경']},
   /* 릴렉스룸에서 쓰는 결(차분한 것만) */
   roomOk:['float','newage','impress','romantic','gugak','minyo','chorale','cinematic','lofi','ballad','call'],
   /* 시간대(작곡 앱 TPROF 다섯 때): 악기 무게, 빠르기(엔진에서 정함, 앰비언트라 작곡 앱보다 느리게), 결 기울기(엔진에서 정함) */
   slots:[['morning',0,11*60],['noon',11*60,14*60],['afternoon',14*60,17*60],['evening',17*60,19*60],['night',19*60,24*60]],
   time:{
-    morning:{inst:{'피아노':4,'가야금':4,'양금':4,'일렉피아노':2,'거문고':1,'하프':3,'나일론기타':2,'고토':2,'마림바':2,'비브라폰':1,'첼로':1,'샤쿠하치':1,'향피리':1,'편경':2,'아쟁':1,'생황':2}, bpm:[72,84], lean:{classic:1.5, folk:1.5, kids:1.3, anime:1.3, impress:1.3, newage:1.3, lofi:0.6, blues:0.5, jazz:0.6}},
-    noon:{inst:{'피아노':3,'양금':4,'가야금':3,'일렉피아노':2,'거문고':1,'마림바':3,'나일론기타':3,'비브라폰':2,'하프':2,'고토':2,'향피리':1,'편경':1,'생황':2,'아쟁':1}, bpm:[76,90], lean:{citypop:1.6, bossa:1.5, hook:1.4, minimal:1.3, arp:1.3, waltz:1.2}},
-    afternoon:{inst:{'피아노':3,'가야금':3,'일렉피아노':3,'양금':2,'거문고':2,'하프':2,'나일론기타':2,'첼로':2,'비브라폰':2,'고토':2,'샤쿠하치':1,'향피리':1,'아쟁':1,'편경':1,'생황':1}, bpm:[70,84], lean:{lofi:1.4, jazz:1.3, ballad:1.3, bossa:1.3, tango:1.2}},
-    evening:{inst:{'일렉피아노':4,'피아노':3,'거문고':3,'가야금':3,'양금':1,'첼로':3,'비브라폰':2,'나일론기타':2,'하프':2,'샤쿠하치':2,'향피리':2,'고토':1,'아쟁':2,'편경':1,'생황':1}, bpm:[64,76], lean:{romantic:1.6, cinematic:1.4, jazz:1.4, blues:1.3, ballad:1.4, chorale:1.2}},
-    night:{inst:{'일렉피아노':4,'피아노':3,'거문고':3,'가야금':2,'양금':1,'비브라폰':4,'첼로':3,'나일론기타':2,'샤쿠하치':2,'향피리':1,'하프':1,'아쟁':2,'편경':1,'생황':1}, bpm:[60,72], lean:{lofi:1.6, jazz:1.6, float:1.5, impress:1.4, ballad:1.2, kids:0.3, hook:0.5}}},
+    morning:{inst:{'피아노':4,'가야금':4,'양금':4,'일렉피아노':2,'거문고':1,'하프':3,'나일론기타':2,'고토':2,'마림바':2,'비브라폰':1,'첼로':1,'편경':2,'생황':2}, bpm:[72,84], lean:{classic:1.5, folk:1.5, kids:1.3, anime:1.3, impress:1.3, newage:1.3, lofi:0.6, blues:0.5, jazz:0.6}},
+    noon:{inst:{'피아노':3,'양금':4,'가야금':3,'일렉피아노':2,'거문고':1,'마림바':3,'나일론기타':3,'비브라폰':2,'하프':2,'고토':2,'편경':1,'생황':2}, bpm:[76,90], lean:{citypop:1.6, bossa:1.5, hook:1.4, minimal:1.3, arp:1.3, waltz:1.2}},
+    afternoon:{inst:{'피아노':3,'가야금':3,'일렉피아노':3,'양금':2,'거문고':2,'하프':2,'나일론기타':2,'첼로':2,'비브라폰':2,'고토':2,'편경':1,'생황':1}, bpm:[70,84], lean:{lofi:1.4, jazz:1.3, ballad:1.3, bossa:1.3, tango:1.2}},
+    evening:{inst:{'일렉피아노':4,'피아노':3,'거문고':3,'가야금':3,'양금':1,'첼로':3,'비브라폰':2,'나일론기타':2,'하프':2,'고토':1,'편경':1,'생황':1}, bpm:[64,76], lean:{romantic:1.6, cinematic:1.4, jazz:1.4, blues:1.3, ballad:1.4, chorale:1.2}},
+    night:{inst:{'일렉피아노':4,'피아노':3,'거문고':3,'가야금':2,'양금':1,'비브라폰':4,'첼로':3,'나일론기타':2,'하프':1,'편경':1,'생황':1}, bpm:[60,72], lean:{lofi:1.6, jazz:1.6, float:1.5, impress:1.4, ballad:1.2, kids:0.3, hook:0.5}}},
   /* 악기 음역(작곡 앱 INST lo hi, 음판이 있는 자리 안으로) 과 세기(작곡 앱 v) */
   inst:{'피아노':{lo:57, hi:84, v:[46,66]}, '일렉피아노':{lo:55, hi:81, v:[48,66]}, '하프':{lo:50, hi:84, v:[48,70]}, '비브라폰':{lo:55, hi:86, v:[44,64]}, '마림바':{lo:50, hi:84, v:[46,66]}, '나일론기타':{lo:52, hi:79, v:[50,72]},
-    '첼로':{lo:45, hi:72, v:[60,84]}, '고토':{lo:57, hi:79, v:[50,72]}, '샤쿠하치':{lo:62, hi:76, v:[56,76]}, '향피리':{lo:62, hi:77, v:[54,72]}, '아쟁':{lo:45, hi:67, v:[56,78]},
+    '첼로':{lo:45, hi:72, v:[60,84]}, '고토':{lo:57, hi:79, v:[50,72]},
     '가야금':{lo:55, hi:79, v:[50,72]}, '양금':{lo:60, hi:79, v:[44,62]}, '거문고':{lo:40, hi:64, v:[56,80]}, '편경':{lo:72, hi:84, v:[50,70]}},
+  /* 2026-12-04 16:36 형 "고토는 괜찮은데 너무 음이 몰려. 아시아 계열은 좀 여백이 있어야해", "나일론 기타 장식음이 너무 이상해. 그런건 빼자" */
+  space:{'고토':{keep:0.45, bpm:0.8, rest:8}, '가야금':{keep:0.65, bpm:0.9, rest:5}, '거문고':{keep:0.65, bpm:0.9, rest:5}, '양금':{keep:0.65, bpm:0.9, rest:5}, why:'아시아 악기는 가락 음 가운데 센박 아닌 짧은 음(1박 아래)을 keep 몫만 남기고, 빠르기를 bpm 배로 늦추고, 구절 뒤 rest 초 더 쉼'},
+  noOrn:['나일론기타'],
   rel:{'피아노':0.7, '일렉피아노':0.5, '비브라폰':1.2},
   maxSec:75,
   why:'결 28가지는 작곡 앱 사운드 마스킹과 같음. 한 번 부를 때 꼴(A A2 B A3 등) 하나를 75초 안에서. 같은 악기로 이어 부르는 동안 결과 DNA(밀도 도약 되풀이 꾸밈 음 높이)는 그대로, 악기가 바뀌면 새로. 시간대마다 악기 무게와 빠르기, 결 기울기가 다름. 선법이 리디안이면 인상주의, 장조 단조면 고전 낭만 코랄 왈츠가 더 자주' };
@@ -1327,7 +1325,7 @@ function idChordPcs(deg){ const sc=RULES.harmony.modes[ENG.mode||'major'].sc, K=
 function idSemi(a,b){ const d=Math.abs(((a-b)%12+12)%12); return d===1||d===11; }
 /* 결 멜로디 한 번(꼴 하나). 돌려주는 것: 길이(초) */
 function playIdiom(inst, st, when, out, gainDb, S){ const I=RULES.idiom, D=I.styles[st.id], r=Math.random, DNA=st.DNA, C=RULES.melody.note[inst], IR=I.inst[inst]||{lo:57, hi:81, v:[48,66]};
-  const beat=60/st.bpm; const K=ENG.key, F=ENG.frame; const Sx=[]; for(let m=30;m<=100;m++) if(F.indexOf(((m-K)%12+12)%12)>=0) Sx.push(m);
+  const SP=I.space[inst]||null, noOrn=I.noOrn.indexOf(inst)>=0; const beat=60/(st.bpm*(SP?SP.bpm:1)); const K=ENG.key, F=ENG.frame; const Sx=[]; for(let m=30;m<=100;m++) if(F.indexOf(((m-K)%12+12)%12)>=0) Sx.push(m);
   const idx=function(m){ let b=0; for(let i=0;i<Sx.length;i++) if(Math.abs(Sx[i]-m)<Math.abs(Sx[b]-m)) b=i; return b; }; const lo=idx(IR.lo), hi=idx(IR.hi);
   const center=Math.max(lo+2, Math.min(hi-2, Math.round(lo+(hi-lo)*(0.38+DNA.reg+0.2*r())))); const pb=D.pb?idPick(r,D.pb):(DNA.phr===8 && D.slow?8:idPick(r,[2,4,4,DNA.phr]));
   const form=idPick(r, I.forms); const maxBeats=Math.floor(I.maxSec/beat); const lib={}; const notes=[], acc=[]; let barB=0;
@@ -1345,11 +1343,12 @@ function playIdiom(inst, st, when, out, gainDb, S){ const I=RULES.idiom, D=I.sty
       if(n.end){ const closing=(fi%2===1||closingForm); const tg=closing?[tonPc, pcs[0]]:pcs; let best=m, bd=99; Sx.forEach(function(x){ if(x<IR.lo||x>IR.hi) return; if(tg.indexOf(x%12)<0 || !safe(x)) return; const dd=Math.abs(x-m); if(dd<bd){ bd=dd; best=x; } }); m=best; }
       let bb=bt+late; if(swing && Math.abs((n.b%1)-0.5)<1e-6) bb=bt+swing+late;
       const pos=n.b/(pb*4); const v=Math.round(vel0+(vel1-vel0)*(0.35+0.65*Math.sin(Math.PI*pos))+(strong?3:0)+(r()*4-2)); const du=Math.max(0.15, n.d*(D.short||0.96));
-      if(D.orn==='sigim' && n.d>=1.5 && r()<0.45*DNA.orn){ const up=Sx[Math.min(Sx.length-1, idx(m)+1)]; if(safe(up)) notes.push({b:bb-0.14, d:0.13, m:up, v:v-8, orn:true}); }
-      if(D.orn==='turn' && n.d>=1 && r()<0.25*DNA.orn){ const up=Sx[Math.min(Sx.length-1, idx(m)+1)]; if(safe(up)){ notes.push({b:bb, d:0.12, m:m, v:v}); notes.push({b:bb+0.125, d:0.12, m:up, v:v-6}); notes.push({b:bb+0.25, d:du-0.25, m:m, v:v-2}); return; } }
+      if(!noOrn && D.orn==='sigim' && n.d>=1.5 && r()<0.45*DNA.orn){ const up=Sx[Math.min(Sx.length-1, idx(m)+1)]; if(safe(up)) notes.push({b:bb-0.14, d:0.13, m:up, v:v-8, orn:true}); }
+      if(!noOrn && D.orn==='turn' && n.d>=1 && r()<0.25*DNA.orn){ const up=Sx[Math.min(Sx.length-1, idx(m)+1)]; if(safe(up)){ notes.push({b:bb, d:0.12, m:m, v:v}); notes.push({b:bb+0.125, d:0.12, m:up, v:v-6}); notes.push({b:bb+0.25, d:du-0.25, m:m, v:v-2}); return; } }
+      if(SP && !strong && !n.end && n.d<1 && r()>SP.keep){ if(notes.length && !notes[notes.length-1].orn) notes[notes.length-1].d+=du; return; }
       notes.push({b:bb, d:du, m:m, v:v, end:!!n.end, strong:strong});
       if(D.orn==='oct' && (inst==='피아노'||inst==='하프') && pos>0.45 && pos<0.8 && n.d>=1 && m-12>=(C?C.lo:48) && r()<0.6*DNA.orn) acc.push({b:bb+0.01, d:du, m:m-12, v:v-12});
-      if(D.orn==='slide' && n.d>=1 && r()<0.3*DNA.orn){ const dn=Sx[Math.max(0, idx(m)-1)]; if(safe(dn)) notes.push({b:bb-0.1, d:0.09, m:dn, v:v-10, orn:true}); } });
+      if(!noOrn && D.orn==='slide' && n.d>=1 && r()<0.3*DNA.orn){ const dn=Sx[Math.max(0, idx(m)-1)]; if(safe(dn)) notes.push({b:bb-0.1, d:0.09, m:dn, v:v-10, orn:true}); } });
     /* 반주(같은 악기, 여리게) */
     for(let bb=barB/4; bb<barB/4+pb; bb++){ const t=when+bb*4*beat; const deg=idChordAt(t, S.place); const pcs=idChordPcs(deg); const sc=RULES.harmony.modes[ENG.mode||'major'].sc; const rt=pcs[0];
       const floor=Math.max(40, C?C.lo:40); let R0=floor+((rt-floor)%12+12)%12; const CT=[]; for(let mm=R0; mm<=R0+19; mm++) if(pcs.indexOf(mm%12)>=0) CT.push(mm); const B4=bb*4;
@@ -1368,8 +1367,8 @@ function playIdiom(inst, st, when, out, gainDb, S){ const I=RULES.idiom, D=I.sty
     N.forEach(function(n, k){ const t=when+n.b*beat; if(!cur || t-(cur.lastEnd)>0.25*beat || t-cur.t0>9){ if(cur){ cur.end=Math.max(cur.ev[cur.ev.length-1].t+0.4, Math.min(cur.lastEnd, t-GAP)); lines.push(cur); } cur={ev:[], t0:t, lastEnd:t}; } cur.ev.push({t:t, m:n.m, v:n.v/110, art:(n.end && r()<0.25)?'bdown':(n.strong && n.d*beat>0.8 && r()<0.15)?'bup':''}); cur.lastEnd=t+n.d*beat; });
     if(cur){ cur.end=cur.lastEnd; lines.push(cur); } legRender(inst, lines, when, out, gainDb); }
   else { const rel=I.rel[inst]; const NR=noteRange(inst); notes.concat(acc.map(function(a){ a.acc=true; return a; })).filter(function(n){ return n.m>=NR.lo-2 && n.m<=NR.hi+2; }).forEach(function(n){ const t=Math.max(when, when+n.b*beat); playNote(inst, n.m, n.v/110, t, out, gainDb+(n.acc?-3:0), rel?Math.max(0.12, n.d*beat):0, rel); }); }
-  ENG.lastPhrase={inst:inst, id:st.id, ko:D.ko, bpm:st.bpm, form:form.slice(0, Math.round(barB/(pb*4))).join(' '), when:when, n:notes.length, acc:accT, slot:st.slot};
-  return lenS+1.5; }
+  ENG.lastPhrase={inst:inst, id:st.id, ko:D.ko, bpm:Math.round(st.bpm*(SP?SP.bpm:1)), form:form.slice(0, Math.round(barB/(pb*4))).join(' '), when:when, n:notes.length, acc:accT, slot:st.slot};
+  return lenS+1.5+(SP?SP.rest:0); }
 
 /* 로비: 지어 트는 음악. 화성 진행 위에 패드, 현, 베이스, 멜로디, 하프 펼침을 구간마다 쌓고 덜어 냄. 자연음과 숨웨이브는 아래에 넓게 */
 RULES.lobbyGen={ bpm:64, chordBars:2, dba:45,
@@ -1690,7 +1689,7 @@ function lgTick(S, now, on){ const G=RULES.lobbyGen; const L=ENG.lg||(ENG.lg={})
     if(o.roomStart===true && UI.place==='room' && UI.roomStart==null) $('roomGo').click(); if(o.roomStart===false && UI.roomStart!=null) $('roomGo').click();
     if(typeof o.power==='boolean' && o.power!==ENG.on) power(o.power); if(typeof o.admin==='boolean') adminView(o.admin); }
   window.addEventListener('message', function(e){ const d=e.data; if(!d || typeof d!=='object') return; const o=d.sumwave||(d.type==='sumwave'?d.set:null); if(o){ const st=apiSet(o); try{ if(e.source) e.source.postMessage({sumwaveStatus:st}, e.origin==='null'?'*':e.origin); }catch(err){} } });
-  window.Sumwave={ set:apiSet, get:status, on:function(f){ if(typeof f==='function') listeners.push(f); return function(){ const i=listeners.indexOf(f); if(i>=0) listeners.splice(i,1); }; }, rules:RULES, version:'c6bd34aa' };
+  window.Sumwave={ set:apiSet, get:status, on:function(f){ if(typeof f==='function') listeners.push(f); return function(){ const i=listeners.indexOf(f); if(i>=0) listeners.splice(i,1); }; }, rules:RULES, version:'630cbe8a' };
   /* 저절로 틀기(?autostart=1). 키오스크 크롬은 --autoplay-policy=no-user-gesture-required */
   if(params.get('admin')==='1') adminView(true);
   if(params.get('autostart')==='1'){ power(true); const kick=function(){ if(ENG.ctx && ENG.ctx.state==='suspended') ENG.ctx.resume(); [ENG.rbed, ENG.lbed].forEach(function(B){ if(B && B.paused===false && B.cur>=0) B.v[B.cur].el.play().catch(function(){}); }); if(ENG.mbeds) Object.keys(ENG.mbeds).forEach(function(k){ const B=ENG.mbeds[k]; if(B.cur>=0 && !B.paused) B.v[B.cur].el.play().catch(function(){}); }); };

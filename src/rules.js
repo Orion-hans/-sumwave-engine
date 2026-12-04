@@ -56,7 +56,7 @@ const RULES={
   masks:{water:'물', rain:'비', wind:'바람', snowwind:'눈바람', fire:'모닥불'},
   fire:{db:-4, why:'손으로 켜는 층. 켜면 바탕 힘의 합에 들어가서 전체 크기는 그대로'},
   chime:{overBed:3, minGapSec:3, why:'정시마다 편종 한 번. 시각을 알리는 가장 또렷한 신호'},
-  melody:{insts:['피아노','일렉피아노','하프','나일론기타','비브라폰','마림바','고토','첼로','샤쿠하치','생황','거문고','가야금','양금','향피리','아쟁','편경'], hold:[4,6], ko:{'일렉피아노':'일렉 피아노','나일론기타':'나일론 기타'}, why:'멜로디는 한 악기로 넷에서 여섯 구절을 이어 가고 그다음 다른 악기로 넘어감. 구절마다 악기가 바뀌면 산만해서',
+  melody:{insts:['피아노','일렉피아노','하프','나일론기타','비브라폰','마림바','고토','첼로','생황','거문고','가야금','양금','편경'], hold:[4,6], ko:{'일렉피아노':'일렉 피아노','나일론기타':'나일론 기타'}, why:'멜로디는 한 악기로 넷에서 여섯 구절을 이어 가고 그다음 다른 악기로 넘어감. 구절마다 악기가 바뀌면 산만해서',
     /* 치고 뜯는 악기는 음 하나씩 뽑은 음판으로 엔진이 멜로디를 그 자리에서 지음. 음판은 단3도마다 한 음, 여린 것과 센 것 두 겹 */
     step:3, note:{
       '피아노':{lo:48, hi:84, slot:8, vel:[45,80], mlo:62, mhi:81, patch:'Kontakt > Cinematic Studio Piano/CSP Piano'},
@@ -70,11 +70,9 @@ const RULES={
       '마림바':{lo:45, hi:87, slot:5, vel:[45,85], patch:'SO 비트 27 말렛 선율 Marimba'},
       '나일론기타':{lo:43, hi:82, slot:6, vel:[50,85], patch:'SO 플레이 19 기타 선율 Classical Acoustic Guitar'},
       '고토':{lo:55, hi:82, slot:6, vel:[50,90], skip:[55], patch:'Japanese Koto (로직 라이브러리 그대로, SO 패치 없음). 55 는 기음이 옥타브보다 28 dB 작아 한 옥타브 위로 들려 안 씀'},
+      /* 2026-12-04 16:36 형 "향피리 샤쿠하치, 아쟁산조는 다 빼야겠어. 첼로의 밴딩같이 위로 올라가는 그런 소리는 빼야겠어": 세 악기 뺌, 첼로 noArt(밑에서 올려 꺾기 bup, 위에서 꾸며 내리기 gup 안 씀) */
       /* 이어 부르는 악기: 두 반음마다, 겹 0 곧은 소리, 겹 1 떠는 소리(첼로 CC14 70 은 떨림 표준편차 3~5 센트, 향피리 38 Vibrato 는 22~65 센트에 가운데가 20~55 센트 낮음, 아쟁 40 Vibrato 는 37~70 센트. 샤쿠하치는 두 겹이 같음. 잰 값 _작업/tunemel.json). att 는 이어 부를 때 건너뛰는 음 머리(그 자리 크기가 버티는 크기와 2 dB 안: 첼로 활 부풀림 0.7초, 아쟁 활 머리 강세 +8 dB 가 1.2초에 가라앉음, 2026-12-04 잼), joinOff 는 긴 음을 이어 붙일 때 표본 안 시작점, hold 는 한 표본으로 버티는 길이 */
-      '첼로':{lo:36, hi:72, step:2, slot:5, vel:[80,80], leg:true, att:0.7, joinOff:0.8, hold:2.9, rel:0.6, patch:'SO 플레이 30 첼로 선율 스트라디바리 (Stradivari Cello, 키스위치 12 Virtuoso)'},
-      '샤쿠하치':{lo:60, hi:80, step:2, slot:5.5, vel:[80,80], leg:true, att:0.15, hold:3.7, rel:0.4, patch:'SO 플레이 46 플루트 선율 Japanese Shakuhachi Flute (CC1 로 떨림이 안 걸려 두 겹이 같음)'},
-      '향피리':{lo:57, hi:77, step:2, slot:5.5, vel:[80,80], leg:true, att:0.25, joinOff:1.0, hold:3.7, rel:0.35, patch:'SO 플레이 51 국악기 선율 향피리 (DecentSampler Piri(Hyang), 키스위치 36 Legato 38 Vibrato, CC1 100)'},
-      '아쟁':{lo:43, hi:71, step:2, slot:5.5, vel:[80,80], leg:true, att:1.2, joinOff:1.3, hold:3.7, rel:0.6, patch:'SO 플레이 50 국악기 아쟁 산조 (DecentSampler Ajaeng(Sanjo), 키스위치 36 Legato 40 Vibrato, CC1 100)'},
+      '첼로':{lo:36, hi:72, step:2, slot:5, vel:[80,80], leg:true, att:0.7, joinOff:0.8, noArt:['bup','gup'], hold:2.9, rel:0.6, patch:'SO 플레이 30 첼로 선율 스트라디바리 (Stradivari Cello, 키스위치 12 Virtuoso)'},
       /* 핸드팬은 리프레시룸 것. 반음마다 한 음, 한 겹 */
       /* 로비가 지어 트는 음악의 받침: 한 겹, 길게 끄는 음 */
       '패드':{lo:38, hi:74, slot:12, vel:[80], patch:'SO 중후 02 호흡 패드 (Warm Synth Pad)'},
