@@ -13,10 +13,19 @@ RULES.harmony={
   /* 바닥 쌓기: 중심음에서 반음 몇 개 위인지. 가장 낮은 음은 lo 위로 */
   voice:{ drone:{lo:36, iv:[0,7], deg:[0,4]}, pad:{lo:50, iv:[0,7,14], quartal:[0,5,10], deg:[0,4,9]}, swell:{lo:62, iv:[7,12,19], deg:[4,7,9]}, gugak:{lo:48, iv:[12,16], deg:[7,9]} },
   /* 화음 진행(음계 자리, 0 = 으뜸). 자리마다 화음 하나 길이(초). 화음이 바뀌면 바닥 음이 chordXf 초에 걸쳐 새 음으로 */
-  prog:{ places:['public','refresh','room'], sec:{public:60, refresh:48, room:64},
+  prog:{ places:['public','refresh','room'], sec:{public:60, refresh:36, room:90},
+    byPlace:{ refresh:{ major:[[0,4,5,3],[0,3,4,0],[0,5,3,4]], dorian:[[0,3,6,3],[0,2,3,6],[0,6,2,3]], aeolian:[[0,5,6,2],[0,2,6,5],[0,5,2,6]], lydian:[[0,1,4,0],[0,4,1,4]], open:[[0,6,3,0],[0,3,6,3]] },
+      room:{ major:[[0,3,0,5],[0,5,0,3]], dorian:[[0,3,0,6],[0,6,0,3]], aeolian:[[0,5,0,3],[0,3,0,5]], lydian:[[0,1,0,1],[0,4,0,1]], open:[[0,6,0,3],[0,3,0,6]] },
+      why:'리프레시룸은 36초마다, 선법 안의 장3화음(장조 V vi IV, 도리안 IV bVII bIII, 단조 bIII bVI bVII, 리디안 II V, 열린 4도 IV bVII)으로 자주 움직임. 릴렉스룸은 90초마다, 으뜸과 이웃 화음 하나를 오가며 거의 머묾. 공용공간은 byMode 60초' },
     byMode:{ major:[[0,5,3,4],[0,3,5,4],[0,4,5,3]], dorian:[[0,3,6,3],[0,6,3,0],[0,2,3,6]], aeolian:[[0,5,6,4],[0,5,2,6],[0,3,5,6]], lydian:[[0,1,0,4],[0,1,4,5],[0,5,1,0]], open:[[0,6,3,0],[0,3,6,4]] },
     why:'바닥 드론(뿌리와 5도), 패드(뿌리 5도 10도), 스웰(5도 8도 10도), 국악기(8도와 10도)가 화음을 따라 움직임. 장조 I vi IV V 같은 진행. 로비는 지어 트는 음악이 화성을 맡아 바닥은 으뜸에 머묾. 장3도가 든 패치(물결 들판)는 화음이 바뀌는 자리에서는 안 씀' },
   chordXf:12,
+  /* 자리마다 바닥 패치 묶음(2026-12-04 형 "공간마다 확실히 다르게"). 밝기는 재료 파일에서 잰 값(스펙트럼 무게중심, 2 kHz 위 에너지 몫). 국악기는 자리마다 둘, 음 높이 자리(gkLo)도 다름. 릴렉스룸 패드와 드론은 상태 여덟(breathCats)이 고름 */
+  placeBed:{ refresh:{ gugak:['세피리','해금'], gkLo:58, pad:['바람길','구름'], drone:['빛기둥','낮은드론'], swell:['반짝숨','숨현','온기물결'], why:'밝은 쪽. 세피리 72~78 무게중심 3.5~4.3 kHz, 해금 1.7~2.2 kHz. 패드 바람길 구름은 2 kHz 위 -19 dB(가장 밝은 둘), 스웰 숨현 온기물결 반짝숨 -9~-20 dB' },
+    room:{ gugak:['훈','대금'], gkLo:46, pad:['벨벳','성층권','호흡패드'], drone:['달빛','숭고','황혼'], swell:['숨스웰','부푼숨','구름높이'], why:'어두운 쪽. 훈 60~68 무게중심 260~430 Hz, 대금 60~64 320~350 Hz(낮은 대금은 숨 섞인 소리). 스웰 숨스웰 -30 dB, 부푼숨 구름높이 -22 dB. 패드와 드론은 상태 여덟이 고르고, 그 패치를 못 쓸 때(장3도 패치가 화음 진행에 걸릴 때)는 2 kHz 위가 가장 적은 패드 셋(-33~-35 dB)과 드론 셋(-33~-62 dB)에서' },
+    public:{ gugak:['아쟁','생황'], why:'공용공간 국악기 바닥은 아쟁과 생황 드론(국악 폴더 넷은 안 씀)' } },
+  gkFadeIn:12,
+  gkWhy:'국악기 바닥은 아쟁처럼 모두 12초에 걸쳐 아주 천천히 들어오고(크기는 4초 시간상수), 패치가 바뀌거나 숨 스웰과 드론이 바뀔 때도 12초 넘게 겹쳐 이어짐. 나가는 쪽도 4초 시간상수로 천천히',
   /* 로직에서 뽑은 바닥 가운데 화음이 들어 있는 패치(2026-12-03 바운스에서 잰 값). third4: 장3도가 뿌리만큼 크게 들어 있음, 장3도가 있는 선법에서만, 음 하나로. noise: 음높이가 흐린 숨 결, 음 하나로 */
   bedTone:{ '물결':{third4:true, single:true, why:'SO 공통 63 바닥 드론 고요: 뿌리와 장3도가 같은 크기'}, '숨결':{single:true, noise:true, why:'SO 공통 64 Breathable Atmosphere: 5도 위가 가장 크고 반음 덩어리가 섞인 숨 결'}, '생황':{gugak:true, why:'생황 스웰은 국악기 몫으로 셈'}, '들판':{third4:true, single:true, why:'Peaceful Meadow: 장3도와 5도가 뿌리보다 크게 든 장화음 패드, 장3도가 있는 선법에서만 음 하나로'}, '아쟁':{fadeIn:12, gugak:true, why:'SO 공통 43 아쟁 지속음: 활 어택이 없게 12초에 걸쳐 들어옴(파일은 숨 3초 키운 뒤부터 자름)'} },
   /* 장면 바닥: 리프레시룸 먹먹, 우주 장면(세기 at 넘을 때) 동안 패드 자리를 이 갈래 패치로 */
@@ -44,10 +53,11 @@ function bedScene(S, cat){ const SB=RULES.harmony.sceneBed, fx=(S&&S.fx)||{}; le
 function bedHas(cat){ const P=ENG.files.swn&&ENG.files.swn[cat]; return !!(P && Object.keys(P).length); }
 function bedWrap(e, rate){ ENG.wrapC=ENG.wrapC||{}; const k=e.path+'|'+rate.toFixed(5); let w=ENG.wrapC[k]; if(!w){ w=ENG.wrapC[k]={file:e.file, name:e.name, path:e.path, norm:e.norm, rms:e.rms, rate:rate, src:e}; } w.norm=e.norm; if(!e.url) e.url=(e.file.url||URL.createObjectURL(e.file)); w.url=e.url; return w; }
 /* 바닥 화성 진행: 선법 음계의 몇째 음 위 화음인지(0 = 으뜸). 자리마다 화음 길이. 로비는 지어 트는 음악이 화성을 맡아 바닥은 으뜸에 머묾 */
-function chordTick(S, now){ const H=RULES.harmony, PG=H.prog; const on=PG.places.indexOf(S.place)>=0 && !!ENG.mode; const hk=(ENG.key)+'|'+(ENG.mode);
+function progList(place){ const PG=RULES.harmony.prog, BP=PG.byPlace[place]; return (BP&&BP[ENG.mode])||PG.byMode[ENG.mode]||PG.byMode.major; }
+function chordTick(S, now){ const H=RULES.harmony, PG=H.prog; const on=PG.places.indexOf(S.place)>=0 && !!ENG.mode; const hk=(ENG.key)+'|'+(ENG.mode)+'|'+S.place;
   if(!on){ ENG.chordDeg=0; ENG.chordKey=null; return 0; }
-  if(ENG.chordKey!==hk || !ENG.chordProg){ const L=PG.byMode[ENG.mode]||PG.byMode.major; ENG.chordProg=L[Math.floor(Math.random()*L.length)]; ENG.chordI=0; ENG.chordKey=hk; ENG.chordDeg=ENG.chordProg[0]; ENG.chordNext=now+(PG.sec[S.place]||60); return ENG.chordDeg; }
-  if(now>=ENG.chordNext){ ENG.chordI++; if(ENG.chordI>=ENG.chordProg.length){ const L=PG.byMode[ENG.mode]||PG.byMode.major; let nx=L[Math.floor(Math.random()*L.length)]; if(L.length>1) while(nx===ENG.chordProg) nx=L[Math.floor(Math.random()*L.length)]; ENG.chordProg=nx; ENG.chordI=0; }
+  if(ENG.chordKey!==hk || !ENG.chordProg){ const L=progList(S.place); ENG.chordProg=L[Math.floor(Math.random()*L.length)]; ENG.chordI=0; ENG.chordKey=hk; ENG.chordDeg=ENG.chordProg[0]; ENG.chordNext=now+(PG.sec[S.place]||60); return ENG.chordDeg; }
+  if(now>=ENG.chordNext){ ENG.chordI++; if(ENG.chordI>=ENG.chordProg.length){ const L=progList(S.place); let nx=L[Math.floor(Math.random()*L.length)]; if(L.length>1) while(nx===ENG.chordProg) nx=L[Math.floor(Math.random()*L.length)]; ENG.chordProg=nx; ENG.chordI=0; }
     ENG.chordDeg=ENG.chordProg[ENG.chordI]; ENG.chordNext=now+(PG.sec[S.place]||60); ENG.chordAt=now; ENG.log.push([Date.now(), '화음', chordName(ENG.chordDeg)]); }
   return ENG.chordDeg; }
 function chordName(deg){ const sc=RULES.harmony.modes[ENG.mode||'major'].sc; const r=(ENG.key+sc[deg%7])%12; const th=(sc[(deg+2)%7]-sc[deg%7]+12)%12; return KEYNAME[r]+(th===3?'m':''); }
@@ -56,24 +66,28 @@ function chordOffs(cat, deg, quart){ const H=RULES.harmony, sc=RULES.harmony.mod
   if(cat==='pad' && quart) return [0,5,10].map(function(o){ return at(0)+o; });
   return H.voice[cat].deg.map(at); }
 function bedGugak(name){ const T=RULES.harmony.bedTone[name]; return !!(T && T.gugak); }
+/* 국악기 바닥 자리에 쓸 패치: 국악 폴더 넷과 드론 스웰 폴더의 국악기(아쟁 생황). 자리 묶음이 있으면 그 안에서 */
+function gkPool(S){ const F=ENG.files.swn||{}, out={}; Object.keys(F.gugak||{}).forEach(function(k){ out[k]=F.gugak[k]; }); ['drone','swell'].forEach(function(c){ Object.keys(F[c]||{}).forEach(function(k){ if(bedGugak(k)) out[k]=F[c][k]; }); });
+  const PB=RULES.harmony.placeBed[S.place]; if(PB && PB.gugak){ const r={}; PB.gugak.forEach(function(k){ if(out[k]) r[k]=out[k]; }); if(Object.keys(r).length) return r; } return out; }
 function bedApply(S, now, swOn){ const H=RULES.harmony, R=RULES.sumwave.rel, BL=RULES.blend; ENG.bedV=ENG.bedV||{}; ENG.bedP=ENG.bedP||{}; ENG.bedSwap=ENG.bedSwap||{}; const key=ENG.key, quart=!!(RULES.harmony.modes[ENG.mode||'major']||{}).quartal; const xf=(ENG.harm&&ENG.harm.xf)||H.keyXfade;
   const deg=chordTick(S, now), progOn=H.prog.places.indexOf(S.place)>=0; const sc=RULES.harmony.modes[ENG.mode||'major'].sc; const third=(sc[(deg+2)%7]-sc[deg%7]+12)%12;
   /* 섞는 비율: 신스 바닥 몫 p(우주 느낌 0 에서 1 따라 0.2 에서 0.5), 국악기 몫 1-p. 국악기 재료가 없으면 신스가 다 */
-  const gkHas=bedHas('gugak') && swOn; const cos=Math.max(0, Math.min(1, ((S.fx&&S.fx.cosmos)||0)/BL.cosmosFull)); const scnPad=bedScene(S, 'pad');
+  const GKP=gkPool(S), gkHas=swOn && Object.keys(GKP).length>0; const PB=H.placeBed[S.place]||{}; const cos=Math.max(0, Math.min(1, ((S.fx&&S.fx.cosmos)||0)/BL.cosmosFull)); const scnPad=bedScene(S, 'pad');
   const cmix=Math.max(cos, scnPad==='cosmos'?1:0); const p=gkHas?(BL.synthLo+(BL.synthHi-BL.synthLo)*cmix):1; ENG.blend={synth:p, cosmic:cmix};
   if(!ENG.gkRole || now>(ENG.gkRoleNext||0)){ const prev=ENG.gkRole; ENG.gkRole=(S.place==='public')?'drone':(Math.random()<BL.breathP?'breath':'drone'); ENG.gkRoleNext=now+60*(H.bedSwapMin[0]+Math.random()*(H.bedSwapMin[1]-H.bedSwapMin[0])); if(prev && prev!==ENG.gkRole) ENG.log.push([Date.now(), '국악기 바닥', ENG.gkRole==='breath'?'숨 스웰로':'드론으로']); }
-  ['drone','pad','swell','gugak'].forEach(function(cat){ const vkey=(cat==='gugak')?('gugak_'+ENG.gkRole):cat; ['gugak_breath','gugak_drone'].forEach(function(k){ if(cat==='gugak' && k!==vkey && ENG.bedV[k]) ENG.bedV[k].forEach(function(B){ B.to(0,3); B.tick(); }); });
-    const vs=ENG.bedV[vkey]=ENG.bedV[vkey]||[]; const swbK=(cat==='swell' && ENG.swbOn)?RULES.harmony.swbUnder:1; if(!bedHas(cat)){ vs.forEach(function(B){ B.to(0,1); B.tick(); }); return; }
-    const scn=bedScene(S, cat); const P=ENG.files.swn[scn||cat]; const okT=function(n){ const T=H.bedTone[n]; return !(T && T.third4 && (progOn || sc.indexOf(4)<0)); }; let names=Object.keys(P).filter(okT); if(!names.length) names=Object.keys(P);
-    const pref=(!scn&&S.bedPref&&S.bedPref[cat]&&names.indexOf(S.bedPref[cat])>=0)?S.bedPref[cat]:null; if(pref && ENG.bedP[cat]!==pref){ ENG.bedP[cat]=pref; ENG.bedSwap[cat]=now+3600; ENG.log.push([Date.now(), '숨웨이브', cat+' '+pref]); }
+  ['drone','pad','swell','gugak'].forEach(function(cat){ const vkey=(cat==='gugak')?('gugak_'+ENG.gkRole):cat; ['gugak_breath','gugak_drone'].forEach(function(k){ if(cat==='gugak' && k!==vkey && ENG.bedV[k]) ENG.bedV[k].forEach(function(B){ B.to(0,H.gkFadeIn/3); B.tick(); }); });
+    const vs=ENG.bedV[vkey]=ENG.bedV[vkey]||[]; const swbK=(cat==='swell' && ENG.swbOn)?RULES.harmony.swbUnder:1; if(cat==='gugak'?!gkHas:!bedHas(cat)){ vs.forEach(function(B){ B.to(0,cat==='gugak'?H.gkFadeIn/3:1); B.tick(); }); return; }
+    const scn=bedScene(S, cat); const P=(cat==='gugak')?GKP:ENG.files.swn[scn||cat]; const okT=function(n){ const T=H.bedTone[n]; return !(T && T.third4 && (progOn || sc.indexOf(4)<0)); }; let names=Object.keys(P).filter(okT); if(!names.length) names=Object.keys(P);
+    if(!scn && cat!=='gugak'){ if(gkHas){ const ng=names.filter(function(n){ return !bedGugak(n); }); if(ng.length) names=ng; } const pl=PB[cat]; if(pl){ const np=names.filter(function(n){ return pl.indexOf(n)>=0; }); if(np.length) names=np; } }
+    const pref=(!scn&&cat!=='gugak'&&S.bedPref&&S.bedPref[cat]&&P[S.bedPref[cat]]&&okT(S.bedPref[cat]))?S.bedPref[cat]:null; if(pref && ENG.bedP[cat]!==pref){ ENG.bedP[cat]=pref; ENG.bedSwap[cat]=now+3600; ENG.log.push([Date.now(), '숨웨이브', cat+' '+pref]); }
     if(!pref && (!ENG.bedP[cat] || names.indexOf(ENG.bedP[cat])<0 || now>ENG.bedSwap[cat])){ let nx=names[Math.floor(Math.random()*names.length)]; if(names.length>1) while(nx===ENG.bedP[cat]) nx=names[Math.floor(Math.random()*names.length)]; if(ENG.bedP[cat]) ENG.log.push([Date.now(), '숨웨이브', (scn||cat)+' '+nx]); ENG.bedP[cat]=nx; ENG.bedSwap[cat]=now+60*(H.bedSwapMin[0]+Math.random()*(H.bedSwapMin[1]-H.bedSwapMin[0])); }
     if(names.indexOf(ENG.bedP[cat])<0){ ENG.bedP[cat]=names[0]; ENG.bedSwap[cat]=now+60*H.bedSwapMin[0]; }
-    const list=P[ENG.bedP[cat]]; const V=H.voice[cat], TN=H.bedTone[ENG.bedP[cat]]; let offs=chordOffs(cat, deg, quart); if(TN && TN.single) offs=[offs[0]]; let base=V.lo; while(((base-key)%12+12)%12!==0) base++;
+    const list=P[ENG.bedP[cat]]; const V=H.voice[cat], TN=H.bedTone[ENG.bedP[cat]]; let offs=chordOffs(cat, deg, quart); if(TN && TN.single) offs=[offs[0]]; let base=(cat==='gugak'&&PB.gkLo)?PB.gkLo:V.lo; while(((base-key)%12+12)%12!==0) base++;
     const share=!gkHas?1:((cat==='gugak'||bedGugak(ENG.bedP[cat]))?Math.sqrt(Math.max(0,1-p)):Math.sqrt(p)); const rel=(cat==='gugak')?R.gugak:R[cat];
     const lvl=share*swbK*(swOn?Math.pow(10,rel/20):0)/Math.sqrt(offs.length);
     const mn=Math.min.apply(null, list.map(function(x){ return x.m; })), mx=Math.max.apply(null, list.map(function(x){ return x.m; }));
     const chordOnly=ENG.chordAt && now-ENG.chordAt<2 && ENG.harm && now-ENG.harm.at>H.chordXf+2;
     offs.forEach(function(d, i){ let m=base+d; while(m>mx+1) m-=12; while(m<mn-1) m+=12; let best=list[0]; list.forEach(function(x){ if(Math.abs(x.m-m)<Math.abs(best.m-m)) best=x; }); const rate=Math.pow(2,(m-best.m-((best.e&&best.e.cents)||0)/100)/12);
       let B=vs[i]; if(!B){ B=vs[i]=new StreamBed(ENG.ctx, (cat==='swell'||vkey==='gugak_breath')?ENG.N.breath:ENG.N.sw, 8, function(prev){ return prev; }); }
-      const w=bedWrap(best.e, rate); const fin=(TN&&TN.fadeIn)||0, f0=B.entry?(chordOnly && B.entry.src && bedPatchOf(B.entry.name)===ENG.bedP[cat]?H.chordXf:Math.max(xf, H.bedXfade)):3; if(lvl>0.0005) B.set(w, fin?Math.max(f0,fin):f0); B.to(lvl, fin?fin/3:1.5); B.tick(); });
+      const w=bedWrap(best.e, rate); const fin=(TN&&TN.fadeIn)||((cat==='gugak'||bedGugak(ENG.bedP[cat]))?H.gkFadeIn:0), f0=B.entry?(chordOnly && B.entry.src && bedPatchOf(B.entry.name)===ENG.bedP[cat]?H.chordXf:Math.max(xf, H.bedXfade)):3; if(lvl>0.0005) B.set(w, fin?Math.max(f0,fin):f0); if(fin && lvl>0.0005 && !B.riseUntil && B.g.gain.value<lvl*0.3) B.rise(lvl, fin); else B.to(lvl, fin?fin/3:1.5); B.tick(); });
     for(let i=offs.length;i<vs.length;i++){ vs[i].to(0,2); vs[i].tick(); } }); }

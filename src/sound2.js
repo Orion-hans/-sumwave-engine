@@ -41,7 +41,10 @@ StreamBed.prototype.play=function(e, xf, randomStart){ const self=this, C=this.c
   const o=this.cur>=0?this.v[this.cur]:null; if(o && o!==v){ epRamp(o.g.gain, 0, now, xf, false); o.stopAt=now+xf+0.3; }
   this.cur=i; this.entry=e; this.xfAt=now; this.paused=false; this.started=(this.started||0)+1; };
 StreamBed.prototype.set=function(e, xf){ if(!e || this.entry===e) return; this.play(e, xf==null?this.xf:xf, !this.entry); };
-StreamBed.prototype.to=function(v, tau){ this.target=v; const now=this.ctx.currentTime; this.g.gain.cancelScheduledValues(now); this.g.gain.setTargetAtTime(v, now, Math.max(0.05, tau)); };
+StreamBed.prototype.to=function(v, tau){ const now=this.ctx.currentTime; if(this.riseUntil && now<this.riseUntil && v>0.0005){ this.target=v; return; } this.riseUntil=0; this.target=v; this.g.gain.cancelScheduledValues(now); this.g.gain.setTargetAtTime(v, now, Math.max(0.05, tau)); };
+/* 아주 천천히 들어오기: 지금 크기에서 v 까지 sec 초 동안 올림 코사인(처음과 끝이 평평). 그동안 to() 의 같은 쪽 요청은 기다림 */
+StreamBed.prototype.rise=function(v, sec){ const now=this.ctx.currentTime, p=this.g.gain; try{ if(p.cancelAndHoldAtTime) p.cancelAndHoldAtTime(now); else p.cancelScheduledValues(now); }catch(err){} const from=Math.min(p.value, v), N=128, c=new Float32Array(N); for(let i=0;i<N;i++){ const u=i/(N-1); c[i]=from+(v-from)*(0.5-0.5*Math.cos(Math.PI*u)); }
+  try{ p.setValueCurveAtTime(c, now+0.002, sec); }catch(err){ try{ p.cancelScheduledValues(0); p.setValueAtTime(from, now); p.linearRampToValueAtTime(v, now+sec); }catch(e2){} } this.target=v; this.riseUntil=now+sec+0.05; };
 StreamBed.prototype.tick=function(){ if(this.cur<0) return; const now=this.ctx.currentTime; const self=this;
   this.v.forEach(function(x, i){ if(i!==self.cur && x.stopAt && now>x.stopAt){ x.el.pause(); x.stopAt=0; } });
   const v=this.v[this.cur], el=v.el;

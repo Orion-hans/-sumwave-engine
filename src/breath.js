@@ -18,10 +18,10 @@ RULES.breaths={
   in42:{ko:'들숨 중심 4:2', i:4, h1:0, o:2, h2:0, tech:'nose'},
   in32:{ko:'빠른 들숨 3:2', i:3, h1:0, o:2, h2:0, tech:'nose'}};
 /* 숨 스웰 세기: 호흡 앰비언트 AMB5_SWELL 그대로(CC11 바닥, 꼭대기, 곡선 지수). 소리 크기는 (값/꼭대기)^2 */
-RULES.swell={ off:{ko:'끔', lo:96, hi:96, ex:1}, soft:{ko:'약하게', lo:36, hi:88, ex:1.2}, normal:{ko:'보통', lo:14, hi:100, ex:1.35}, strong:{ko:'과하게', lo:4, hi:115, ex:1.5, floorDb:-18},
-  space:{public:'soft', refresh:'strong', room:'strong', lobby:'normal'},
+RULES.swell={ off:{ko:'끔', lo:96, hi:96, ex:1}, soft:{ko:'약하게', lo:36, hi:88, ex:1.2}, normal:{ko:'보통', lo:14, hi:100, ex:1.35, floorDb:-16}, strong:{ko:'과하게', lo:4, hi:115, ex:1.5, floorDb:-18},
+  space:{public:'soft', refresh:'normal', room:'strong', lobby:'normal'},
   filt:{lo:700, hi:7000, why:'앰비언트 움직임 층이 켜져 있으면 숨웨이브 바닥의 고음이 숨을 따라 열리고 닫힘(들숨 7000 Hz, 날숨 끝 700 Hz). 멈춤에서는 그 자리에 머묾'},
-  why:'숨 스웰은 들숨에 부풀고 들숨 뒤 멈춤에서 꼭대기에 머물고, 날숨에 가라앉고 날숨 뒤 멈춤에서 바닥에 머묾. 리프레시룸과 릴렉스룸은 과하게(바닥은 꼭대기보다 18 dB 아래에서 멈춰 스웰 줄이 끊기지 않음), 로비 보통, 공용공간 약하게' };
+  why:'숨 스웰은 들숨에 부풀고 들숨 뒤 멈춤에서 꼭대기에 머물고, 날숨에 가라앉고 날숨 뒤 멈춤에서 바닥에 머묾. 릴렉스룸은 과하게(바닥은 꼭대기보다 18 dB 아래에서 멈춰 스웰 줄이 끊기지 않음), 리프레시룸과 로비 보통(2026-12-04 리프레시룸은 깨어 있는 쪽으로 낮춤. 보통 바닥은 그대로면 꼭대기보다 34 dB 아래까지 내려가 숨줄이 끊겨 들려서 16 dB 아래에서 멈춤, 약하게는 원래 15.5 dB 아래), 공용공간 약하게' };
 /* 통로마다 숨의 결: 우짜이는 숨소리(걸러 낸 잡음)가 숨을 따라, 허밍은 날숨에 생황 스웰, 입술은 높은 구름 스웰 */
 RULES.breathTech={ nose:{ko:'코', swell:null}, mouth:{ko:'입', swell:null}, lips:{ko:'입술', swell:'구름높이'}, ujjayi:{ko:'목 숨소리', swell:null, air:-16}, hum:{ko:'허밍', swell:'생황'} };
 /* 릴렉스룸 여덟 조합: 호흡 앰비언트 AMB5_CATS 와 소리 묶음 AMB5_PAL */

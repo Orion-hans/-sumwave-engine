@@ -18,6 +18,7 @@ function refreshState(S, inp, W, L, G, date, min, lay){ const R=RULES.refresh; c
   S.dba=RULES.level.mask.normal; S.natMul=1; S.ambMul=1; S.natOn=!!lay.nature; S.mask=null;
   S.pool=natPool(inp.weather, S.light, !!G.summer); S.bedKey=S.hourKey+'|'+inp.weather;
   brCombo(S, (inp.breathKey&&RULES.comboBreath[inp.breathKey])?inp.breathKey:'ReleaseB', lay, inp.swell||RULES.swell.space.refresh);
+  if(S.bedPref) S.bedPref={swell:S.bedPref.swell};   /* 리프레시룸 패드와 드론은 자리 묶음(RULES.harmony.placeBed.refresh)에서, 상태 여덟 표는 릴렉스룸 몫 */
   S.swBus=R.swBus; S.swOn=!!lay.sumwave; S.gk=null;
   S.hpOn=!!lay.handpan; S.hpDb=R.handpanDb;
   S.density=lay.signal?R.sigPerMin*W.sigMul:0; S.sigOn=S.density>0;
