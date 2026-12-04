@@ -1033,7 +1033,11 @@ function sliceSheet(ctx, buf, inst){ const C=RULES.melody.note[inst]; const L=sh
   const thr=pk*Math.pow(10,-46/20); let i0=0; while(i0<n && Math.abs(d0[i0])<thr) i0++; const t0=Math.max(0, i0/sr-0.01); const need=t0+L.length*C.slot-1.5; if(buf.duration<need) return {err:'음판 길이가 모자람 (칸 '+L.length+'개 x '+C.slot+'초, 필요 '+Math.ceil(need)+'초, 파일 '+Math.floor(buf.duration)+'초)'};
   const out=L.map(function(x, k){ const a=Math.floor((t0+k*C.slot)*sr), len=Math.min(n-a, Math.floor((C.slot-0.08)*sr)); const och=ENG.lite?1:Math.min(2,ch); let len2=len; { let lk=0; for(let c=0;c<och;c++){ const s=buf.getChannelData(c); let q=0; for(let i=a;i<a+len;i++){ const v=Math.abs(s[i]); if(v>q) q=v; } const th=q*Math.pow(10,RULES.melody.tailDb/20); for(let i=a+len-1;i>a;i--){ if(Math.abs(s[i])>th){ if(i-a>lk) lk=i-a; break; } } } len2=Math.min(len, lk+Math.floor(0.08*sr)); }   /* 조용한 꼬리는 버림(메모리) */
     const b=ctx.createBuffer(och, Math.max(1,len2), sr); if(och===1 && ch>1){ const t=b.getChannelData(0); for(let c=0;c<ch;c++){ const s=buf.getChannelData(c).subarray(a, a+len2); for(let i=0;i<s.length;i++) t[i]+=s[i]/ch; } fadeEnds(t, sr, 0.002, 0.06); } else for(let c=0;c<och;c++){ const t=b.getChannelData(c); t.set(buf.getChannelData(c).subarray(a, a+len2)); fadeEnds(t, sr, 0.002, 0.06); } return {m:x.m, layer:x.layer, buf:b}; });
-  return {notes:normNotes(out), t0:t0, n:L.length}; }
+  const NN=normNotes(out); if(C.leg) legLevel(NN, C); return {notes:NN, t0:t0, n:L.length}; }
+/* 이어 부르는 악기는 음마다 녹음 크기가 7dB까지 달라 음이 바뀔 때 툭 튐. 몸통(att부터 1.5초) 크기를 음높이 따라 그은 곧은 선에 맞춤(음역 따라 크기가 변하는 자연스러운 흐름은 남김) */
+function legLevel(list, C){ const a=C.att||0.1; const pts=list.map(function(n){ const sr=n.buf.sampleRate, d=n.buf.getChannelData(0); const A=Math.min(d.length-1, Math.floor(a*sr)), B=Math.min(d.length, A+Math.floor(1.5*sr)); let s=0; for(let c=0;c<n.buf.numberOfChannels;c++){ const x=n.buf.getChannelData(c); for(let i=A;i<B;i++) s+=x[i]*x[i]; } return 10*Math.log10(s/Math.max(1,(B-A)*n.buf.numberOfChannels)+1e-12); });
+  const N=list.length, mx=list.reduce(function(t,n){ return t+n.m; },0)/N, my=pts.reduce(function(t,y){ return t+y; },0)/N; let sxy=0, sxx=0; list.forEach(function(n,i){ sxy+=(n.m-mx)*(pts[i]-my); sxx+=(n.m-mx)*(n.m-mx); }); const k=sxx>0?sxy/sxx:0;
+  list.forEach(function(n,i){ const fit=my+k*(n.m-mx); const dd=Math.max(-8, Math.min(8, fit-pts[i])); n.lv=Math.pow(10, dd/20); }); }
 /* 긴 구절판 파일을 조용한 틈에서 구절로 나눔 */
 function splitPhrases(ctx, buf, name){ const sr=buf.sampleRate, n=buf.length, ch=buf.numberOfChannels, W=Math.floor(0.05*sr); const env=[]; let pk=0; for(let i=0;i<n;i+=W){ let s=0; for(let c=0;c<ch;c++){ const d=buf.getChannelData(c); for(let j=i;j<Math.min(n,i+W);j++) s+=d[j]*d[j]; } const r=Math.sqrt(s/(W*ch)); env.push(r); if(r>pk) pk=r; }
   const thr=pk*Math.pow(10,-50/20); const segs=[]; let a=-1, q=0; for(let k=0;k<=env.length;k++){ const on=(k<env.length)&&env[k]>=thr; if(on){ if(a<0) a=k; q=0; } else if(a>=0){ q++; if(q>=24 || k===env.length){ segs.push([a, k-q+1]); a=-1; q=0; } } }
@@ -1145,8 +1149,8 @@ function R2(){ return Math.random(); }
 /* 이어 부르는 악기(첼로 샤쿠하치 향피리 아쟁): 숨 하나가 한 줄. 줄 안의 음은 살짝 겹쳐 이어 부르고(다음 음은 머리를 건너뛴 몸통에서), 줄은 숨처럼 부풀었다 잦아듦.
    1.3초 넘는 음은 곧은 소리로 들어가 0.45초 뒤부터 떠는 소리(실제 녹음 비브라토, 농음)로 넘어감. 표본보다 긴 음은 같은 음 몸통을 0.4초 겹쳐 이어 붙임.
    추성(bup) 아래 음에서 밀어 올림, 퇴성(bdown) 끝에서 꺾어 내림, 앞꾸밈(gup) 위 음에서 내려 앉음 */
-RULES.legato={ xf:{'첼로':0.12,'아쟁':0.12,'샤쿠하치':0.08,'향피리':0.08}, breathGap:{'첼로':0.3,'아쟁':0.35,'샤쿠하치':0.8,'향피리':0.7}, vibAfter:1.3, vibAt:0.45, vibXf:0.6, joinXf:0.4, joinOff:0.6,
-  why:'숨 하나에 한 줄로 이어 부름(관악기는 숨 쉴 틈 0.7~0.8초, 현은 활 뗄 틈 0.3초). 음 사이 겹침 0.08~0.12초, 다음 음은 머리(0.1~0.14초)를 건너뜀. 긴 음은 0.45초 곧게 그 뒤 떠는 소리. 줄 크기는 음 세기를 0.3초 시간상수로 따라가 부풀고 잦아듦' };
+RULES.legato={ swell:{'첼로':{dip:-3, back:0.12}}, xf:{'첼로':0.24,'아쟁':0.12,'샤쿠하치':0.08,'향피리':0.08}, breathGap:{'첼로':0.3,'아쟁':0.35,'샤쿠하치':0.8,'향피리':0.7}, vibAfter:1.3, vibAt:0.45, vibXf:0.6, joinXf:0.4, joinOff:0.6,
+  why:'숨 하나에 한 줄로 이어 부름(관악기는 숨 쉴 틈 0.7~0.8초, 현은 활 뗄 틈 0.3초). 음 사이 겹침 0.08~0.12초(첼로는 0.24초로 늘리고 바뀌는 자리에서 줄 크기를 3dB 내렸다 0.12초 시간상수로 되살림. 형이 음 바뀔 때 어택이 급작스럽다 해서), 다음 음은 머리(0.1~0.14초)를 건너뜀. 긴 음은 0.45초 곧게 그 뒤 떠는 소리. 줄 크기는 음 세기를 0.3초 시간상수로 따라가 부풀고 잦아듦' };
 function legBest(inst, m, layer){ const set=noteSet(inst); if(!set) return null; let best=null, bd=99; set.forEach(function(n){ if(layer!=null && n.layer!==layer) return; const d=Math.abs(n.m-m); if(d<bd){ bd=d; best=n; } }); if(!best && layer!=null) return legBest(inst, m, null); return best; }
 function playLegato(inst, st, when, out, gainDb){ const P=genBreathPhrase(inst, st, when); const lines={}; P.ev.forEach(function(e){ if(e.orn) return; const k=(e.br==null)?0:e.br; (lines[k]=lines[k]||[]).push(e); });
   const LG=RULES.legato, GAP=LG.breathGap[inst]||0.5; const L2=Object.keys(lines).sort(function(a,b){ return a-b; }).map(function(k){ const B=P.brs[+k]||P.brs[P.brs.length-1]; const L=lines[k].sort(function(a,b){ return a.t-b.t; }); return {ev:L, end:Math.max(B.t0+B.C-GAP, L[L.length-1].t+0.9)}; });
@@ -1158,7 +1162,7 @@ function legRender(inst, lines, when, out, gainDb){ const C=RULES.melody.note[in
   lines.forEach(function(LN, k){ const L=LN.ev; if(!L.length) return;
     const t0=Math.max(when, L[0].t); const tEnd=LN.end;
     const G=ctx.createGain(); G.connect(out); const g0=lvOf(L[0].v); G.gain.setValueAtTime(g0*0.55, t0); G.gain.setTargetAtTime(g0, t0, 0.25);
-    L.forEach(function(e, i){ const nx=L[i+1]; const ts=Math.max(when, e.t); const te=nx?Math.max(ts+0.12, nx.t):tEnd; if(i>0) G.gain.setTargetAtTime(lvOf(e.v), ts-0.05, 0.3);
+    L.forEach(function(e, i){ const nx=L[i+1]; const ts=Math.max(when, e.t); const te=nx?Math.max(ts+0.12, nx.t):tEnd; if(i>0){ const SW=LG.swell&&LG.swell[inst]; if(SW){ G.gain.setTargetAtTime(lvOf(e.v)*Math.pow(10,SW.dip/20), ts-XF*0.5, 0.04); G.gain.setTargetAtTime(lvOf(e.v), ts+XF*0.3, SW.back); } else G.gain.setTargetAtTime(lvOf(e.v), ts-0.05, 0.3); }
       const r0=Math.pow(2, (ENG.cents||0)/1200); const segs=[]; const first=(i===0), xin=first?0.006:XF, xout=nx?XF:REL;
       const a=first?ts:ts-XF*0.5, b=nx?te+XF*0.5:te; const useVib=hasVib && (b-a)>=LG.vibAfter;
       if(useVib){ segs.push({layer:0, a:a, b:ts+LG.vibAt+LG.vibXf, off:first?0:ATT, xin:xin, xout:LG.vibXf}); let ca=ts+LG.vibAt, off=ATT+LG.vibAt, cx=LG.vibXf; while(ca<b-0.05){ const cb=Math.min(b, ca+HOLD-off); segs.push({layer:1, a:ca, b:cb, off:off, xin:cx, xout:(cb>=b-1e-3)?xout:LG.joinXf}); if(cb>=b-1e-3) break; ca=cb-LG.joinXf; off=(C.joinOff||LG.joinOff); cx=LG.joinXf; } }
@@ -1167,7 +1171,7 @@ function legRender(inst, lines, when, out, gainDb){ const C=RULES.melody.note[in
       const ART=(C.noArt && C.noArt.indexOf(e.art)>=0)?'':e.art; let bend=null; if(ART==='bup'){ const lo=stepOf(e.m,-1); bend=[[ts,lo-e.m],[ts+0.14,lo-e.m],[ts+0.42,0]]; } else if(ART==='gup'){ const up=stepOf(e.m,1); bend=[[ts,up-e.m],[ts+0.09,up-e.m],[ts+0.17,0]]; } else if(ART==='bdown' && !nx){ const lo=stepOf(e.m,-1); const h=Math.max(ts+0.6, te-0.55); bend=[[ts,0],[h,0],[Math.min(te+0.2, h+0.45),lo-e.m]]; }
       segs.forEach(function(sg){ const best=legBest(inst, e.m, sg.layer); if(!best) return; const s=ctx.createBufferSource(); s.buffer=best.buf; const rr=r0*Math.pow(2,(e.m-best.m)/12); s.playbackRate.setValueAtTime(rr, sg.a);
         if(bend) bend.forEach(function(p){ if(p[0]>=sg.a-0.01) s.playbackRate.linearRampToValueAtTime(rr*Math.pow(2,p[1]/12), Math.max(sg.a+0.001,p[0])); else if(p[0]<sg.a) s.playbackRate.setValueAtTime(rr*Math.pow(2,p[1]/12), sg.a); });
-        const g=ctx.createGain(), lv=Math.pow(10,gainDb/20)*best.g, len=Math.max(0.05, sg.b-sg.a); g.gain.value=0; const N=24, up=new Float32Array(N), dn=new Float32Array(N); for(let q=0;q<N;q++){ const u=q/(N-1); up[q]=lv*Math.sin(0.5*Math.PI*u); dn[q]=lv*Math.cos(0.5*Math.PI*u); }
+        const g=ctx.createGain(), lv=Math.pow(10,gainDb/20)*best.g*(best.lv||1), len=Math.max(0.05, sg.b-sg.a); g.gain.value=0; const N=24, up=new Float32Array(N), dn=new Float32Array(N); for(let q=0;q<N;q++){ const u=q/(N-1); up[q]=lv*Math.sin(0.5*Math.PI*u); dn[q]=lv*Math.cos(0.5*Math.PI*u); }
         const xi=Math.min(sg.xin, len*0.5), xo=Math.min(sg.xout, Math.max(0.03, sg.b-sg.a-xi)); try{ g.gain.setValueCurveAtTime(up, sg.a, Math.max(0.005,xi)); g.gain.setValueAtTime(lv, sg.a+Math.max(0.005,xi)+0.001); g.gain.setValueCurveAtTime(dn, Math.max(sg.a+xi+0.002, sg.b-xo), xo); }catch(err){ try{ g.gain.cancelScheduledValues(0); g.gain.setValueAtTime(0, sg.a); g.gain.linearRampToValueAtTime(lv, sg.a+Math.max(0.005,xi)); g.gain.setValueAtTime(lv, Math.max(sg.a+xi+0.002, sg.b-xo)); g.gain.linearRampToValueAtTime(0, sg.b+0.001); }catch(e2){} }
         s.connect(g); g.connect(G); const off=Math.min(sg.off, Math.max(0, best.buf.duration-len-0.05)); s.start(sg.a, off); s.stop(sg.b+0.05); nCount++; });
       ENG.noteLog=(ENG.noteLog||[]); ENG.noteLog.push({inst:inst, m:e.m, t:ts, d:te-ts, vib:useVib, art:e.art||'', line:k+(ENG.legLine=(ENG.legLine||0)+0)}); if(ENG.noteLog.length>400) ENG.noteLog.splice(0,200); });
@@ -1263,7 +1267,8 @@ RULES.idiom={
     '첼로':{lo:45, hi:72, v:[60,84]}, '고토':{lo:57, hi:79, v:[50,72]},
     '가야금':{lo:55, hi:79, v:[50,72]}, '양금':{lo:60, hi:79, v:[44,62]}, '거문고':{lo:40, hi:64, v:[56,80]}, '편경':{lo:72, hi:84, v:[50,70]}},
   /* 2026-12-04 16:36 형 "고토는 괜찮은데 너무 음이 몰려. 아시아 계열은 좀 여백이 있어야해", "나일론 기타 장식음이 너무 이상해. 그런건 빼자" */
-  space:{'고토':{keep:0.45, bpm:0.8, rest:8}, '가야금':{keep:0.65, bpm:0.9, rest:5}, '거문고':{keep:0.65, bpm:0.9, rest:5}, '양금':{keep:0.65, bpm:0.9, rest:5}, why:'아시아 악기는 가락 음 가운데 센박 아닌 짧은 음(1박 아래)을 keep 몫만 남기고, 빠르기를 bpm 배로 늦추고, 구절 뒤 rest 초 더 쉼'},
+  space:{'고토':{keep:0.6, bpm:0.9, rest:4, ma:[0.5,1.3], maEnd:[1.2,2.4], rush:0.6, hes:[0.15,0.4], run:0.35, runSp:0.17}, '가야금':{keep:0.75, bpm:0.95, rest:3, ma:[0.4,1.0], maEnd:[1,2], rush:0.65, hes:[0.1,0.3], run:0.3, runSp:0.15}, '거문고':{keep:0.75, bpm:0.95, rest:3, ma:[0.5,1.2], maEnd:[1.2,2.2], rush:0.65, hes:[0.15,0.35], run:0.25, runSp:0.2}, '양금':{keep:0.75, bpm:0.95, rest:3, ma:[0.4,1.0], maEnd:[1,2], rush:0.65, hes:[0.1,0.3], run:0.3, runSp:0.14},
+    why:'아시아 악기는 고르게 덜어 내기만 하면 맥이 풀림(형: 고토가 음악적인 느낌이 덜하고 간격에 텐션이 있었으면). 그래서 사이(間)를 고르지 않게 둠. 센박이나 긴 음 뒤에 ma 박만큼 멈추고(구절 끝은 maEnd 박), 그 뒤 센박으로 들어가는 짧은 음들은 rush 배로 몰아 달려 들어가고, 센박 바로 앞에서 hes 박 머뭇거림. 몰아 가는 음은 여리게 시작해 센박에서 세게. 센박 아닌 짧은 음은 keep 몫만 남기고 빠르기는 bpm 배, 구절 뒤 rest 초 더 쉼. 긴 사이 뒤에 오는 센박은 run 확률로 runSp 초 안팎(앞 음일수록 조금 넓게, 달려 들어가듯) 간격의 두세 음이 위나 아래에서 한 칸씩 몰아 달려 들어감(여리게 시작해 센박에서 세게)'},
   noOrn:['나일론기타'],
   rel:{'피아노':0.7, '일렉피아노':0.5, '비브라폰':1.2},
   maxSec:75,
@@ -1362,12 +1367,20 @@ function playIdiom(inst, st, when, out, gainDb, S){ const I=RULES.idiom, D=I.sty
       else if(accT==='finger'){ const h3=CT.filter(function(x){ return x>=52; }).slice(0,3); [CT[0]].concat(h3).concat(h3.slice(0,2).reverse()).concat([CT[2]||CT[1]]).forEach(function(mm,j){ if(mm) acc.push({b:B4+j*0.5, d:j===0?1.8:0.9, m:mm, v:j===0?36:30}); }); }
       else if(accT==='roll' && bb*4===barB){ [CT[0]+12,CT[1]+12,CT[2]+12].forEach(function(mm,j){ if(mm>=IR.lo-12) acc.push({b:B4+j*0.3, d:2.5, m:mm, v:34-j*3}); }); } }
     barB+=pb*4; }
-  const lenS=barB*beat; const out2=[];
+  let barW=barB; if(SP && SP.ma){ /* 사이(間): 박 자리를 고르지 않게 다시 놓음 */ const U=function(a){ return a[0]+(a[1]-a[0])*r(); }; const M=notes.filter(function(n){ return !n.orn; }).sort(function(a,z){ return a.b-z.b; }); const K2=[];
+    const pick=function(i){ const n=M[i]; if(!n || n.strong || n.end || n.d>=1) return false; for(let j=i+1;j<M.length && M[j].b-n.b<=2;j++){ if(M[j].strong||M[j].end) return true; if(M[j].d>=1) return false; } return false; };
+    if(M.length){ let nb=M[0].b; K2.push([M[0].b, nb]); for(let i=1;i<M.length;i++){ const p=M[i-1], c=M[i], dl=c.b-p.b; let f=1, add=0; if(p.end) add=U(SP.maEnd); else if(p.strong||p.d>=1.5) add=U(SP.ma)*(pick(i)?1:0.5); if(pick(i-1)){ f=SP.rush; p.v=Math.max(20,p.v-5); } if((c.strong||c.end) && pick(i-1)){ add+=U(SP.hes); c.v=Math.min(110,c.v+5); } nb+=dl*f+add; K2.push([c.b, nb]); }
+      const W=function(b){ if(b<=K2[0][0]) return b; for(let i=1;i<K2.length;i++){ if(b<=K2[i][0]){ const a=K2[i-1], z=K2[i]; return a[1]+(b-a[0])*(z[0]>a[0]?(z[1]-a[1])/(z[0]-a[0]):1); } } const l=K2[K2.length-1]; return l[1]+(b-l[0]); };
+      notes.forEach(function(n){ if(n.orn){ let ref=null; M.forEach(function(q){ if(q.b>=n.b-1e-6 && (ref===null||q.b<ref)) ref=q.b; }); n.ref=(ref===null?n.b:ref); } }); notes.forEach(function(n){ if(n.orn){ n.b=W(n.ref)-(n.ref-n.b); return; } const e=W(n.b+n.d); n.b=W(n.b); n.d=Math.max(0.15, e-n.b); }); acc.forEach(function(n){ n.b=W(n.b); }); barW=W(barB);
+      /* 긴 사이 뒤 센박은 짧게 몰아 달려 들어가는 두세 음(위나 아래에서 한 칸씩)으로 맞이함 */ if(SP.run){ const sp=SP.runSp/beat; const add=[]; for(let i=1;i<M.length;i++){ const p=M[i-1], c=M[i]; if(!(c.strong||c.end||c.d>=1.5)) continue; const gap=c.b-(p.b); const k=(r()<0.6)?2:3; if(gap<(k+2)*sp+0.8 || r()>SP.run) continue; const ci=idx(c.m), dir=(r()<0.5)?-1:1;
+        for(let q=k;q>=1;q--){ const mm=Sx[Math.max(lo, Math.min(hi, ci+dir*q))]; if(mm===c.m) continue; const tq=q*sp*(1+0.12*(q-1)); add.push({b:c.b-tq, d:Math.max(0.15, tq), m:mm, v:Math.max(20, c.v-6-3*q), run:true}); } }
+        add.forEach(function(n){ notes.push(n); }); notes.sort(function(a,z){ return a.b-z.b; }); } } }
+  const lenS=barW*beat; const out2=[];
   if(C && C.leg){ /* 이어 부르는 악기: 쉼(0.25박 넘게)이나 9초 넘는 줄에서 숨 */ const N=notes.filter(function(n){ return !n.orn; }).sort(function(a,z){ return a.b-z.b; }); const lines=[]; let cur=null; const LG=RULES.legato, GAP=LG.breathGap[inst]||0.5;
     N.forEach(function(n, k){ const t=when+n.b*beat; if(!cur || t-(cur.lastEnd)>0.25*beat || t-cur.t0>9){ if(cur){ cur.end=Math.max(cur.ev[cur.ev.length-1].t+0.4, Math.min(cur.lastEnd, t-GAP)); lines.push(cur); } cur={ev:[], t0:t, lastEnd:t}; } cur.ev.push({t:t, m:n.m, v:n.v/110, art:(n.end && r()<0.25)?'bdown':(n.strong && n.d*beat>0.8 && r()<0.15)?'bup':''}); cur.lastEnd=t+n.d*beat; });
     if(cur){ cur.end=cur.lastEnd; lines.push(cur); } legRender(inst, lines, when, out, gainDb); }
   else { const rel=I.rel[inst]; const NR=noteRange(inst); notes.concat(acc.map(function(a){ a.acc=true; return a; })).filter(function(n){ return n.m>=NR.lo-2 && n.m<=NR.hi+2; }).forEach(function(n){ const t=Math.max(when, when+n.b*beat); playNote(inst, n.m, n.v/110, t, out, gainDb+(n.acc?-3:0), rel?Math.max(0.12, n.d*beat):0, rel); }); }
-  ENG.lastPhrase={inst:inst, id:st.id, ko:D.ko, bpm:Math.round(st.bpm*(SP?SP.bpm:1)), form:form.slice(0, Math.round(barB/(pb*4))).join(' '), when:when, n:notes.length, acc:accT, slot:st.slot};
+  ENG.lastPhrase={inst:inst, id:st.id, ko:D.ko, bpm:Math.round(st.bpm*(SP?SP.bpm:1)), form:form.slice(0, Math.round(barB/(pb*4))).join(' '), when:when, n:notes.length, acc:accT, slot:st.slot, ioi:notes.filter(function(n){ return !n.orn; }).map(function(n){ return n.b*beat; }).sort(function(a,z){ return a-z; }).map(function(t,i,A){ return i?t-A[i-1]:null; }).slice(1)};
   return lenS+1.5+(SP?SP.rest:0); }
 
 /* 로비: 지어 트는 음악. 화성 진행 위에 패드, 현, 베이스, 멜로디, 하프 펼침을 구간마다 쌓고 덜어 냄. 자연음과 숨웨이브는 아래에 넓게 */
@@ -1689,7 +1702,7 @@ function lgTick(S, now, on){ const G=RULES.lobbyGen; const L=ENG.lg||(ENG.lg={})
     if(o.roomStart===true && UI.place==='room' && UI.roomStart==null) $('roomGo').click(); if(o.roomStart===false && UI.roomStart!=null) $('roomGo').click();
     if(typeof o.power==='boolean' && o.power!==ENG.on) power(o.power); if(typeof o.admin==='boolean') adminView(o.admin); }
   window.addEventListener('message', function(e){ const d=e.data; if(!d || typeof d!=='object') return; const o=d.sumwave||(d.type==='sumwave'?d.set:null); if(o){ const st=apiSet(o); try{ if(e.source) e.source.postMessage({sumwaveStatus:st}, e.origin==='null'?'*':e.origin); }catch(err){} } });
-  window.Sumwave={ set:apiSet, get:status, on:function(f){ if(typeof f==='function') listeners.push(f); return function(){ const i=listeners.indexOf(f); if(i>=0) listeners.splice(i,1); }; }, rules:RULES, version:'630cbe8a' };
+  window.Sumwave={ set:apiSet, get:status, on:function(f){ if(typeof f==='function') listeners.push(f); return function(){ const i=listeners.indexOf(f); if(i>=0) listeners.splice(i,1); }; }, rules:RULES, version:'61396b50' };
   /* 저절로 틀기(?autostart=1). 키오스크 크롬은 --autoplay-policy=no-user-gesture-required */
   if(params.get('admin')==='1') adminView(true);
   if(params.get('autostart')==='1'){ power(true); const kick=function(){ if(ENG.ctx && ENG.ctx.state==='suspended') ENG.ctx.resume(); [ENG.rbed, ENG.lbed].forEach(function(B){ if(B && B.paused===false && B.cur>=0) B.v[B.cur].el.play().catch(function(){}); }); if(ENG.mbeds) Object.keys(ENG.mbeds).forEach(function(k){ const B=ENG.mbeds[k]; if(B.cur>=0 && !B.paused) B.v[B.cur].el.play().catch(function(){}); }); };

@@ -65,7 +65,8 @@ RULES.idiom={
     '첼로':{lo:45, hi:72, v:[60,84]}, '고토':{lo:57, hi:79, v:[50,72]},
     '가야금':{lo:55, hi:79, v:[50,72]}, '양금':{lo:60, hi:79, v:[44,62]}, '거문고':{lo:40, hi:64, v:[56,80]}, '편경':{lo:72, hi:84, v:[50,70]}},
   /* 2026-12-04 16:36 형 "고토는 괜찮은데 너무 음이 몰려. 아시아 계열은 좀 여백이 있어야해", "나일론 기타 장식음이 너무 이상해. 그런건 빼자" */
-  space:{'고토':{keep:0.45, bpm:0.8, rest:8}, '가야금':{keep:0.65, bpm:0.9, rest:5}, '거문고':{keep:0.65, bpm:0.9, rest:5}, '양금':{keep:0.65, bpm:0.9, rest:5}, why:'아시아 악기는 가락 음 가운데 센박 아닌 짧은 음(1박 아래)을 keep 몫만 남기고, 빠르기를 bpm 배로 늦추고, 구절 뒤 rest 초 더 쉼'},
+  space:{'고토':{keep:0.6, bpm:0.9, rest:4, ma:[0.5,1.3], maEnd:[1.2,2.4], rush:0.6, hes:[0.15,0.4], run:0.35, runSp:0.17}, '가야금':{keep:0.75, bpm:0.95, rest:3, ma:[0.4,1.0], maEnd:[1,2], rush:0.65, hes:[0.1,0.3], run:0.3, runSp:0.15}, '거문고':{keep:0.75, bpm:0.95, rest:3, ma:[0.5,1.2], maEnd:[1.2,2.2], rush:0.65, hes:[0.15,0.35], run:0.25, runSp:0.2}, '양금':{keep:0.75, bpm:0.95, rest:3, ma:[0.4,1.0], maEnd:[1,2], rush:0.65, hes:[0.1,0.3], run:0.3, runSp:0.14},
+    why:'아시아 악기는 고르게 덜어 내기만 하면 맥이 풀림(형: 고토가 음악적인 느낌이 덜하고 간격에 텐션이 있었으면). 그래서 사이(間)를 고르지 않게 둠. 센박이나 긴 음 뒤에 ma 박만큼 멈추고(구절 끝은 maEnd 박), 그 뒤 센박으로 들어가는 짧은 음들은 rush 배로 몰아 달려 들어가고, 센박 바로 앞에서 hes 박 머뭇거림. 몰아 가는 음은 여리게 시작해 센박에서 세게. 센박 아닌 짧은 음은 keep 몫만 남기고 빠르기는 bpm 배, 구절 뒤 rest 초 더 쉼. 긴 사이 뒤에 오는 센박은 run 확률로 runSp 초 안팎(앞 음일수록 조금 넓게, 달려 들어가듯) 간격의 두세 음이 위나 아래에서 한 칸씩 몰아 달려 들어감(여리게 시작해 센박에서 세게)'},
   noOrn:['나일론기타'],
   rel:{'피아노':0.7, '일렉피아노':0.5, '비브라폰':1.2},
   maxSec:75,
@@ -164,10 +165,18 @@ function playIdiom(inst, st, when, out, gainDb, S){ const I=RULES.idiom, D=I.sty
       else if(accT==='finger'){ const h3=CT.filter(function(x){ return x>=52; }).slice(0,3); [CT[0]].concat(h3).concat(h3.slice(0,2).reverse()).concat([CT[2]||CT[1]]).forEach(function(mm,j){ if(mm) acc.push({b:B4+j*0.5, d:j===0?1.8:0.9, m:mm, v:j===0?36:30}); }); }
       else if(accT==='roll' && bb*4===barB){ [CT[0]+12,CT[1]+12,CT[2]+12].forEach(function(mm,j){ if(mm>=IR.lo-12) acc.push({b:B4+j*0.3, d:2.5, m:mm, v:34-j*3}); }); } }
     barB+=pb*4; }
-  const lenS=barB*beat; const out2=[];
+  let barW=barB; if(SP && SP.ma){ /* 사이(間): 박 자리를 고르지 않게 다시 놓음 */ const U=function(a){ return a[0]+(a[1]-a[0])*r(); }; const M=notes.filter(function(n){ return !n.orn; }).sort(function(a,z){ return a.b-z.b; }); const K2=[];
+    const pick=function(i){ const n=M[i]; if(!n || n.strong || n.end || n.d>=1) return false; for(let j=i+1;j<M.length && M[j].b-n.b<=2;j++){ if(M[j].strong||M[j].end) return true; if(M[j].d>=1) return false; } return false; };
+    if(M.length){ let nb=M[0].b; K2.push([M[0].b, nb]); for(let i=1;i<M.length;i++){ const p=M[i-1], c=M[i], dl=c.b-p.b; let f=1, add=0; if(p.end) add=U(SP.maEnd); else if(p.strong||p.d>=1.5) add=U(SP.ma)*(pick(i)?1:0.5); if(pick(i-1)){ f=SP.rush; p.v=Math.max(20,p.v-5); } if((c.strong||c.end) && pick(i-1)){ add+=U(SP.hes); c.v=Math.min(110,c.v+5); } nb+=dl*f+add; K2.push([c.b, nb]); }
+      const W=function(b){ if(b<=K2[0][0]) return b; for(let i=1;i<K2.length;i++){ if(b<=K2[i][0]){ const a=K2[i-1], z=K2[i]; return a[1]+(b-a[0])*(z[0]>a[0]?(z[1]-a[1])/(z[0]-a[0]):1); } } const l=K2[K2.length-1]; return l[1]+(b-l[0]); };
+      notes.forEach(function(n){ if(n.orn){ let ref=null; M.forEach(function(q){ if(q.b>=n.b-1e-6 && (ref===null||q.b<ref)) ref=q.b; }); n.ref=(ref===null?n.b:ref); } }); notes.forEach(function(n){ if(n.orn){ n.b=W(n.ref)-(n.ref-n.b); return; } const e=W(n.b+n.d); n.b=W(n.b); n.d=Math.max(0.15, e-n.b); }); acc.forEach(function(n){ n.b=W(n.b); }); barW=W(barB);
+      /* 긴 사이 뒤 센박은 짧게 몰아 달려 들어가는 두세 음(위나 아래에서 한 칸씩)으로 맞이함 */ if(SP.run){ const sp=SP.runSp/beat; const add=[]; for(let i=1;i<M.length;i++){ const p=M[i-1], c=M[i]; if(!(c.strong||c.end||c.d>=1.5)) continue; const gap=c.b-(p.b); const k=(r()<0.6)?2:3; if(gap<(k+2)*sp+0.8 || r()>SP.run) continue; const ci=idx(c.m), dir=(r()<0.5)?-1:1;
+        for(let q=k;q>=1;q--){ const mm=Sx[Math.max(lo, Math.min(hi, ci+dir*q))]; if(mm===c.m) continue; const tq=q*sp*(1+0.12*(q-1)); add.push({b:c.b-tq, d:Math.max(0.15, tq), m:mm, v:Math.max(20, c.v-6-3*q), run:true}); } }
+        add.forEach(function(n){ notes.push(n); }); notes.sort(function(a,z){ return a.b-z.b; }); } } }
+  const lenS=barW*beat; const out2=[];
   if(C && C.leg){ /* 이어 부르는 악기: 쉼(0.25박 넘게)이나 9초 넘는 줄에서 숨 */ const N=notes.filter(function(n){ return !n.orn; }).sort(function(a,z){ return a.b-z.b; }); const lines=[]; let cur=null; const LG=RULES.legato, GAP=LG.breathGap[inst]||0.5;
     N.forEach(function(n, k){ const t=when+n.b*beat; if(!cur || t-(cur.lastEnd)>0.25*beat || t-cur.t0>9){ if(cur){ cur.end=Math.max(cur.ev[cur.ev.length-1].t+0.4, Math.min(cur.lastEnd, t-GAP)); lines.push(cur); } cur={ev:[], t0:t, lastEnd:t}; } cur.ev.push({t:t, m:n.m, v:n.v/110, art:(n.end && r()<0.25)?'bdown':(n.strong && n.d*beat>0.8 && r()<0.15)?'bup':''}); cur.lastEnd=t+n.d*beat; });
     if(cur){ cur.end=cur.lastEnd; lines.push(cur); } legRender(inst, lines, when, out, gainDb); }
   else { const rel=I.rel[inst]; const NR=noteRange(inst); notes.concat(acc.map(function(a){ a.acc=true; return a; })).filter(function(n){ return n.m>=NR.lo-2 && n.m<=NR.hi+2; }).forEach(function(n){ const t=Math.max(when, when+n.b*beat); playNote(inst, n.m, n.v/110, t, out, gainDb+(n.acc?-3:0), rel?Math.max(0.12, n.d*beat):0, rel); }); }
-  ENG.lastPhrase={inst:inst, id:st.id, ko:D.ko, bpm:Math.round(st.bpm*(SP?SP.bpm:1)), form:form.slice(0, Math.round(barB/(pb*4))).join(' '), when:when, n:notes.length, acc:accT, slot:st.slot};
+  ENG.lastPhrase={inst:inst, id:st.id, ko:D.ko, bpm:Math.round(st.bpm*(SP?SP.bpm:1)), form:form.slice(0, Math.round(barB/(pb*4))).join(' '), when:when, n:notes.length, acc:accT, slot:st.slot, ioi:notes.filter(function(n){ return !n.orn; }).map(function(n){ return n.b*beat; }).sort(function(a,z){ return a-z; }).map(function(t,i,A){ return i?t-A[i-1]:null; }).slice(1)};
   return lenS+1.5+(SP?SP.rest:0); }
