@@ -32,9 +32,10 @@ function epRamp(p, to, t, dur, up){ try{ if(p.cancelAndHoldAtTime) p.cancelAndHo
   try{ p.setValueCurveAtTime(c, t+0.002, Math.max(0.05,dur)); }catch(err){ try{ p.cancelScheduledValues(0); p.setValueAtTime(from, t); p.linearRampToValueAtTime(to, t+dur); }catch(e2){} } }
 /* 흘려 트는 바탕: 소리 요소 둘을 번갈아 겹쳐 끊김 없이. 다음 곡을 고르는 함수를 주면 곡 목록처럼 넘어감 */
 function StreamBed(ctx, out, xf, nextFn){ const self=this; this.ctx=ctx; this.g=ctx.createGain(); this.g.gain.value=0; this.g.connect(out); this.xf=xf||6; this.nextFn=nextFn||null; this.cur=-1; this.entry=null; this.target=0; this.paused=true;
-  this.v=[0,1].map(function(){ const el=new Audio(); el.preload='auto'; const src=ctx.createMediaElementSource(el); const g=ctx.createGain(); g.gain.value=0; src.connect(g); g.connect(self.g); return {el:el, g:g, e:null, norm:0}; }); }
-StreamBed.prototype.play=function(e, xf, randomStart){ const self=this, C=this.ctx, now=C.currentTime; const i=(this.cur+1)%2; const v=this.v[i]; const el=v.el; if(!e.url) e.url=e.file.url||URL.createObjectURL(e.file);
-  v.e=e; v.norm=e.norm||1; if(el.src!==e.url) el.src=e.url; el.preservesPitch=false; el.mozPreservesPitch=false; el.webkitPreservesPitch=false; el.playbackRate=e.rate||1; el.defaultPlaybackRate=e.rate||1;
+  this.v=[0,1,2].map(function(){ const el=new Audio(); el.preload='auto'; const src=ctx.createMediaElementSource(el); const g=ctx.createGain(); g.gain.value=0; src.connect(g); g.connect(self.g); return {el:el, g:g, e:null, norm:0}; }); }
+/* ★ 2026-12-05 오류 검증: 요소 둘을 번갈아 쓰면 앞 넘어가기가 안 끝났을 때 아직 크게 나는 요소에 새 소리를 덮어 툭 끊겼고, 그 요소의 멈춤 예약(stopAt)이 남아 새 소리가 몇 초 뒤 멈췄음. 요소 셋 가운데 지금 줄이 아닌 것 중 가장 작게 나는 것을 쓰고, 멈춤 예약을 지움 */
+StreamBed.prototype.play=function(e, xf, randomStart){ const self=this, C=this.ctx, now=C.currentTime; let i=-1; this.v.forEach(function(x, k){ if(k===self.cur) return; if(i<0 || x.g.gain.value<self.v[i].g.gain.value) i=k; }); const v=this.v[i]; const el=v.el; if(!e.url) e.url=e.file.url||URL.createObjectURL(e.file);
+  v.stopAt=0; v.e=e; v.norm=e.norm||1; if(el.src!==e.url) el.src=e.url; el.preservesPitch=false; el.mozPreservesPitch=false; el.webkitPreservesPitch=false; el.playbackRate=e.rate||1; el.defaultPlaybackRate=e.rate||1;
   const go=function(){ try{ el.currentTime=(randomStart && el.duration>90)?Math.random()*(el.duration-60):0; }catch(err){} const p=el.play(); if(p&&p.catch) p.catch(function(){ self.blocked=true; }); };
   if(el.readyState>=1) go(); else el.addEventListener('loadedmetadata', go, {once:true});
   epRamp(v.g.gain, v.norm, now, xf, true);
