@@ -105,7 +105,7 @@
   /* 잠긴 재료: 열쇠 주소를 붙여 넣는 칸 하나 */
   function lockView(x){ $('lock').hidden=!x; document.body.classList.toggle('locked', x); if(x) $('lockMsg').textContent=LOCK.err||'받은 주소를 그대로 붙여 넣으면 돼요'; }
   const lockTry=async function(s){ const k=lkRead(s); if(!k){ $('lockMsg').textContent='열쇠가 든 주소가 아니에요'; return; } if(await lkUse(k)){ $('lockIn').value=''; await webUse(); } else $('lockMsg').textContent=LOCK.err; };
-  $('lockOk').onclick=function(){ lockTry($('lockIn').value); }; $('lockIn').addEventListener('keydown', function(e){ if(e.key==='Enter') $('lockOk').click(); });
+  $('lockF').addEventListener('submit', function(e){ e.preventDefault(); lockTry($('lockIn').value); });
   addEventListener('hashchange', function(){ if(lkTake() && LOCK.on && !LOCK.ok) webUse(); });
   $('webMat').onclick=webUse;
   function matTable(){ const R=ENG.real||{}, F=ENG.files||{nat:{},lobby:{},mel:{}}; const row=function(nm, v){ return '<tr><td>'+esc(nm)+'</td><td class="num">'+v+'</td></tr>'; }; const tmp='<span class="k">임시 소리</span>'; const H=['<table class="mat"><tr><th>재료</th><th>들어온 것</th></tr>'];
