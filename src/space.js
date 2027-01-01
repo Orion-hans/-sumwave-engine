@@ -66,6 +66,8 @@ function resolve(inp){ const P=RULES.people; const n=(inp.people!=null && isFini
   const S=resolveCore(Object.assign({}, inp, {crowd:crowd})); S.mm=inp.mm; S.people=n;
   if(!S.off){ if((S.place==='lobby'||S.place==='lounge') && P.crowdDb[crowd]) S.dba=Math.min(RULES.level.cap, S.dba+P.crowdDb[crowd]);
     if(n!=null && cap) S.why.push(['사람', n+'명이라 '+({quiet:'한산',normal:'보통',busy:'혼잡'})[crowd]]);
+    if(n!=null && cap) S.fill=Math.min(1.2, n/((inp.cap>0)?inp.cap:cap));
+    if(n===0 && S.place==='lounge' && SENSOR.seen!==undefined && Date.now()-SENSOR.seen>P.loungeEmptyMin*60000){ S.empty=true; S.dba+=P.emptyDb; S.gkHold=true; S.why.push(['사람', '3분 넘게 비어서 작게 기다림']); } else if(n!=null && S.place==='lounge') S.empty=false;
     if(n!=null && P.rooms.indexOf(S.place)>=0){ S.empty=(n===0); if(S.empty){ S.dba+=P.emptyDb; S.ambMul=(S.ambMul==null?1:S.ambMul)*P.emptyAmb; S.gk=null; S.hpOn=false; } S.why.push(['사람', n?n+'명':'아무도 없음. 작게 기다림']); } }
   /* 내 소리: 바닥, 호흡, 앰비언트, 울림을 따로 켜고 끔 */
   { const lay=inp.layers||{}; S.bedOn=!!lay.sumwave; S.breathOn=lay.breath!==false; S.resoOn=!!lay.reso; S.ambOn=lay.amb!==false; if(!S.off){ S.swOn=S.bedOn||(S.breathOn && lay.breath!=null); const a=inp.amb||0, k=S.ambOn?(a<0?Math.pow(10,a/12):1):0; const f=Object.assign({muffle:0, cosmos:0, warp:0}, S.fx||{}); if(S.fx||a>0){ f.muffle*=k; f.warp*=k; f.cosmos=Math.min(1, f.cosmos*k+(S.ambOn&&a>0?a/12*0.55:0)); S.fx=f; } S.motion=(S.motion||0)*k; } }

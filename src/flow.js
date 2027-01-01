@@ -24,13 +24,13 @@ function flowDay(){ const d=new Date(), k=d.getFullYear()+'-'+(d.getMonth()+1)+'
 function flowSave(){ try{ localStorage.setItem('sw_day', JSON.stringify(ENG.day)); }catch(err){} }
 function flowShape(S){ const N=Object.keys(RULES.flow.shapes), d=new Date(); return N[(d.getDate()*5+d.getMonth()*3+Math.floor((S.min||0)/60)*2)%N.length]; }
 /* 지금 기운 0~1 */
-function flowE(S){ const F=RULES.flow, L=F.shapes[flowShape(S)], m=(S.min==null?0:S.min)%60; let e=L[L.length-1][1]; for(let i=1;i<L.length;i++) if(m<=L[i][0]){ const a=L[i-1], z=L[i]; e=a[1]+(z[1]-a[1])*(m-a[0])/(z[0]-a[0]); break; } return Math.max(0, Math.min(1, e*(F.slot[idSlot(S)]||1))); }
+function flowE(S){ const F=RULES.flow, L=F.shapes[flowShape(S)], m=(S.min==null?0:S.min)%60; let e=L[L.length-1][1]; for(let i=1;i<L.length;i++) if(m<=L[i][0]){ const a=L[i-1], z=L[i]; e=a[1]+(z[1]-a[1])*(m-a[0])/(z[0]-a[0]); break; } e*=(F.slot[idSlot(S)]||1); if(S.fill!=null) e+=RULES.people.flow*(Math.min(1, S.fill)-0.4); return Math.max(0, Math.min(1, e)); }
 function flowStyle(W, S){ const F=RULES.flow, e=flowE(S); for(const k in W){ const d=((F.style[k]==null?0.5:F.style[k])-e)/F.width; W[k]*=F.floor+Math.exp(-d*d/2); } }
 /* 방금 부른 악기는 한동안 덜 나오게 */
 function flowInst(W, S){ if(!flowOn(S)) return; const H=(ENG.instHist||[]).slice().reverse(); RULES.flow.recent.forEach(function(x, i){ if(H[i]!=null && W[H[i]]) W[H[i]]*=x; }); }
 function flowGap(S){ const F=RULES.flow, e=flowE(S); return [0,1].map(function(i){ return F.gapLo[i]+(F.gapHi[i]-F.gapLo[i])*e; }); }
 /* 정각 앞이라 새 곡을 미룰지 */
-function flowHold(S){ return flowOn(S) && !ENG.dusk && ((S.min%60)>RULES.flow.turnMin || (!(UIX.UI&&UIX.UI.always) && UIX.UI && S.min>hm(RULES.modes[RULES.modes.length-1].to)-1.5)); }   /* 닫는 때 앞도 같음 */
+function flowHold(S){ return flowOn(S) && !ENG.dusk && (S.gkHold || (S.min%60)>RULES.flow.turnMin || (!(UIX.UI&&UIX.UI.always) && UIX.UI && S.min>hm(RULES.modes[RULES.modes.length-1].to)-1.5)); }   /* 닫는 때 앞도 같음 */
 /* 이 곡의 시작과 끝. n 은 이 악기로 몇째 곡(0부터), more 는 뒤에 이 악기 곡이 더 있는지 */
 function flowEnds(S, n, more, hasBand, segued, id){ const r=Math.random, e=flowE(S), z=e<0.38?'lo':e<0.7?'mid':'hi'; if(ENG.dusk) return {open:ENG.dusk.part.open, end:ENG.dusk.part.end, e:e}; let open='go'; if(!segued){ const W=Object.assign({}, RULES.opening[z]); if(!hasBand) delete W.band; if(id==='blues'){ delete W.hook; delete W.slow; } if(W[ENG.lastOpen]) W[ENG.lastOpen]*=0.25; open=idW(r, W); }
   let end; const sg=RULES.ending.segue; if(more && !(ENG.segN>=2) && id!=='blues' && (S.min%60)<RULES.flow.turnMin-1.6 && r()<sg[0]+(sg[1]-sg[0])*e) end='segue'; else { const W=Object.assign({}, RULES.ending[z]); if(W[ENG.lastEnd]) W[ENG.lastEnd]*=0.25; end=idW(r, W); ENG.lastEnd=end; }

@@ -48,7 +48,9 @@ async function remoteCheck(){ if(!REMOTE.id || !/^https?:$/.test(location.protoc
 
 /* 사람 수 센서: ?sensor=주소 가 있으면 10초마다 읽음. {"people":3} 이나 {"state":"3"} 꼴. 1분 넘게 못 읽으면 사람 수를 안 씀 */
 const SENSOR={ url:null, n:null, at:0 };
-async function sensorTick(){ if(SENSOR.url){ try{ const r=await fetch(SENSOR.url, {cache:'no-store'}); const j=await r.json(); if(j.bpm!=null) hrPush(j.bpm, '센서'); const v=j.people!=null?j.people:j.state; if(v!=null && isFinite(+v)){ SENSOR.n=+v; SENSOR.at=Date.now(); } }catch(err){} } if(SENSOR.n!=null && Date.now()-SENSOR.at>(SENSOR.url?60000:600000)) SENSOR.n=null; }
+/* 센서가 잠깐 놓치거나 겹쳐 세도 소리가 출렁이지 않게 1분 가운데값. 비어 있다가 누가 들어온 것은 바로 */
+function sensorPut(v){ const t=Date.now(); SENSOR.h=(SENSOR.h||[]).concat([[t, Math.max(0, v)]]).filter(function(x){ return t-x[0]<=RULES.people.smoothSec*1000; }); const a=SENSOR.h.map(function(x){ return x[1]; }).sort(function(x,y){ return x-y; }); let n=a[Math.floor(a.length/2)]; if(SENSOR.n===0 && v>0){ n=v; SENSOR.h=[[t,v]]; } SENSOR.n=n; SENSOR.at=t; if(n>0 || !SENSOR.seen) SENSOR.seen=t; }
+async function sensorTick(){ if(SENSOR.url){ try{ const r=await fetch(SENSOR.url, {cache:'no-store'}); const j=await r.json(); if(j.bpm!=null) hrPush(j.bpm, '센서'); const v=j.people!=null?j.people:j.state; if(v!=null && isFinite(+v)) sensorPut(+v); }catch(err){} } if(SENSOR.n!=null && Date.now()-SENSOR.at>(SENSOR.url?60000:600000)){ SENSOR.n=null; SENSOR.h=[]; } }
 
 const realNotes=function(k){ return !!(ENG.real.notes && ENG.real.notes[k] && ENG.real.notes[k].length); };
 /* 손끝 소리: 화면을 건드리면 지금 음계의 한 음 */

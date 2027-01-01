@@ -190,8 +190,8 @@ RULES.suite={ modes:{
   sleep:{ko:'잠', dba:41, dbaEnd:34, fadeMin:45, tone:[5000,1800], natDb:-3, swBus:-8, gap:[25,50], melMin:8, gkDb:-9, insts:['피아노','일렉피아노','비브라폰'], breath:'RecoveryB', swell:'normal', motion:0.3, points:[], role:'sleep', cosmos:0.2, pool:{clear:[['sea',3],['water',1]], cloudy:[['sea',3],['water',1]], rain:[['rain',3],['sea',1]], snow:[['sea',2],['water',1]], wind:[['sea',2]]}, why:'처음 8분만 멜로디. 45분에 걸쳐 7 dB 작아지고 고음이 걷힘. 숨은 4초 8초. 그 뒤로는 작게 그대로'}},
   why:'한 번 고르면 다른 손댈 것이 없음' };
 /* 사람 수(센서나 다른 프로그램이 주는 값). 붐빔을 저절로 정함 */
-RULES.people={ cap:{lobby:40, lounge:20, public:40}, quiet:0.25, busy:0.65, crowdDb:{quiet:-1.5, normal:0, busy:1.5}, rooms:['refresh','room','suite'], emptyDb:-4, emptyAmb:0.6,
-  why:'로비, 라운지, 공용공간은 찬 정도로 한산, 보통, 혼잡을 정함. 방은 사람이 없으면 4 dB 내리고 멜로디를 쉬다가, 들어오면 별빛 종 한 번과 함께 제 크기로 돌아옴' };
+RULES.people={ smoothSec:60, flow:0.35, loungeEmptyMin:3, cap:{lobby:40, lounge:20, public:40}, quiet:0.25, busy:0.65, crowdDb:{quiet:-1.5, normal:0, busy:1.5}, rooms:['refresh','room','suite'], emptyDb:-4, emptyAmb:0.6,
+  why:'로비, 라운지, 공용공간은 찬 정도로 한산, 보통, 혼잡을 정함. 방은 사람이 없으면 4 dB 내리고 멜로디를 쉬다가, 들어오면 별빛 종 한 번과 함께 제 크기로 돌아옴. 센서 값은 1분 가운데값으로 씀. 라운지는 찰수록 음악의 기운이 오르고(신나는 결, 짧은 쉼, 리듬), 3분 넘게 비면 4 dB 내리고 새 곡을 쉬다가 누가 들어오면 다시 시작' };
 /* 녹음이 아직 없는 신호음: 기계로 만든 소리 대신 음판 악기로. 없으면 쉼 */
 RULES.sigSub={ drip:{inst:'별빛종', db:-14}, breeze:{inst:'풍경', db:-14}, snowstep:{inst:'풍경', db:-14}, why:'물방울, 바람결, 눈밟기는 형 녹음이 들어올 때까지 별빛 종과 풍경이 대신함. 시냇물, 소나기, 풀벌레, 귀뚜라미는 녹음이 없으면 쉼' };
 /* 달 자리: 끌어서 소리 모양을 바꿈 */
