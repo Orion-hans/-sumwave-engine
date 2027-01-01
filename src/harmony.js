@@ -13,7 +13,7 @@ RULES.harmony={
   /* 바닥 쌓기: 중심음에서 반음 몇 개 위인지. 가장 낮은 음은 lo 위로 */
   voice:{ drone:{lo:36, iv:[0,7], deg:[0,4]}, pad:{lo:50, iv:[0,7,14], quartal:[0,5,10], deg:[0,4,9]}, swell:{lo:62, iv:[7,12,19], deg:[4,7,9]}, gugak:{lo:48, iv:[12,16], deg:[7,9]} },
   /* 화음 진행(음계 자리, 0 = 으뜸). 자리마다 화음 하나 길이(초). 화음이 바뀌면 바닥 음이 chordXf 초에 걸쳐 새 음으로 */
-  prog:{ places:['public','refresh','room','lounge','suite'], sec:{public:60, refresh:36, room:90, lounge:44, suite:80},
+  prog:{ places:['public','refresh','room','suite'], sec:{public:60, refresh:36, room:90, suite:80},
     byPlace:{ refresh:{ major:[[0,4,5,3],[0,3,4,0],[0,5,3,4]], dorian:[[0,3,6,3],[0,2,3,6],[0,6,2,3]], aeolian:[[0,5,6,2],[0,2,6,5],[0,5,2,6]], lydian:[[0,1,4,0],[0,4,1,4]], open:[[0,6,3,0],[0,3,6,3]] },
       room:{ major:[[0,3,0,5],[0,5,0,3]], dorian:[[0,3,0,6],[0,6,0,3]], aeolian:[[0,5,0,3],[0,3,0,5]], lydian:[[0,1,0,1],[0,4,0,1]], open:[[0,6,0,3],[0,3,0,6]] },
       lounge:{ major:[[1,4,0,5],[0,5,1,4],[3,4,2,5]], dorian:[[0,3,0,6],[0,2,3,6],[1,0,3,0]], aeolian:[[0,3,6,2],[5,6,0,0],[0,5,2,6]], lydian:[[0,1,0,4],[0,1,4,5]], open:[[0,6,3,0],[0,3,6,4]] },
@@ -57,17 +57,21 @@ function bedHas(cat){ const P=ENG.files.swn&&ENG.files.swn[cat]; return !!(P && 
 function bedWrap(e, rate){ ENG.wrapC=ENG.wrapC||{}; const k=e.path+'|'+rate.toFixed(5); let w=ENG.wrapC[k]; if(!w){ w=ENG.wrapC[k]={file:e.file, name:e.name, path:e.path, norm:e.norm, rms:e.rms, rate:rate, src:e}; } w.norm=e.norm; return w; }
 /* 바닥 화성 진행: 선법 음계의 몇째 음 위 화음인지(0 = 으뜸). 자리마다 화음 길이. 로비는 지어 트는 음악이 화성을 맡아 바닥은 으뜸에 머묾 */
 function progList(place){ const PG=RULES.harmony.prog, BP=PG.byPlace[place]; return (BP&&BP[ENG.mode])||PG.byMode[ENG.mode]||PG.byMode.major; }
+/* 결 멜로디가 흐르는 동안 바닥 화음이 바뀌는 때를 미리 정해 둠: 공용공간은 마디 첫 박에서, 숨이 앞장서는 방은 멜로디가 끝날 때까지 한 화음.
+   예전에는 가락은 시계대로 다음 화음을 짚고 바닥은 들숨을 기다리다 몇 초 늦게 바뀌어 서로 어긋나는 때가 있었음(2027-01-01 잰 것) */
+function chordPin(S, when, barS, endT){ const PG=RULES.harmony.prog; ENG.chordGrid=null; if(PG.places.indexOf(S.place)<0 || !ENG.chordProg) return; if(S.place!=='public'){ ENG.chordNext=Math.max(ENG.chordNext||0, endT); return; }
+  if(ENG.chordNext>when) ENG.chordNext=when+Math.ceil((ENG.chordNext-when)/barS-1e-6)*barS; ENG.chordGrid={end:endT, sec:Math.max(1, Math.round((PG.sec[S.place]||60)/barS))*barS}; const L=progList(S.place).filter(function(x){ return x!==ENG.chordProg; }); if(!ENG.chordNxt || L.indexOf(ENG.chordNxt)<0) ENG.chordNxt=L.length?L[Math.floor(Math.random()*L.length)]:ENG.chordProg; }
 function chordTick(S, now){ const H=RULES.harmony, PG=H.prog; const on=PG.places.indexOf(S.place)>=0 && !!ENG.mode; const hk=(ENG.key)+'|'+(ENG.mode)+'|'+S.place;
-  if(!on){ ENG.chordDeg=0; ENG.chordKey=null; return 0; }
+  if(!on || now<(ENG.tonicUntil||0)){ if(ENG.chordDeg && on) ENG.chordAt=now; ENG.chordDeg=0; ENG.chordKey=null; return 0; }   /* 라운지의 곡과 피아노 곡은 화음을 스스로 맡음. 그동안 바닥은 으뜸 */
   if(ENG.chordKey!==hk || !ENG.chordProg){ const L=progList(S.place); ENG.chordProg=L[Math.floor(Math.random()*L.length)]; ENG.chordI=0; ENG.chordKey=hk; ENG.chordDeg=ENG.chordProg[0]; ENG.chordNext=now+(PG.sec[S.place]||60); return ENG.chordDeg; }
-  if(now>=ENG.chordNext && (S.breathOn===false || now>ENG.chordNext+16 || now<(ENG.fresh||0) || (ENG.breathLog||[]).some(function(x){ return now>=x.t && now<x.t+0.7; }))){ ENG.chordI++;   /* 화음은 들숨 첫머리에서 바뀜 */ if(ENG.chordI>=ENG.chordProg.length){ const L=progList(S.place); let nx=L[Math.floor(Math.random()*L.length)]; if(L.length>1) while(nx===ENG.chordProg) nx=L[Math.floor(Math.random()*L.length)]; ENG.chordProg=nx; ENG.chordI=0; }
-    ENG.chordDeg=ENG.chordProg[ENG.chordI]; ENG.chordNext=now+(PG.sec[S.place]||60); ENG.chordAt=now; ENG.log.push([Date.now(), '화음', chordName(ENG.chordDeg)]); }
+  if(now>=ENG.chordNext && (S.breathOn===false || (ENG.chordGrid && now<ENG.chordGrid.end) || now>ENG.chordNext+16 || now<(ENG.fresh||0) || (ENG.breathLog||[]).some(function(x){ return now>=x.t && now<x.t+0.7; }))){ ENG.chordI++;   /* 화음은 들숨 첫머리에서 바뀜 */ if(ENG.chordI>=ENG.chordProg.length){ const L=progList(S.place); let nx=L[Math.floor(Math.random()*L.length)]; if(ENG.chordNxt && L.indexOf(ENG.chordNxt)>=0){ nx=ENG.chordNxt; ENG.chordNxt=null; } else if(L.length>1) while(nx===ENG.chordProg) nx=L[Math.floor(Math.random()*L.length)]; ENG.chordProg=nx; ENG.chordI=0; }
+    ENG.chordDeg=ENG.chordProg[ENG.chordI]; ENG.chordNext=(ENG.chordGrid && now<ENG.chordGrid.end)?ENG.chordNext+ENG.chordGrid.sec:now+(PG.sec[S.place]||60); ENG.chordAt=now; ENG.log.push([Date.now(), '화음', chordName(ENG.chordDeg)]); }
   return ENG.chordDeg; }
 function chordName(deg){ const sc=RULES.harmony.modes[ENG.mode||'major'].sc; const r=(ENG.key+sc[deg%7])%12; const th=(sc[(deg+2)%7]-sc[deg%7]+12)%12; return KEYNAME[r]+(th===3?'m':''); }
 /* 화음 안에서 갈래마다 쌓을 음(중심음에서 반음 몇 개 위). 음계 자리 deg+x 의 음 */
 function chordOffs(cat, deg, quart){ const H=RULES.harmony, sc=RULES.harmony.modes[ENG.mode||'major'].sc; const at=function(x){ const d=deg+x; return sc[((d%7)+7)%7]+12*Math.floor(d/7); };
   if(cat==='pad' && quart) return [0,5,10].map(function(o){ return at(0)+o; });
-  return H.voice[cat].deg.map(at); }
+  const V=H.voice[cat].deg.map(at); if(ENG.st && RULES.song.places.indexOf(ENG.st.place)>=0){ const W=V.filter(function(o){ return o%12===0 || o%12===7; }); return W.length?W:[0]; } return V; }   /* 라운지 바닥은 으뜸음과 5도만: 곡의 화음이 위에서 움직여도 안 부딪히게 */
 /* ★ 2026-12-04 형 "우리 수치들 다듬어 보자"(SMGS 대역표: 150~300Hz 는 주인 하나). 바닥 줄은 드론이 낮은 중역 주인, 패드 숨 스웰 국악기 바닥은 얕게 비켜 줌 */
 RULES.harmony.bedEq={ pad:{hz:300, db:-2, q:0.7}, swell:{hz:300, db:-2, q:0.7}, gugak:{hz:250, db:-1.5, q:0.8}, why:'드론이 150~300Hz 주인. 패드와 숨 스웰은 300Hz 둘레 -2 dB(Q 0.7, 넓게), 국악기 바닥은 250Hz 둘레 -1.5 dB(Q 0.8). 작곡 앱 설명서의 낮은 중역 비켜 주기와 같은 값' };
 function bedOut(cat, line){ const E=RULES.harmony.bedEq[cat], dest=(line==='breath')?ENG.N.breath:ENG.N.sw; if(!E) return dest; ENG.bedEqN=ENG.bedEqN||{}; const k=cat+'|'+line; let f=ENG.bedEqN[k];

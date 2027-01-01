@@ -63,7 +63,7 @@ function lgPianoSetup(L, n){ const G=RULES.lobbyGen, PF=G.piano; const parts=PF.
 /* 공용공간 멜로디에서 피아노가 걸리면 한 곡을 통째로 걸어 둠. 돌려주는 것: 길이(초) */
 function pianoPiece(when, out, gdb){ const G=RULES.lobbyGen; const mode=G.modes[ENG.mode]?ENG.mode:'major'; const n=(Math.random()<0.5)?40:56; const L={mode:mode, prog:null, out:out, dbMel:gdb+6};
   const bars=lgPianoSetup(L, n); const beat=60/G.bpm, bar=4*beat; const dbf=function(x, k){ return x+20*Math.log10(Math.max(1e-3,k))-6; };
-  for(let k=0;k<bars;k++) lgPiano(L, null, when+k*bar, beat, k, dbf); ENG.log.push([Date.now(), '멜로디', '피아노 곡 '+bars+'마디, '+G.modes[mode].ko+' '+L.prog.map(function(d){ return lgName(mode, d); }).join(' ')]); return bars*bar+4; }
+  for(let k=0;k<bars;k++) lgPiano(L, null, when+k*bar, beat, k, dbf); ENG.tonicUntil=when+bars*bar+2; ENG.log.push([Date.now(), '멜로디', '피아노 곡 '+bars+'마디, '+G.modes[mode].ko+' '+L.prog.map(function(d){ return lgName(mode, d); }).join(' ')]); return bars*bar+4; }
 /* 피아노 곡 한 마디 */
 function lgPianoPart(L, barIn){ const PF=RULES.lobbyGen.piano, pf=L.pf; if(barIn<PF.intro) return {part:'intro', k:barIn}; const j=barIn-PF.intro, pi=Math.floor(j/8); if(pi>=pf.parts.length) return {part:'outro', k:j-pf.parts.length*8}; return {part:pf.parts[pi], k:j%8, last:pi===pf.parts.length-1}; }
 function lgPianoProg(L, part, last){ const p=(part==='B'||part==='B2')?L.pf.progB:L.prog; return last?[p[0], p[1], 5, 1]:p; }
