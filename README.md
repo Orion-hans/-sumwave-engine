@@ -14,7 +14,7 @@
 
 ## 현장 컴퓨터(키오스크)
 
-크롬을 이렇게 띄우면 누르지 않아도 소리가 나고, 재료 780 MB 를 그 컴퓨터에 저절로 저장함. 저장이 끝나면 인터넷이 없어도 돎.
+크롬을 이렇게 띄우면 누르지 않아도 소리가 나고, 재료 786 MB 를 그 컴퓨터에 저절로 저장함. 저장이 끝나면 인터넷이 없어도 돎.
 
 ```
 chrome --kiosk --autoplay-policy=no-user-gesture-required "https://orion-hans.github.io/-sumwave-engine/?space=lobby&autostart=1&id=lobby1#k=열쇠"

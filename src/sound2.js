@@ -93,12 +93,12 @@ function melNeeded(S, lay){ if(!S || !lay) return []; const add=[]; const M=RULE
   (RULES.marks[S.place]||[]).forEach(function(x){ if(ENG.files.mel[x.inst]) add.push(x.inst); });
   if(S.sigOn && S.pal) S.pal.forEach(function(p){ const B=RULES.sigSub[p[0]]; if(B && ENG.files.mel[B.inst] && add.indexOf(B.inst)<0) add.push(B.inst); }); if(ENG.files.mel['별빛종'] && add.indexOf('별빛종')<0) add.push('별빛종');
   let L=[]; if(S.place==='refresh') L=lay.handpan?['핸드팬']:[]; else if(S.place==='lobby'){ const G=RULES.lobbyGen; L=G.melInsts.concat([G.arpInst,'패드','현','베이스']).filter(function(k, i, a){ return a.indexOf(k)===i && ENG.files.mel[k]; }); } else if((S.place==='public'||S.place==='room'||S.place==='lounge'||(S.place==='suite'&&S.gk)) && lay.gugak) L=(S.insts||M.insts).concat(Object.keys(ENG.files.mel).filter(function(k){ return M.insts.indexOf(k)<0 && k!=='핸드팬' && !side(k) && !M.note[k] && !RULES.points[k]; }));
-  L=L.filter(function(k){ return !genreOut(S, k); }); if(S.rhythm) RULES.band.kits.forEach(function(k){ if(ENG.files.mel[k]) L.push(k); });
+  L=L.filter(function(k){ return !genreOut(S, k); }); if(S.place!=='lobby' && S.place!=='refresh') L=liteKeep(melInsts(S), S).slice(); if(S.rhythm) RULES.band.kits.forEach(function(k){ if(ENG.files.mel[k]) L.push(k); });
   if(S.place!=='lobby') L.slice().forEach(function(k){ if(ORN[k] && ENG.files.mel[ORN[k]]) L.push(ORN[k]); });
   add.forEach(function(k){ if(L.indexOf(k)<0) L.push(k); }); return L; }
 /* 이 자리에서 2분 넘게 안 쓴 악기는 내려놓음(다시 필요하면 다시 풂) */
 function melPrune(list){ if(!ENG.ctx) return; const now=ENG.ctx.currentTime; ENG.melIdle=ENG.melIdle||{}; Object.keys(ENG.melState||{}).forEach(function(k){ if(ENG.melState[k]!=='done') return; if(list.indexOf(k)>=0){ delete ENG.melIdle[k]; return; }
-    if(!ENG.melIdle[k]){ ENG.melIdle[k]=now; return; } if(now-ENG.melIdle[k]>RULES.melody.dropSec){ if(ENG.real.notes) delete ENG.real.notes[k]; if(ENG.real.mel) delete ENG.real.mel[k]; ENG.melState[k]=null; delete ENG.melIdle[k]; } }); }
+    if(!ENG.melIdle[k]){ ENG.melIdle[k]=now; return; } if(now-ENG.melIdle[k]>(ENG.lite?30:RULES.melody.dropSec)){ if(ENG.real.notes) delete ENG.real.notes[k]; if(ENG.real.mel) delete ENG.real.mel[k]; ENG.melState[k]=null; delete ENG.melIdle[k]; } }); }
 let melQ=Promise.resolve(); function melKick(list){ melPrune(list); list.forEach(function(inst){ if(ENG.files.mel[inst] && !ENG.melState[inst] && !(ENG.melWait && ENG.melWait[inst]>Date.now())){ ENG.melState[inst]='queued'; melQ=melQ.then(function(){ ENG.melState[inst]=null; return ensureMel(inst); }); } }); }
 
 /* 자연음 고르기: 갈래 무게, 이름 힌트(낮 밝음, 흐림 밤 어둠), 방금 튼 것은 피함 */
