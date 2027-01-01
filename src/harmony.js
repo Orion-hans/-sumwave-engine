@@ -71,7 +71,7 @@ function chordName(deg){ const sc=RULES.harmony.modes[ENG.mode||'major'].sc; con
 /* 화음 안에서 갈래마다 쌓을 음(중심음에서 반음 몇 개 위). 음계 자리 deg+x 의 음 */
 function chordOffs(cat, deg, quart){ const H=RULES.harmony, sc=RULES.harmony.modes[ENG.mode||'major'].sc; const at=function(x){ const d=deg+x; return sc[((d%7)+7)%7]+12*Math.floor(d/7); };
   if(cat==='pad' && quart) return [0,5,10].map(function(o){ return at(0)+o; });
-  const V=H.voice[cat].deg.map(at); if(ENG.st && RULES.song.places.indexOf(ENG.st.place)>=0){ const W=V.filter(function(o){ return o%12===0 || o%12===7; }); return W.length?W:[0]; } return V; }   /* 라운지 바닥은 으뜸음과 5도만: 곡의 화음이 위에서 움직여도 안 부딪히게 */
+  const V=H.voice[cat].deg.map(at); if(ENG.st && (ENG.dusk || RULES.song.places.indexOf(ENG.st.place)>=0)){ const W=V.filter(function(o){ return o%12===0 || o%12===7; }); return W.length?W:[0]; } return V; }   /* 라운지 바닥은 으뜸음과 5도만: 곡의 화음이 위에서 움직여도 안 부딪히게 */
 /* ★ 2026-12-04 형 "우리 수치들 다듬어 보자"(SMGS 대역표: 150~300Hz 는 주인 하나). 바닥 줄은 드론이 낮은 중역 주인, 패드 숨 스웰 국악기 바닥은 얕게 비켜 줌 */
 RULES.harmony.bedEq={ pad:{hz:300, db:-2, q:0.7}, swell:{hz:300, db:-2, q:0.7}, gugak:{hz:250, db:-1.5, q:0.8}, why:'드론이 150~300Hz 주인. 패드와 숨 스웰은 300Hz 둘레 -2 dB(Q 0.7, 넓게), 국악기 바닥은 250Hz 둘레 -1.5 dB(Q 0.8). 작곡 앱 설명서의 낮은 중역 비켜 주기와 같은 값' };
 function bedOut(cat, line){ const E=RULES.harmony.bedEq[cat], dest=(line==='breath')?ENG.N.breath:ENG.N.sw; if(!E) return dest; ENG.bedEqN=ENG.bedEqN||{}; const k=cat+'|'+line; let f=ENG.bedEqN[k];

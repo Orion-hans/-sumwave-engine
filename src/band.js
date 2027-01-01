@@ -12,22 +12,23 @@ RULES.band={ places:['lounge'], p:0.8, bassDb:-5.5, drumDb:-9.5, percDb:-13, kit
     tango:{b:'tango', pz:[[1,.4],[2,.34],[3,.42]]}, kids:{b:'two', pz:[[1,.4],[3,.4]]}, minimal:{b:'long', perc:{sh:[.3,.18,.26,.18]}},
     anime:{b:'pop', bi:'일렉베이스', di:'빈티지드럼', d:[[[0,36,.56],[2.5,36,.42],[1,37,.5],[3,37,.56]],[[0,36,.56],[2,36,.4,.5],[2.5,36,.42],[1,37,.5],[3,37,.56]]], hat:.26},
     synthwave:{b:'eight', db:-2, bi:'일렉베이스', di:'린드럼', open:.2, d:[[[0,36,.42],[2,36,.38],[1,38,.4],[3,38,.45]],[[0,36,.42],[2,36,.38],[2.5,36,.25,.5],[1,38,.4],[3,38,.45]]], hat:.25},
-    waltz:{b:'waltz', d:[[[1,44,.34],[2,44,.3],[0,36,.24]],[[1,44,.34],[2,44,.3],[0,36,.24],[1,38,.2,.5]]], pz:[[1,.36],[2,.3]]}, folk:{b:'two', perc:{sh:[.36,.2,.3,.2]}},
+    dusk:{b:'long'}, waltz:{b:'waltz', d:[[[1,44,.34],[2,44,.3],[0,36,.24]],[[1,44,.34],[2,44,.3],[0,36,.24],[1,38,.2,.5]]], pz:[[1,.36],[2,.3]]}, folk:{b:'two', perc:{sh:[.36,.2,.3,.2]}},
     hook:{b:'pop', bi:'일렉베이스', di:'린드럼', d:[[[0,36,.42],[2.5,36,.32],[1,39,.34],[3,39,.38]],[[0,36,.42],[2,36,.3],[2.5,36,.3],[1,39,.34],[3,39,.38]]], hat:.2, perc:{sh:[.3,.18,.26,.18]}} },
   /* 구간을 알고 침: 구간 넘어가기 앞 마디는 북 필과 베이스 이끄는 음, B 와 끝 구간은 겹을 더하고 조금 세게, C 는 덜어 냄 */
-  sec:{A:{g:0}, A2:{g:0.5}, B:{g:1.5, more:true}, B2:{g:1.5, more:true}, C:{g:-1, thin:true}, A3:{g:1, more:true}, A4:{g:1, more:true}},
+  sec:{A:{g:0}, A2:{g:0.5}, B:{g:1.5, more:true}, B2:{g:1.5, more:true}, C:{g:-1, thin:true}, A3:{g:1, more:true}, A4:{g:1, more:true}, B3:{g:1.5, more:true}},
   /* 필: [박(마디 끝에서 거꾸로), 세기 몫]. 한 박, 한 박 반, 두 박 */
   fills:[[[1,.7],[0.5,1]],[[1,.6],[0.75,.7],[0.5,.85],[0.25,1]],[[1.5,.6],[1,.8],[0.5,1]],[[2,.6],[1.5,.5],[1,.8],[0.5,.9],[0.25,1]],[[1,.8],[0.5,.6],[0.25,1]]],
   why:'첫 곡은 첫 구간을 혼자 노래하고 다음 구간 첫머리에 들어옴. 그다음 곡부터는 처음부터 함께이거나 리듬이 두 마디 먼저 나오기도. 마지막 마디는 선율과 같은 첫 박에 다 같이 떨어짐. 결 악기가 바뀔 때마다 80%만 함께하고 나머지는 혼자' };
 function bandReady(k){ return !!k && !!ENG.trace || !!(ENG.real.notes&&ENG.real.notes[k]&&ENG.real.notes[k].length); }
 function bandUse(S, lay){ return RULES.band.places.indexOf(S.place)>=0 && !!lay.rhythm && matHas('업라이트'); }
 /* 이 곡에 리듬이 함께하는지, 언제 들어오는지(악기가 바뀔 때마다 80%만) */
-function bandWill(id, S){ const B=RULES.band, P=B.st[id], r=Math.random; if(!P || !S.rhythm || !(bandReady('업라이트')||bandReady(P.bi))) return null; if(ENG.bandRun!==ENG.gkRun){ ENG.bandRun=ENG.gkRun; ENG.bandOn=r()<B.p; ENG.bandN=0; } if(!ENG.bandOn) return null;
-  const x=r(), how=(ENG.bandN===0)?'second':(x<0.45?'start':(x<0.75?'second':'lead')); return {how:how, lead:how==='lead'?2:0, from:function(PL){ return how==='second'?PL.secs[Math.min(1, PL.secs.length-1)].b:0; }}; }
+function bandWill(id, S){ if(ENG.dusk) id='dusk'; const B=RULES.band, P=B.st[id], r=Math.random; if(!P || !S.rhythm || !(bandReady('업라이트')||bandReady(P.bi))) return null; if(ENG.bandRun!==ENG.gkRun){ ENG.bandRun=ENG.gkRun; const e=flowE(S), FP=RULES.flow.bandP; ENG.bandOn=ENG.dusk?true:r()<FP[0]+(FP[1]-FP[0])*e; ENG.bandN=0; } if(!ENG.bandOn) return null;
+  /* 들어오는 때: 이어지는 곡과 리듬 먼저, 센 가락부터는 처음부터. 느린 동기와 받침 먼저는 가락과 함께거나 둘째 구간. 그 밖은 첫 곡이면 둘째 구간 */
+  return {how:'second', set:function(open, n, lead){ this.lead=lead; this.how=(open==='go'||open==='band'||open==='hook')?'start':(open==='comp'||open==='slow')?(r()<0.6?'mel':'second'):(n===0?'second':(r()<0.6?'start':'second')); if(ENG.dusk) this.how=ENG.dusk.i===0?'second':'start'; }, from:function(PL){ return this.how==='second'?PL.secs[Math.min(1, PL.secs.length-1)].b:this.how==='mel'?PL.secs[0].b:0; }}; }
 /* 곡 얼개(ENG.song) 아래에 깔기 */
-function bandPlay(id, when, beat, bars, S, gainDb, swing, who, W){ const B=RULES.band, P=B.st[id], PL=ENG.song; if(!P || !W || !PL || bars<2) return; const r=Math.random, M=PL.M;
+function bandPlay(id, when, beat, bars, S, gainDb, swing, who, W){ if(ENG.dusk) id='dusk'; const B=RULES.band, P=B.st[id], PL=ENG.song; if(!P || !W || !PL || bars<2) return; const r=Math.random, M=PL.M;
   const VG=vGroup(ENG.N.gate.rhythm), from=W.from(PL), sc=RULES.harmony.modes[ENG.mode||'major'].sc, K=ENG.key; ENG.bandN++; VG.until=when+bars*M*beat+8; let nb=0, nd=0, np=0, nf=0;
-  const at=function(b){ const f=b-Math.floor(b); return when+(b+((swing && Math.abs(f-0.5)<1e-6)?swing:0))*beat; };
+  const at=function(b){ const f=b-Math.floor(b); return when+PL.W(b+((swing && Math.abs(f-0.5)<1e-6)?swing:0))*beat; };
   const chord=function(b){ return idChordPcs(idChordAt(when+b*beat+0.02, S.place)); }; const low=function(pc){ return B.lo+((pc-B.lo)%12+12)%12; }; const up=function(pc, m){ let x=m; while(((x%12)+12)%12!==pc) x++; return x; };
   const BI=bandReady(P.bi)?P.bi:'업라이트', DI=(P.di && bandReady(P.di))?P.di:'브러시', KD=(B.kitDb[DI]!=null)?B.kitDb[DI]:B.drumDb, early=(DI==='브러시')?B.early:{}; let sg=0;
   const tt=function(b){ return Math.max(ENG.ctx.currentTime+0.02, at(b)+(r()*2-1)*B.human); };
@@ -37,7 +38,13 @@ function bandPlay(id, when, beat, bars, S, gainDb, swing, who, W){ const B=RULES
   const secAt=function(i){ let x=null; PL.secs.forEach(function(q){ if(i>=q.b && i<q.b+q.bars) x=q; }); return x; };
   if(from>0 && P.d){ /* 들어오기 앞: 북이 한 박 이끎 */ const b1=from*M; drum(b1-1, 38, .3); drum(b1-0.5, 38, .4); }
   for(let i=from;i<bars;i++){ const q=secAt(i), SC=(q&&B.sec[q.n])||{g:0}; sg=SC.g; const b0=i*M, c=chord(b0), c2=(M===4)?chord(b0+2):c, R=low(c[0]), last=(i===bars-1); const F=up(c2[2], low(c2[0])), F1=(F>R+9)?F-12:F, nx=chord(b0+M)[0], N=low(nx);
-    if(last){ bass(b0, R, M-0.2, .58); if(P.d){ drum(b0, 36, .5); drum(b0, DI==='브러시'||DI==='빈티지드럼'?51:46, .36); } if(P.perc && P.perc.h) perc(b0, 64, .5); if(P.pz && who!=='피치카토' && bandReady('피치카토')) [up(c[0],55), up(c[1],57), up(c[2],60)].forEach(function(m){ playNote('피치카토', m, .45, tt(b0), VG.g, gainDb+B.pzDb, 0, 0); }); continue; }
+    /* 맺음: 하나씩 빠짐은 북이 먼저 빠지고 베이스만, 쌓는 맺음은 다 같이 짚다가 몰고 숨 쉬고 빰 */
+    const pzHit=function(x, v){ if(P.pz && who!=='피치카토' && bandReady('피치카토')) [up(c[0],55), up(c[1],57), up(c[2],60)].forEach(function(m){ playNote('피치카토', m, v, tt(b0+x), VG.g, gainDb+B.pzDb, 0, 0); }); }; const CR=(DI==='브러시'||DI==='빈티지드럼')?51:46;
+    if(PL.end==='strip' && i>=PL.landBar){ bass(b0, R, M-0.2, .5-(i-PL.landBar)*.05); if(i===PL.landBar){ if(P.d){ drum(b0, 36, .46); drum(b0, CR, .32); } if(P.perc && P.perc.h) perc(b0, 64, .42); } else if(i===PL.landBar+1 && P.d) drum(b0, CR, .24); if(last) pzHit(0, .3); continue; }
+    if(PL.end==='build' && i>=PL.landBar && !last){ const k=i-PL.landBar, HT=(DI==='브러시')?38:38; sg=1; if(k<=1){ bass(b0, R, M-0.3, .6); if(P.d){ drum(b0, 36, .56); drum(b0, CR, .44); if(k===1) drum(b0+M-1, HT, .36), drum(b0+M-0.5, HT, .44); } if(P.perc) perc(b0, 64, .5); pzHit(0, .46); }
+      else if(k===2){ for(let x=0;x<M;x++){ bass(b0+x, R, .8, .5+x*.04); if(P.d){ drum(b0+x, 36, .46+x*.03); drum(b0+x, HT, .36+x*.06); } pzHit(x, .38+x*.04); if(P.perc) perc(b0+x, 64, .4+x*.04); } }
+      else { const n=(M===4)?4:2; for(let x=0;x<n;x++){ bass(b0+x*.5, R, .4, .56+x*.03); if(P.d){ drum(b0+x*.5, HT, .44+x*.06); if(x<n-1) drum(b0+x*.5+.25, HT, .34+x*.05); } if(P.perc) perc(b0+x*.5, 64, .46+x*.04); } /* 숨, 그 끝에 두 꾸 */ if(P.d){ drum(b0+M-1, 36, .3); drum(b0+M-0.5, 36, .4); } } continue; }
+    if(last && PL.end!=='segue'){ bass(b0, R, M-0.2, .58); if(P.d){ drum(b0, 36, .5); drum(b0, DI==='브러시'||DI==='빈티지드럼'?51:46, .36); } if(P.perc && P.perc.h) perc(b0, 64, .5); if(P.pz && who!=='피치카토' && bandReady('피치카토')) [up(c[0],55), up(c[1],57), up(c[2],60)].forEach(function(m){ playNote('피치카토', m, .45, tt(b0), VG.g, gainDb+B.pzDb, 0, 0); }); continue; }
     const turn=!!(q && i===q.b+q.bars-1), FL=(turn && P.d)?idPick(r, B.fills):null, cut=FL?M-FL[0][0]:M; if(FL){ nf++; }
     if(P.b==='waltz'){ bass(b0, (i>from && chord(b0-M)[0]===c[0] && r()<.6)?F1:R, 0.95, .56); if(turn || r()<.25){ const st=sc.map(function(x){ return (K+x)%12; }); const o=[-2,-1,1,2].map(function(x){ return N+x; }).filter(function(m){ return m>=28 && st.indexOf(((m%12)+12)%12)>=0; }); if(o.length) bass(b0+2, o[Math.floor(r()*o.length)], .8, .38); } }
     else if(P.b==='long'){ bass(b0, R, 3.4, .5); if(r()<.35) bass(b0+3, up(c[2], R), .9, .36); }
@@ -55,4 +62,4 @@ function bandPlay(id, when, beat, bars, S, gainDb, swing, who, W){ const B=RULES
       if(q && i===q.b && i>from && SC.more) drum(b0, DI==='브러시'||DI==='빈티지드럼'?51:46, .42); }   /* 새 구간 첫 박 */
     if(P.pz && who!=='피치카토' && bandReady('피치카토')) P.pz.forEach(function(x){ const C2=x[0]<2?c:c2; [up(C2[1],57), up(C2[2],60)].forEach(function(m){ playNote('피치카토', m, x[1]*(0.9+0.2*r()), tt(b0+x[0]), VG.g, gainDb+B.pzDb+sg, 0, 0); }); np++; });
     if(P.perc){ if(P.perc.sh) for(let h=0;h<2*M;h++) if(!(SC.thin && h%2) && r()<.96) perc(b0+h/2, 70, P.perc.sh[h%4]); if(P.perc.h && !SC.thin && (ENG.bandN>1 || i>=from+2)) P.perc.h[i%2].forEach(function(x){ if(x[3]==null || r()<x[3]) perc(b0+x[0], x[1], x[2]); }); } }
-  ENG.lastBand={id:id, from:from, bars:bars, bass:nb, drum:nd, perc:np, fill:nf, bi:BI, di:DI}; ENG.log.push([Date.now(), '리듬', (BI==='업라이트'?'콘트라베이스':'일렉 베이스')+' '+nb+'음'+(nd?', '+DI+' '+nd+'번':'')+(np?', 타악 '+np+'번':'')]); }
+  ENG.lastBand={how:W.how, id:id, from:from, bars:bars, bass:nb, drum:nd, perc:np, fill:nf, bi:BI, di:DI}; ENG.log.push([Date.now(), '리듬', (BI==='업라이트'?'콘트라베이스':'일렉 베이스')+' '+nb+'음'+(nd?', '+DI+' '+nd+'번':'')+(np?', 타악 '+np+'번':'')]); }

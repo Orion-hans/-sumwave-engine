@@ -2,12 +2,14 @@
    라운지에서 결 멜로디 한 번은 완성된 짧은 곡 하나: 네 마디씩 구간, 구간마다 화음 진행, 마디 첫 박에서만 바뀌는 화음, 마지막은 딸림(또는 bVII)에서 으뜸으로 닫고 선율과 베이스와 북이 같은 첫 박에 떨어짐. 바닥은 으뜸음과 5도만 조용히 이어 감 */
 RULES.song={ places:['lounge'], maxSec:84, pb:4,
   forms:[['A','A2','B','A3'],['A','A2','B','B2','A3'],['A','B','A2','B2','A3'],['A','A2','B','A3','B2','A4'],['A','A2','B','C','A3'],['A','B','A2','C','A3']],
+  /* 센 가락(B)부터 여는 꼴 */
+  formsB:[['B','A','A2','B2'],['B','A','B2','A2','B3'],['B','A','C','B2'],['B','A','A2','C','B2']], formsB3:[['B','A','A2','B2','A3','B3'],['B','A','C','B2','A2','B3']],
   /* 왈츠는 마디가 짧아 여섯, 일곱 구간 */
   forms3:[['A','A2','B','B2','A3','A4'],['A','A2','B','A3','C','A4'],['A','A2','B','A3','B2','C','A4'],['A','B','A2','B2','C','A3','A4']],
   /* 빠르기 배(시간대 빠르기에 곱함). 앰비언트 빠르기 그대로면 보사와 탱고와 왈츠가 그 춤으로 안 들려서 */
   pace:{bossa:1.3, tango:1.3, waltz:1.35, jazz:1.2, citypop:1.2, hook:1.2, kids:1.2, folk:1.15, synthwave:1.15, arp:1.1, anime:1.05},
   /* 구간 세기: 기(A) 승(A2) 전(B) 결(끝 A). 선율과 반주와 리듬이 함께 */
-  arc:{A:0.88, A2:0.94, B:1.04, B2:1.06, C:0.96, A3:1.0, A4:1.02},
+  arc:{A:0.88, A2:0.94, B:1.04, B2:1.06, B3:1.06, C:0.96, A3:1.0, A4:1.02},
   /* 진행(음계 자리, 0 = 으뜸). M 장3도 선법, m 단3도 선법. 줄어든 3화음은 songDeg 가 이웃 화음으로 */
   prog:{
     def:{M:{A:[[0,5,3,4],[0,4,5,3],[0,3,5,4]], B:[[3,4,2,5],[5,3,0,4],[3,0,1,4]]}, m:{A:[[0,5,2,6],[0,6,5,6],[0,3,6,2]], B:[[5,6,0,2],[3,0,5,6],[5,2,3,6]]}},
@@ -34,17 +36,19 @@ RULES.song={ places:['lounge'], maxSec:84, pb:4,
     ballad:[['피아노','anime'],['일렉피아노','block']], anime:[['피아노','anime'],['하프','harparp'],['일렉피아노','block']], romantic:[['피아노','anime'],['하프','harparp']], cinematic:[['피아노','anime'],['하프','harparp']], newage:[['피아노','newage'],['하프','harparp']], impress:[['하프','harparp'],['피아노','block']], classic:[['피아노','alberti'],['하프','alberti']], baroque:[['하프','alberti'],['피아노','alberti']],
     folk:[['통기타','finger'],['나일론기타','finger'],['피아노','block']], waltz:[['피아노','oompah'],['나일론기타','oompah'],['하프','oompah'],['일렉피아노','oompah']], hook:[['통기타','finger'],['일렉피아노','block'],['피아노','block']], kids:[['피아노','dyad'],['나일론기타','finger']], minyo:[], gugak:[], exotic:[], call:[]}, compDb:-4.5, compTrim:{'피아노':-1.5,'일렉피아노':-2,'통기타':-7.5,'오르간':-7,'하프':-9.5,'나일론기타':0,'아코디언':-6},   /* 받침 악기끼리 같은 크기로(두 음을 여리게 친 것을 잰 값) */
   why:'예전에는 바닥 화음이 44초마다 시계로 바뀌어 곡 하나에 화음이 둘뿐이고 마디 가운데서 바뀌었음(846곡을 재서 찾음)' };
-function songOn(S, inst){ return RULES.song.places.indexOf(S.place)>=0 && !RULES.idiom.space[inst]; }
+function songOn(S, inst){ return !!ENG.dusk || RULES.song.places.indexOf(S.place)>=0 && !RULES.idiom.space[inst]; }
 function songDeg(d){ const sc=RULES.harmony.modes[ENG.mode||'major'].sc; for(let g=0;g<3;g++){ const q=(sc[(d+4)%7]-sc[d%7]+12)%12; if(q===7) return d; d=(d+5)%7; } return 0; }
 function songComp(id, inst){ const L=RULES.song.comp[id]||RULES.song.comp.def; return L.filter(function(x){ return x[0]!==inst && bandReady(x[0]); })[0]||null; }
 /* 닫기 앞 화음: 장3도 딸림이 있으면 V, 없으면 bVII(한 음 아래), 그것도 없으면 IV */
 function songCad(){ const sc=RULES.harmony.modes[ENG.mode||'major'].sc, th=function(d){ return (sc[(d+2)%7]-sc[d]+12)%12; }, f=function(d){ return (sc[(d+4)%7]-sc[d]+12)%12===7; }; if(f(4)&&th(4)===4) return 4; if(f(6)&&sc[6]===10) return 6; return 3; }
 /* 곡 하나의 얼개: 구간 차례, 마디마다 화음, 첫머리(리듬만 두 마디) */
-function songPlan(id, M, beat, r, lead){ const SG=RULES.song, pb=SG.pb, maj=RULES.harmony.modes[ENG.mode||'major'].sc[2]===4, bar=M*beat; const maxB=Math.floor((SG.maxSec-lead*bar)/bar); let form, ch=[], secs=[];
+function songPlan(id, M, beat, r, lead, end, hook){ const SG=RULES.song, pb=SG.pb, maj=RULES.harmony.modes[ENG.mode||'major'].sc[2]===4, bar=M*beat; const tail=(end==='strip')?3:(end==='build')?4:0; const maxB=Math.floor((SG.maxSec+(tail?8:0)-(lead+tail)*bar)/bar); let form, ch=[], secs=[];
   if(id==='blues'){ form=SG.blues.form.slice(0, maxB>=24?6:3); form.forEach(function(n){ ch=ch.concat(SG.blues.ch[n]); }); if(form.length===3){ ch[10]=0; ch[11]=0; } }
-  else { const fit=(M===3?SG.forms3:SG.forms).filter(function(f){ return f.length*pb<=maxB; }); form=fit.length?idPick(r, fit):['A','B','A2']; const Q=(SG.prog[id]||SG.prog.def)[maj?'M':'m']; const a=idPick(r, Q.A), b=idPick(r, Q.B), D=SG.prog.def[maj?'M':'m']; const c=idPick(r, D.B.filter(function(x){ return String(x)!==String(b); })); const cad=songCad();
-    form.forEach(function(n, i){ let L=(n[0]==='A'?a:n[0]==='B'?b:c).slice(); const nx=form[i+1]; if(nx && nx[0]==='A' && n[0]!=='A') L[3]=cad; /* 되돌아가기 앞은 열어 둠 */ if(!nx){ L[2]=cad; L[3]=0; if(L[1]===cad) L[1]=(cad===4||cad===6)?3:5; } ch=ch.concat(L); }); }
-  ch=ch.map(songDeg); let b0=lead; form.forEach(function(n){ secs.push({n:n, b:b0, bars:pb}); b0+=pb; }); const ld=[]; for(let i=0;i<lead;i++) ld.push(i%2?ch[1]:ch[0]); return {form:form, secs:secs, ch:ld.concat(ch), lead:lead, bars:b0, M:M, beat:beat}; }
+  else { let fit=(hook?(M===3?SG.formsB3:SG.formsB):(M===3?SG.forms3:SG.forms)).filter(function(f){ return f.length*pb<=maxB; }); if(fit.length>1) fit=fit.filter(function(f){ return String(f)!==ENG.lastForm; }); form=fit.length?idPick(r, fit):hook?['B','A','B2']:['A','B','A2']; ENG.lastForm=String(form); const Q=(SG.prog[id]||SG.prog.def)[maj?'M':'m']; const a=idPick(r, Q.A), b=idPick(r, Q.B), D=SG.prog.def[maj?'M':'m']; const c=idPick(r, D.B.filter(function(x){ return String(x)!==String(b); })); const cad=songCad();
+    form.forEach(function(n, i){ let L=(n[0]==='A'?a:n[0]==='B'?b:c).slice(); const nx=form[i+1]; if(nx && nx[0]==='A' && n[0]!=='A') L[3]=cad; /* 되돌아가기 앞은 열어 둠 */ if(!nx && end==='segue'){ L[3]=cad; if(L[2]===cad) L[2]=(cad===4||cad===6)?3:5; } else if(!nx){ L[2]=cad; L[3]=(end==='build')?5:0; if(L[1]===cad) L[1]=(cad===4||cad===6)?3:5; } ch=ch.concat(L); }); }
+  const C0=songCad(); if(end==='strip') ch=ch.concat([3,0,0]); else if(end==='build') ch=ch.concat([C0===3?2:3, C0, C0, 0]);
+  ch=ch.map(songDeg); let b0=lead; form.forEach(function(n){ secs.push({n:n, b:b0, bars:pb}); b0+=pb; }); const landBar=b0-1; if(tail){ secs.push({n:end==='strip'?'S':'K', b:b0, bars:tail}); b0+=tail; }
+  /* 끝으로 가며 느려짐: W(박) 은 늘어난 박 */ const SL=(end==='rit')?[M*(b0-2), M, 0.5]:(end==='strip')?[M*(b0-2), M, 0.35]:(end==='build')?[M*(b0-1)-2, 2, 0.6]:null; const W=function(b){ if(!SL || b<=SL[0]) return b; const x=Math.min(1, (b-SL[0])/SL[1]); return b+SL[1]*SL[2]*x*x/2; }; const ld=[]; for(let i=0;i<lead;i++) ld.push(i%2?ch[1]:ch[0]); return {form:form, secs:secs, ch:ld.concat(ch), lead:lead, tail:tail, landBar:landBar, end:end, W:W, bars:b0, M:M, beat:beat}; }
 /* 같은 음이 세 번 넘게 이어지면 가운데 것을 옆 음으로 비켜 줌. 센박은 다른 화음 음으로 */
 function songUnstick(notes, Sx, when, beat, keep, lo, hi, place){ const N=notes.filter(function(n){ return !n.orn; }).sort(function(a,z){ return a.b-z.b; }); let run=1; for(let i=1;i<N.length;i++){ if(N[i].m!==N[i-1].m){ run=1; continue; } run++; if(run<=keep || N[i].end) continue; const n=N[i], pcs=idChordPcs(idChordAt(when+n.b*beat, place)), nx=N[i+1], j=Sx.indexOf(n.m); if(j<0) continue; const dir=(nx&&nx.m!==n.m)?(nx.m>n.m?1:-1):(Math.random()<0.5?1:-1);
     const ok=function(x){ if(x==null || x<lo || x>hi) return false; const pc=x%12; return pcs.indexOf(pc)>=0 || (!n.strong && !pcs.some(function(q){ return idSemi(q,pc); })); }; for(const k of [dir,-dir,2*dir,-2*dir,3*dir,-3*dir]) if(ok(Sx[j+k])){ n.m=Sx[j+k]; run=1; break; } } }
