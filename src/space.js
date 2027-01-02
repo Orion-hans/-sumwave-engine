@@ -63,7 +63,7 @@ function suiteState(S, inp, G, date, min, lay){ const why=S.why, id=RULES.suite.
 /* 판단 끝에 얹는 것: 비 세기, 사람 수, 달 자리 */
 function resolve(inp){ const P=RULES.people; const n=(inp.people!=null && isFinite(inp.people))?Math.max(0, +inp.people):null; let crowd=inp.crowd; const cap=P.cap[inp.place];
   if(n!=null && cap){ const r=n/((inp.cap>0)?inp.cap:cap); crowd=r<P.quiet?'quiet':(r<P.busy?'normal':'busy'); }
-  const S=resolveCore(Object.assign({}, inp, {crowd:crowd})); S.mm=inp.mm; S.people=n;
+  const S=resolveCore(Object.assign({}, inp, {crowd:crowd})); if(PROG.cur && S.place==='suite') progState(S, inp.layers||{}); S.mm=inp.mm; S.people=n;
   if(!S.off){ if((S.place==='lobby'||S.place==='lounge') && P.crowdDb[crowd]) S.dba=Math.min(RULES.level.cap, S.dba+P.crowdDb[crowd]);
     if(n!=null && cap) S.why.push(['사람', n+'명이라 '+({quiet:'한산',normal:'보통',busy:'혼잡'})[crowd]]);
     if(n!=null && cap) S.fill=Math.min(1.2, n/((inp.cap>0)?inp.cap:cap));
@@ -71,6 +71,7 @@ function resolve(inp){ const P=RULES.people; const n=(inp.people!=null && isFini
     if(n!=null && P.rooms.indexOf(S.place)>=0){ S.empty=(n===0); if(S.empty){ S.dba+=P.emptyDb; S.ambMul=(S.ambMul==null?1:S.ambMul)*P.emptyAmb; S.gk=null; S.hpOn=false; } S.why.push(['사람', n?n+'명':'아무도 없음. 작게 기다림']); } }
   /* 내 소리: 바닥, 호흡, 앰비언트, 울림을 따로 켜고 끔 */
   { const lay=inp.layers||{}; S.bedOn=!!lay.sumwave; S.breathOn=lay.breath!==false; S.resoOn=!!lay.reso; S.ambOn=lay.amb!==false; if(!S.off){ S.swOn=S.bedOn||(S.breathOn && lay.breath!=null); const a=inp.amb||0, k=S.ambOn?(a<0?Math.pow(10,a/12):1):0; const f=Object.assign({muffle:0, cosmos:0, warp:0}, S.fx||{}); if(S.fx||a>0){ f.muffle*=k; f.warp*=k; f.cosmos=Math.min(1, f.cosmos*k+(S.ambOn&&a>0?a/12*0.55:0)); S.fx=f; } S.motion=(S.motion||0)*k; } }
+  if(S.run){ S.swOn=S.bedOn=S.breathOn=S.resoOn=false; }
   const m=inp.moon||[0,0], K=RULES.moon, x=Math.max(-1,Math.min(1,m[0]||0)), y=Math.max(-1,Math.min(1,m[1]||0)); S.moon=[x,y]; S.natXdb=x<0?-K.lift*x:-K.cut*x*x; S.musXdb=x>0?K.lift*x:-K.cut*x*x;
   if(y){ const f=Object.assign({muffle:0, cosmos:0, warp:0}, S.fx||{}); if(y>0) f.cosmos=Math.max(f.cosmos, y*K.cosmos); else f.muffle=Math.max(f.muffle, -y*K.muffle); S.fx=f; }
   closeApply(S, inp); hrApply(S);

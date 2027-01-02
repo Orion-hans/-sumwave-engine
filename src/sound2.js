@@ -93,6 +93,7 @@ function melNeeded(S, lay){ if(!S || !lay) return []; const add=[]; const M=RULE
   (RULES.marks[S.place]||[]).forEach(function(x){ if(ENG.files.mel[x.inst]) add.push(x.inst); });
   if(S.sigOn && S.pal) S.pal.forEach(function(p){ const B=RULES.sigSub[p[0]]; if(B && ENG.files.mel[B.inst] && add.indexOf(B.inst)<0) add.push(B.inst); }); if(ENG.files.mel['별빛종'] && add.indexOf('별빛종')<0) add.push('별빛종');
   let L=[]; if(S.place==='refresh') L=lay.handpan?['핸드팬']:[]; else if(S.place==='lobby'){ const G=RULES.lobbyGen; L=G.melInsts.concat([G.arpInst,'패드','현','베이스']).filter(function(k, i, a){ return a.indexOf(k)===i && ENG.files.mel[k]; }); } else if((S.place==='public'||S.place==='room'||S.place==='lounge'||(S.place==='suite'&&S.gk)) && lay.gugak) L=(S.insts||M.insts).concat(Object.keys(ENG.files.mel).filter(function(k){ return M.insts.indexOf(k)<0 && k!=='핸드팬' && !side(k) && !M.note[k] && !RULES.points[k]; }));
+  if(S.prog){ const q=progInsts(S); if(S.run) return q; q.forEach(function(k){ if(add.indexOf(k)<0) add.push(k); }); }
   L=L.filter(function(k){ return !genreOut(S, k); }); if(S.place!=='lobby' && S.place!=='refresh') L=liteKeep(melInsts(S), S).slice(); if(S.rhythm) RULES.band.kits.forEach(function(k){ if(ENG.files.mel[k]) L.push(k); });
   if(S.place!=='lobby') L.slice().forEach(function(k){ if(ORN[k] && ENG.files.mel[ORN[k]]) L.push(ORN[k]); });
   add.forEach(function(k){ if(L.indexOf(k)<0) L.push(k); }); return L; }
