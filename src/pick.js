@@ -13,7 +13,7 @@ RULES.mels={
 RULES.melsSleep=['breath','space','sing','classic','none'];
 RULES.insG=[['건반',['피아노','일렉피아노','오르간','첼레스타']],['줄',['나일론기타','통기타','일렉기타','하프','첼로','피치카토']],['두드림',['비브라폰','마림바','칼림바']],['동양',['가야금','거문고','양금','고토','생황','편경']],['그 밖',['아코디언','신스플럭']]];
 /* 알아서 고를 때의 악기 밭: 단계의 힘마다 */
-RULES.insPool={ hi:['피아노','일렉피아노','통기타','나일론기타','일렉기타','마림바','비브라폰','칼림바','신스플럭','하프','가야금','양금','피치카토'], mid:['피아노','나일론기타','통기타','칼림바','마림바','하프','비브라폰','일렉피아노','가야금','첼로','양금','아코디언'], low:['피아노','첼로','하프','비브라폰','일렉피아노','나일론기타','거문고','생황','고토','첼레스타','가야금'], on:['피아노','일렉피아노','비브라폰','하프','첼로'], am:['피아노','하프','나일론기타','첼레스타','통기타','마림바','칼림바','가야금'] };
+RULES.insPool={ hi:['피아노','일렉피아노','통기타','나일론기타','일렉기타','마림바','비브라폰','칼림바','신스플럭','하프','가야금','양금','피치카토'], mid:['피아노','나일론기타','통기타','칼림바','마림바','하프','비브라폰','일렉피아노','가야금','첼로','양금','아코디언'], low:['피아노','첼로','하프','비브라폰','일렉피아노','나일론기타','거문고','생황','고토','첼레스타','가야금'], on:['피아노','비브라폰','하프','첼로','나일론기타'], am:['피아노','하프','나일론기타','첼레스타','통기타','마림바','칼림바','가야금'] };
 const PICK={ ins:[], mel:'', sp:'' }; try{ const o=JSON.parse(localStorage.getItem('sw_pick')||'null'); if(o){ if(Array.isArray(o.ins)) PICK.ins=o.ins.filter(function(k){ return RULES.melody.insts.indexOf(k)>=0; }); ['mel','sp'].forEach(function(k){ if(RULES.mels[o[k]]) PICK[k]=o[k]; }); } }catch(err){}
 function pickSave(){ try{ localStorage.setItem('sw_pick', JSON.stringify(PICK)); }catch(err){} ENG.gkLeft=0; ENG.gkNext=0; BT.ym=null; }
 const insKo=function(k){ return (RULES.melody.ko||{})[k]||k; };
@@ -21,7 +21,7 @@ const insKo=function(k){ return (RULES.melody.ko||{})[k]||k; };
 function progIns(c, i){ const P=c.P, h=P.ph[i]; if(!h) return []; const ok=function(k){ return !!(ENG.files&&ENG.files.mel)?matHas(k):true; }; if(h.ins && h.ins.length){ const L=h.ins.filter(ok); if(L.length) return L; } if(PICK.ins.length){ const L=PICK.ins.filter(ok); if(L.length) return L; } if(P.keep || P.k==='run') return (h.insts||[]).slice();
   const g=h.g||0, W=RULES.insPool[h.st?(h.st==='on'?'on':'am'):(g>=.7?'hi':(g>=.3?'mid':'low'))], r=rngOf(Math.floor((c.seed||0)*1e6)+(i+1)*7919), out=[], av=(c.mus&&c.mus.av)||[]; const take=function(L){ const a=L.filter(function(k){ return out.indexOf(k)<0 && ok(k); }), b=a.filter(function(k){ return av.indexOf(k)<0; }), q=b.length?b:a; if(q.length) out.push(q[Math.floor(r()*q.length)]); }; if(h.insts) take(h.insts); take(W); take(W); return out; }
 /* 이 단계의 선율: '' 는 알아서 */
-function progMel(c, i){ const h=c.P.ph[i]; let m=(h&&h.mel)||PICK.mel; if(c.P.k==='sleep' && RULES.melsSleep.indexOf(m)<0) m=''; return m; }
+function progMel(c, i){ const h=c.P.ph[i]; let m=(h&&h.mel)||PICK.mel||(h&&h.md)||''; if((c.P.k==='sleep'||c.P.dark) && RULES.melsSleep.indexOf(m)<0) m=''; return m; }
 /* 고른 선율을 상태에: 쉼표뿐인 단계(바디스캔 등)는 그 단계에서 직접 골랐을 때만 선율이 들어감 */
 function pickApply(S, c, i, lay){ const h=c.P.ph[i], M=RULES.mels[progMel(c, i)]; S.insts=progIns(c, i); S.mel=M?progMel(c, i):''; if(M && M.none){ S.gk=null; return; } if(!S.gk && !h.gap && !(h.g>=.3) && ((h.ins&&h.ins.length)||h.mel) && lay && lay.gugak && c.T-c.t>40) S.gk=[24,44]; }
 /* 결 멜로디에서 고른 선율 쓰기 */

@@ -71,7 +71,7 @@ function resolve(inp){ const P=RULES.people; const n=(inp.people!=null && isFini
     if(n!=null && P.rooms.indexOf(S.place)>=0){ S.empty=(n===0); if(S.empty){ S.dba+=P.emptyDb; S.ambMul=(S.ambMul==null?1:S.ambMul)*P.emptyAmb; S.gk=null; S.hpOn=false; } S.why.push(['사람', n?n+'명':'아무도 없음. 작게 기다림']); } }
   /* 내 소리: 바닥, 호흡, 앰비언트, 울림을 따로 켜고 끔 */
   { const lay=inp.layers||{}; S.bedOn=!!lay.sumwave; S.breathOn=lay.breath!==false; S.resoOn=!!lay.reso; S.ambOn=lay.amb!==false; if(!S.off){ S.swOn=S.bedOn||(S.breathOn && lay.breath!=null); const a=inp.amb||0, k=S.ambOn?(a<0?Math.pow(10,a/12):1):0; const f=Object.assign({muffle:0, cosmos:0, warp:0}, S.fx||{}); if(S.fx||a>0){ f.muffle*=k; f.warp*=k; f.cosmos=Math.min(1, f.cosmos*k+(S.ambOn&&a>0?a/12*0.55:0)); S.fx=f; } S.motion=(S.motion||0)*k; } }
-  if(S.run||S.hush||S.noise){ S.swOn=S.bedOn=S.breathOn=S.resoOn=false; }
+  if(S.run||S.hush||S.noise||S.song){ S.swOn=S.bedOn=S.breathOn=S.resoOn=false; }
   const m=inp.moon||[0,0], K=RULES.moon, x=Math.max(-1,Math.min(1,m[0]||0)), y=Math.max(-1,Math.min(1,m[1]||0)); S.moon=[x,y]; S.natXdb=x<0?-K.lift*x:-K.cut*x*x; S.musXdb=x>0?K.lift*x:-K.cut*x*x;
   if(y){ const f=Object.assign({muffle:0, cosmos:0, warp:0}, S.fx||{}); if(y>0) f.cosmos=Math.max(f.cosmos, y*K.cosmos); else f.muffle=Math.max(f.muffle, -y*K.muffle); S.fx=f; }
   closeApply(S, inp); hrApply(S);
