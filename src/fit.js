@@ -19,7 +19,7 @@ RULES.natFit={
     ['소나기', /소나기/, '비가 한 시간 3 mm 넘을 때 자주, 약한 비에는 지붕 비']],
   calm:['lounge','room','suite'],
   why:'녹음 이름으로 가림. 새 녹음도 이름에 이 말이 들어 있으면 같은 규칙을 따름' };
-function natFit(name, X){ X=X||{}; const g=X.g==null?1:X.g, light=X.light||'day', w=X.weather||'clear', mm=X.mm, night=(light==='night'), dusk=(light==='dusk'); let v=1; const has=function(re){ return re.test(name); };
+function natFit(name, X){ X=X||{}; const g=X.g==null?1:X.g, light=X.light||'day', w=X.weather||'clear', mm=X.mm, night=(light==='night'), dusk=(light==='dusk'); let v=1; if(X.wave && /파도/.test(name) && !/^(먼|잔잔한) 파도/.test(name)) return 0; const has=function(re){ return re.test(name); };
   const snowDay=(w==='snow'), rain=(w==='rain'), calm=RULES.natFit.calm.indexOf(X.place)>=0, steady=(X.role==='mask'||X.role==='sleep');
   if(has(/해식동굴|^물속$|잔물결|창문 비|천 위 비/)) return 0;   /* 형 2026-12-07 목록에서 뺌 */
   if(has(/여름/) && g!==2 && g!==3) return 0;
@@ -42,4 +42,4 @@ function natFit(name, X){ X=X||{}; const g=X.g==null?1:X.g, light=X.light||'day'
   if(rain && mm!=null){ if(has(/소나기/)) v*=mm>=3?2:0.1; else if(has(/^비_|창문|천 위/)) v*=mm>=3?0.5:1.3; }
   if(X.role==='mask' && has(/습지|잔물결/)) v*=0.2;
   return v; }
-function natCtx(S){ return {g:S&&S.term?S.term.group:null, light:S&&S.light, weather:S&&S.weather, mm:S&&S.mm, min:S&&S.min, place:S&&S.place, role:(S&&S.natRole)||(S&&S.mode&&S.mode.role==='mask'?'mask':null)}; }
+function natCtx(S){ return {g:S&&S.term?S.term.group:null, light:S&&S.light, weather:S&&S.weather, mm:S&&S.mm, min:S&&S.min, place:S&&S.place, wave:!!(S&&S.waveOnly), role:(S&&S.natRole)||(S&&S.mode&&S.mode.role==='mask'?'mask':null)}; }

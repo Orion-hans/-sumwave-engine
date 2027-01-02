@@ -59,7 +59,7 @@ function brGain(sh, D){ const cc=D.lo+(D.hi-D.lo)*Math.pow(sh, D.ex); const g=Ma
 /* 한 숨씩 예약. 목표 숨이 바뀌면 숨마다 0.25초씩 다가감(룸 세션은 처음부터 그 숨) */
 function breathTick(S, now, off){ const N=ENG.N; if(!S.breath && !S.br){ soulFlat(now); return; } if(LEAD.live){ if(off || RULES.lead.places.indexOf(S.place)<0) leadEnd(); else return; } if(ENG.lead && (off || RULES.lead.places.indexOf(S.place)<0)) ENG.lead=null; try{ swbTick(S, now, off); }catch(err){} const tgt=brOf(S); const D=RULES.swell[S.swellDepth||'normal']||RULES.swell.normal;
   if(!isFinite(ENG.breathNext) || !ENG.breathNext || ENG.breathNext<now-1) ENG.breathNext=Math.max(now+0.1, (ENG.breathEnd||0)+0.01);
-  const bkey=S.place+'|'+(S.combo?S.combo.id:'')+'|'+(S.place==='room'&&S.roomT!=null); if(ENG.breathKey!==bkey || !ENG.brCur){ ENG.breathKey=bkey; if(!ENG.lead) ENG.brCur=Object.assign({}, tgt); }
+  const bkey=S.place+'|'+(S.combo?S.combo.id:'')+'|'+(S.place==='room'&&S.roomT!=null)+(PROG.cur&&PROG.cur.P.sig?'|'+PROG.cur.id+PROG.cur.seed:''); if(ENG.breathKey!==bkey || !ENG.brCur){ ENG.breathKey=bkey; if(!ENG.lead) ENG.brCur=Object.assign({}, tgt); }
   const filt=!off && S.motion>0 && S.place!=='public' && S.breathOn!==false;
   while(ENG.breathNext<now+0.6){ const c=ENG.brCur; if(ENG.lead){ const L=leadNext(tgt); c.i=L.i; c.h1=L.h1; c.o=L.o; c.h2=L.h2; } else ['i','h1','o','h2'].forEach(function(k){ const d=(tgt[k]||0)-(c[k]||0); c[k]=(c[k]||0)+Math.max(-0.25, Math.min(0.25, d)); }); c.tech=tgt.tech; c.ko=tgt.ko;
     const C=c.i+c.h1+c.o+c.h2; if(!(C>1.5)){ ENG.brCur=Object.assign({}, tgt); break; } const t0=ENG.breathNext;
