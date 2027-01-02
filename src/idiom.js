@@ -86,7 +86,7 @@ function idPick(r, a){ return a[Math.floor(r()*a.length)]; }
 function idW(r, W){ let t=0; for(const k in W) t+=W[k]; let x=r()*t; for(const k in W){ x-=W[k]; if(x<=0) return k; } return Object.keys(W)[0]; }
 const ID_CONT={arch:function(x){ return Math.sin(Math.PI*x); }, fall:function(x){ return 1-x; }, rise:function(x){ return x; }, wave:function(x){ return 0.5+0.5*Math.sin(2*Math.PI*x); }, valley:function(x){ return 1-Math.sin(Math.PI*x); }, flat:function(){ return 0.5; }, leap:function(x){ return x<0.2?x*4:0.8-0.6*(x-0.2); }};
 /* 이 악기로 숨 멜로디를 쓸지 결 멜로디를 쓸지, 결이면 무엇인지(악기가 바뀔 때 한 번) */
-function idChoose(inst, S){ const I=RULES.idiom, R=Math.random; const slot=idSlot(S); const b=I.breath; let pB=(S.place==='room')?b.room:(S.place==='suite'?0.5:(S.place==='lounge'?0:b.public)); if(b.gk.indexOf(inst)>=0) pB=Math.min(0.9, pB*b.gugak); if(!I.w[inst]) pB=1;
+function idChoose(inst, S){ if(S.bgm) return bgmChoose(inst, S); const I=RULES.idiom, R=Math.random; const slot=idSlot(S); const b=I.breath; let pB=(S.place==='room')?b.room:(S.place==='suite'?0.5:(S.place==='lounge'?0:b.public)); if(b.gk.indexOf(inst)>=0) pB=Math.min(0.9, pB*b.gugak); if(!I.w[inst]) pB=1;
   if(R()<pB && RULES.breathMel.insts.indexOf(inst)>=0) return {mode:'breath'};
   const W=Object.assign({}, I.w[inst]); const CT=(S.place==='lounge')?RULES.lounge.styles:I.ctx; for(const q in CT) if(W[q]) W[q]*=CT[q]; const ln=I.time[slot].lean; for(const q in ln) if(W[q]) W[q]*=ln[q];
   const md=ENG.mode; if(md==='lydian' && W.impress) W.impress*=2; if(md==='major'||md==='aeolian') ['classic','romantic','chorale','waltz'].forEach(function(q){ if(W[q]) W[q]*=1.5; });
@@ -133,12 +133,12 @@ function idVary(ph, how, bars, M){ const r=Math.random, total=bars*(M||4); let o
   else if(how==='rhy'){ o.forEach(function(n,i){ if(i%3===1 && n.d>=1){ n.d/=2; o.splice(i+1,0,{b:n.b+n.d, d:n.d, deg:n.deg+(r()<0.5?1:-1)}); } }); o.sort(function(a,z){ return a.b-z.b; }); }
   return o; }
 /* 바닥 화성 진행을 앞으로 내다봄: 시각 t 의 화음(음계 자리) */
-function idChordAt(t, place){ const SO=ENG.song; if(SO && t>=SO.when-0.1 && t<SO.when+SO.bars*SO.M*SO.beat+0.1) return SO.ch[Math.max(0, Math.min(SO.ch.length-1, Math.floor((t-SO.when+0.03)/(SO.M*SO.beat))))]; const PG=RULES.harmony.prog; if(PG.places.indexOf(place)<0 || !ENG.chordProg) return 0; let deg=ENG.chordDeg||0, i=ENG.chordI||0, next=ENG.stay?Infinity:(ENG.chordNext||Infinity), pr=ENG.chordProg; const sec=ENG.chordGrid?ENG.chordGrid.sec:(PG.sec[place]||60); let g=0;
+function idChordAt(t, place){ const SO=ENG.song; if(SO && t>=SO.when-0.1 && t<SO.when+SO.bars*SO.M*SO.beat+0.1) { const bp=(t-SO.when+0.03)/(SO.M*SO.beat), c=SO.ch[Math.max(0, Math.min(SO.ch.length-1, Math.floor(bp)))]; return c&&c.h?c.h[bp-Math.floor(bp)>=0.5?1:0]:c; } const PG=RULES.harmony.prog; if(PG.places.indexOf(place)<0 || !ENG.chordProg) return 0; let deg=ENG.chordDeg||0, i=ENG.chordI||0, next=ENG.stay?Infinity:(ENG.chordNext||Infinity), pr=ENG.chordProg; const sec=ENG.chordGrid?ENG.chordGrid.sec:(PG.sec[place]||60); let g=0;
   while(t>=next && g<20){ i++; if(i>=pr.length){ i=0; if(ENG.chordGrid && ENG.chordNxt) pr=ENG.chordNxt; } deg=pr[i]; next+=sec; g++; } return deg; }
-function idChordPcs(deg){ const sc=RULES.harmony.modes[ENG.mode||'major'].sc, K=ENG.key; return [0,2,4].map(function(x){ return (K+sc[(deg+x)%7])%12; }); }
+function idChordPcs(deg){ if(typeof deg==='object'){ const c=deg.h?deg.h[0]:deg, q=BG_Q[c.q]||BG_Q.M; return [0,q[0],q[1]].map(function(x){ return (ENG.key+c.r+x)%12; }); } const sc=RULES.harmony.modes[ENG.mode||'major'].sc, K=ENG.key; return [0,2,4].map(function(x){ return (K+sc[(deg+x)%7])%12; }); }
 function idSemi(a,b){ const d=Math.abs(((a-b)%12+12)%12); return d===1||d===11; }
 /* 결 멜로디 한 번(꼴 하나). 돌려주는 것: 길이(초) */
-function playIdiom(inst, st, when, out, gainDb, S){ const I=RULES.idiom, D=I.styles[st.id], r=Math.random, DNA=st.DNA, C=RULES.melody.note[inst], IR=I.inst[inst]||{lo:57, hi:81, v:[48,66]};
+function playIdiom(inst, st, when, out, gainDb, S){ if(S.bgm){ if(BG.run!==ENG.gkRun){ BG.run=ENG.gkRun; bgmKey(when); } BG.now=null; const k=bgmTune(S, inst); if(k) return playTune(k, inst, when, out, gainDb, S); } const I=RULES.idiom, D=I.styles[st.id], r=Math.random, DNA=st.DNA, C=RULES.melody.note[inst], IR=I.inst[inst]||{lo:57, hi:81, v:[48,66]};
   const SP=I.space[inst]||null, noOrn=I.noOrn.indexOf(inst)>=0; const M=D.met||4, SONG=songOn(S, inst), beat=60/(st.bpm*(SP?SP.bpm:1)*(SONG?(RULES.song.pace[st.id]||1):1)); const K=ENG.key, F=ENG.frame; const Sx=[]; for(let m=30;m<=100;m++) if(F.indexOf(((m-K)%12+12)%12)>=0) Sx.push(m);
   const idx=function(m){ let b=0; for(let i=0;i<Sx.length;i++) if(Math.abs(Sx[i]-m)<Math.abs(Sx[b]-m)) b=i; return b; }; const lo=idx(IR.lo), hi=idx(IR.hi);
   const center=Math.max(lo+2, Math.min(hi-2, Math.round(lo+(hi-lo)*(0.38+DNA.reg+0.2*r())))); const pb=SONG?RULES.song.pb:D.pb?idPick(r,D.pb):(DNA.phr===8 && D.slow?8:idPick(r,[2,4,4,DNA.phr]));
