@@ -251,7 +251,7 @@
   /* 혼자 돌기: 날씨, 지켜보기, 센서, 멀리서 고치기, 저장 */
   UIX.auto=params.get('autostart')==='1'; REMOTE.id=params.get('id'); SENSOR.url=params.get('sensor');
   UIX.remote=function(o){ if(Array.isArray(o.hours) && o.hours.length===2 && hm(o.hours[0])<hm(o.hours[1])){ OPS.refreshHours=o.hours.slice(); const L=RULES.modes.map(function(m){ return [m.from,m.to]; }); L[0][0]=o.hours[0]; L[L.length-1][1]=o.hours[1]; if(!modesOk(L)){ modesUse(L); OPS.modes=L; modesTable(); } } if(Array.isArray(o.off)) o.off.forEach(function(d){ if(/^\d{4}-\d\d-\d\d$/.test(d)) OPS.events[d]=OPS.events[d]||'쉬는 날'; }); if(typeof o.volume==='number'){ ENG.trims.master=Math.max(-24, Math.min(6, o.volume)); $('vol').value=ENG.trims.master; $('volTxt').textContent=ENG.trims.master+' dB'; } opsSave(); evList(); dayKey=''; apiSet(o); };
-  wxLoad(); setInterval(wxLoad, 60000); window.addEventListener('online', function(){ MAT.failAt=0; WX.tryAt=0; wxLoad(); if(UIX.auto) matSave(); });
+  wxLoad(); siteFollow(); setInterval(function(){ wxLoad(); siteFollow(); }, 60000); document.addEventListener('visibilitychange', function(){ if(!document.hidden){ wxLoad(); siteFollow(); } }); window.addEventListener('online', function(){ MAT.failAt=0; WX.tryAt=0; wxLoad(); if(UIX.auto) matSave(); });
   /* 오래 틀기 시험 */
   const soakShow=function(){ const on=!!(SOAK.s&&!SOAK.s.done); $('soakTxt').textContent=soakText(); $('soakX').hidden=!on; $('soakQ').hidden=$('soakL').hidden=on; };
   const soakGo=function(h, mute){ UI.always=true; $('always').checked=true; if(!ENG.on) power(true); soakStart(h, mute); SOAK.s.place=UI.place; soakShow(); };

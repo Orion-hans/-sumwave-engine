@@ -22,9 +22,9 @@
   /* 공간 판: 고르고, 위치와 날씨를 맞추고, 틂 */
   const DESC={lobby:'시간대마다 바뀌는 큰 음악', lounge:'여러 장르 곡이 이어짐', public:'일하는 동안 깔리는 자연음', refresh:'매시 바뀌는 자연 풍경', room:'10분, 20분, 40분 쉼', suite:'쉼, 집중, 잠'}; $('place').querySelectorAll('button').forEach(function(b){ const t=document.createElement('small'); t.textContent=DESC[b.dataset.v]||''; b.appendChild(t); });
   $('siteCity').innerHTML='<option value="">다른 도시</option>'+RULES.cities.map(function(c,i){ return '<option value="'+i+'">'+c[0]+'</option>'; }).join('');
-  let siteSay=''; $('siteBase').onclick=function(){ siteSay=''; siteSet(null); spotTick(); }; $('siteCity').onchange=function(){ const c=RULES.cities[+this.value]; if(this.value==='' || !c) return; siteSay=''; siteSet({name:c[0], lat:c[1], lon:c[2]}); spotTick(); };
-  $('siteHere').onclick=function(){ siteSay='위치를 찾는 중'; spotTick(); siteHere().then(function(){ siteSay=''; spotTick(); }, function(m){ siteSay=m; spotTick(); }); };
-  $('spotGo').onclick=function(){ UIX.panel('spot', false); if(!ENG.on) UIX.power(true); say(); };
+  let siteSay='', siteAsk=!!UIX.fresh; try{ if(localStorage.getItem('sw_site')) siteAsk=false; }catch(err){} $('siteBase').onclick=function(){ siteSay=''; siteAsk=false; siteSet(null); spotTick(); }; $('siteCity').onchange=function(){ const c=RULES.cities[+this.value]; if(this.value==='' || !c) return; siteSay=''; siteAsk=false; siteSet({name:c[0], lat:c[1], lon:c[2]}); spotTick(); };
+  $('siteHere').onclick=function(){ siteAsk=false; siteSay='위치를 찾는 중'; spotTick(); siteHere().then(function(){ siteSay=''; spotTick(); }, function(m){ siteSay=m; spotTick(); }); };
+  $('spotGo').onclick=function(){ UIX.panel('spot', false); if(!ENG.on) UIX.power(true); say(); /* 처음 쓰는 기기는 틀 때 한 번 위치를 물음 */ if(siteAsk){ siteAsk=false; siteHere().catch(function(){ UIX.flash('위치를 못 받았어요', RULES.site.name+' 날씨로 틀어요. 공간에서 바꿀 수 있어요', 7000); }); } };
   const spName=function(){ return RULES.spaces.filter(function(x){ return x.id===UI.place; })[0].ko; };
   function spotTick(){ const n=RULES.site.name, w=UI.wxNow, c=RULES.cities.map(function(x){ return x[0]; }).indexOf(n); $('siteBase').classList.toggle('on', n===RULES.site.base.name); $('siteHere').classList.toggle('on', n==='지금 여기'); $('siteCity').value=c<0?'':String(c); $('siteMsg').textContent=siteSay; $('wxBig').textContent=UI.wx!=='auto'?RULES.weather[UI.weather].ko:(w?RULES.weather[UI.weather].ko+(w.temp!=null?' '+Math.round(w.temp)+'도':''):(WX.err?'날씨를 못 받았어요':'날씨 받는 중')); $('spotGo').textContent=ENG.on?'다 됐어요':spName()+' 틀기'; }
   /* 처음 두 가지만 알려 줌 */
