@@ -90,7 +90,7 @@ function pick(group, key){ const r=ENG.real[group]&&ENG.real[group][key]; if(r&&
 function melOf(inst){ const r=ENG.real.mel&&ENG.real.mel[inst]; if(r&&r.length) return r; return (ENG.bufs.mel&&ENG.bufs.mel[inst])||[]; }
 const GENRE_ONLY=['일렉기타','신스플럭','통기타','오르간','아코디언','첼레스타','칼림바','피치카토'];
 /* 장르 악기(일렉기타, 통기타, 신스 플럭, 오르간 들)는 라운지와 공용공간에서만. 쉬는 방의 결은 그대로 */
-function genreOut(S, k){ return GENRE_ONLY.indexOf(k)>=0 && ((S.place!=='lounge' && S.place!=='public') || !matHas(k)); }   /* 재료 파일이 없으면 안 나옴 */
+function genreOut(S, k){ if(S.prog && !S.run && matHas(k)) return false; return GENRE_ONLY.indexOf(k)>=0 && ((S.place!=='lounge' && S.place!=='public') || !matHas(k)); }   /* 재료 파일이 없으면 안 나옴 */
 function matHas(k){ return !!(ENG.files&&ENG.files.mel&&ENG.files.mel[k]); }
 function melInsts(S){ const all=(S.insts||RULES.melody.insts).slice(); if(ENG.real.mel) Object.keys(ENG.real.mel).forEach(function(k){ if(all.indexOf(k)<0 && RULES.melody.insts.indexOf(k)<0 && (!ENG.instOff||!ENG.instOff[k])) all.push(k); }); return all.filter(function(k){ if(genreOut(S, k)) return false; if(k==='생황' && ENG.key!==2 && !(ENG.real.notes&&ENG.real.notes['생황'])) return false; return melOf(k).length>0 || !!RULES.melody.note[k]; }); }
 /* 메모리: 악기를 컴퓨터는 여덟, 휴대폰은 다섯씩만 풀어 두고, 악기가 바뀔 때마다 하나씩 갈아 끼움(라운지 스물셋을 다 풀면 680 MB) */
@@ -140,9 +140,9 @@ function engineApply(S){ const C=ENG.ctx; if(!C) return; const N=ENG.N, now=C.cu
       if(now>=ENG.gkNext-0.6){ let when=Math.max(now+0.1, ENG.gkNext); if(!seg && RULES.sumwave.phrase.startOnInhale && S.swOn){ const br=ENG.breathLog.filter(function(x){ return x.t>=when-0.02; })[0]; when=br?br.t:ENG.breathNext; }
         const inst=ENG.gkInst, gdb=(S.gkDb==null?-9:S.gkDb)-6; let dur, label;
         const VG=vGroup(N.gate.gugak);
-        if(useNotes(inst) && (ENG.gkModeRun!==ENG.gkRun || ENG.gkModeInst!==inst)){ ENG.gkModeRun=ENG.gkRun; ENG.gkModeInst=inst; ENG.gkMode=(inst==='피아노' && RULES.melody.pianoPiece.places.indexOf(S.place)>=0 && Math.random()<(flowOn(S)?RULES.flow.piece[0]+(RULES.flow.piece[1]-RULES.flow.piece[0])*flowE(S):RULES.melody.pianoPiece.p))?{mode:'piece'}:idChoose(inst, S); ENG.gkStInst=inst; ENG.gkSt={ph:0, mot:null}; }
+        if(useNotes(inst) && (ENG.gkModeRun!==ENG.gkRun || ENG.gkModeInst!==inst)){ ENG.gkModeRun=ENG.gkRun; ENG.gkModeInst=inst; ENG.gkMode=S.mel?(pickMode(inst, S)||idChoose(inst, S)):(inst==='피아노' && RULES.melody.pianoPiece.places.indexOf(S.place)>=0 && Math.random()<(flowOn(S)?RULES.flow.piece[0]+(RULES.flow.piece[1]-RULES.flow.piece[0])*flowE(S):RULES.melody.pianoPiece.p))?{mode:'piece'}:idChoose(inst, S); ENG.gkStInst=inst; ENG.gkSt={ph:0, mot:null}; }
         const GM=ENG.gkMode||{mode:'breath'};
-        const FR=(!seg && !ENG.dusk && Math.random()<RULES.frag.p)?fragPick():null; if(FR){ dur=oneShot(FR.f.buf, VG.g, when, gdb+RULES.frag.db, 0, FR.rate); label=FR.f.inst+' 연주 조각 '+FR.f.e.name; (ENG.noteLog=ENG.noteLog||[]).push({inst:FR.f.inst, m:ENG.key+60, src:0, t:when}); }
+        const FR=(!seg && !ENG.dusk && !S.mel && !S.prog && Math.random()<RULES.frag.p)?fragPick():null; if(FR){ dur=oneShot(FR.f.buf, VG.g, when, gdb+RULES.frag.db, 0, FR.rate); label=FR.f.inst+' 연주 조각 '+FR.f.e.name; (ENG.noteLog=ENG.noteLog||[]).push({inst:FR.f.inst, m:ENG.key+60, src:0, t:when}); }
         else if(inst==='피아노' && GM.mode==='piece' && useNotes(inst)){ dur=pianoPiece(when, VG.g, gdb+RULES.melody.pianoPiece.db); ENG.gkLeft=1; label='피아노 곡'; }
         else if(useNotes(inst) && GM.mode==='idiom'){ dur=playIdiom(inst, GM, when, VG.g, gdb, S); const LP=ENG.lastPhrase; label=(ENG.dusk?'해 질 녘 곡, ':'')+inst+' '+LP.ko+' ('+LP.form+', '+LP.bpm+' BPM'+(LP.open?', '+LP.open+', '+LP.end+', '+LP.link:'')+')'; if(ENG.dusk) ENG.tonicUntil=when+dur+2; }
         else if(useNotes(inst) && RULES.breathMel.insts.indexOf(inst)>=0){ if(ENG.gkStInst!==inst){ ENG.gkStInst=inst; ENG.gkSt={ph:0, mot:null}; } dur=(RULES.melody.note[inst].leg?playLegato:playBreathPhrase)(inst, ENG.gkSt, when, VG.g, gdb); label=inst+' 숨 멜로디 ('+({A:'제시',A2:'대답',B:'조임',R:'풂'})[ENG.lastPhrase.form]+')'; }
