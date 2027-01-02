@@ -88,9 +88,11 @@ function engineStart(){ if(ENG.ctx) return ENG.ctx; const AC=window.AudioContext
 function pick(group, key){ const r=ENG.real[group]&&ENG.real[group][key]; if(r&&r.length) return r; const p=ENG.bufs[group]; return key==null?p:(p&&p[key])||[]; }
 /* 멜로디 구절: 악기마다. 재료가 있는 악기는 재료, 없으면 임시 소리. 한 악기로 넷에서 여섯 구절을 이어 감 */
 function melOf(inst){ const r=ENG.real.mel&&ENG.real.mel[inst]; if(r&&r.length) return r; return (ENG.bufs.mel&&ENG.bufs.mel[inst])||[]; }
-const GENRE_ONLY=['일렉기타','신스플럭','통기타','오르간','아코디언','첼레스타','칼림바','피치카토'];
+const GENRE_ONLY=['일렉기타','신스플럭','통기타','오르간','아코디언','첼레스타','칼림바','피치카토','플루트','클라리넷','색소폰'];
+/* 관악 셋은 곡으로 부르는 자리(라운지, BGM)에서만 저절로 나옴 */
+const LOUNGE_ONLY=['플루트','클라리넷','색소폰'];
 /* 장르 악기(일렉기타, 통기타, 신스 플럭, 오르간 들)는 라운지와 공용공간에서만. 쉬는 방의 결은 그대로 */
-function genreOut(S, k){ if(S.prog && !S.run && matHas(k)) return false; return GENRE_ONLY.indexOf(k)>=0 && ((S.place!=='lounge' && S.place!=='public') || !matHas(k)); }   /* 재료 파일이 없으면 안 나옴 */
+function genreOut(S, k){ if(S.prog && !S.run && matHas(k)) return false; if(LOUNGE_ONLY.indexOf(k)>=0 && S.place!=='lounge') return true; return GENRE_ONLY.indexOf(k)>=0 && ((S.place!=='lounge' && S.place!=='public') || !matHas(k)); }   /* 재료 파일이 없으면 안 나옴 */
 function matHas(k){ return !!(ENG.files&&ENG.files.mel&&ENG.files.mel[k]); }
 function melInsts(S){ const all=(S.insts||RULES.melody.insts).slice(); if(ENG.real.mel) Object.keys(ENG.real.mel).forEach(function(k){ if(all.indexOf(k)<0 && RULES.melody.insts.indexOf(k)<0 && (!ENG.instOff||!ENG.instOff[k])) all.push(k); }); return all.filter(function(k){ if(genreOut(S, k)) return false; if(k==='생황' && ENG.key!==2 && !(ENG.real.notes&&ENG.real.notes['생황'])) return false; return melOf(k).length>0 || !!RULES.melody.note[k]; }); }
 /* 메모리: 악기를 컴퓨터는 여덟, 휴대폰은 다섯씩만 풀어 두고, 악기가 바뀔 때마다 하나씩 갈아 끼움(라운지 스물셋을 다 풀면 680 MB) */

@@ -56,7 +56,7 @@ const RULES={
   masks:{water:'물', rain:'비', wind:'바람', snowwind:'눈바람', fire:'모닥불'},
   fire:{db:-4, why:'손으로 켜는 층. 켜면 바탕 힘의 합에 들어가서 전체 크기는 그대로'},
   chime:{overBed:3, minGapSec:3, why:'정시마다 편종 한 번. 시각을 알리는 가장 또렷한 신호'},
-  melody:{insts:['피아노','일렉피아노','하프','나일론기타','통기타','일렉기타','신스플럭','비브라폰','마림바','오르간','아코디언','첼레스타','칼림바','피치카토','고토','첼로','생황','거문고','가야금','양금','편경'], hold:[4,6], ko:{'일렉피아노':'일렉 피아노','나일론기타':'나일론 기타','일렉기타':'일렉 기타','신스플럭':'신스 플럭'}, why:'멜로디는 한 악기로 넷에서 여섯 구절을 이어 가고 그다음 다른 악기로 넘어감. 구절마다 악기가 바뀌면 산만해서',
+  melody:{insts:['피아노','일렉피아노','하프','나일론기타','통기타','일렉기타','신스플럭','비브라폰','마림바','오르간','아코디언','첼레스타','칼림바','피치카토','플루트','클라리넷','색소폰','고토','첼로','생황','거문고','가야금','양금','편경'], hold:[4,6], ko:{'일렉피아노':'일렉 피아노','나일론기타':'나일론 기타','일렉기타':'일렉 기타','신스플럭':'신스 플럭'}, why:'멜로디는 한 악기로 넷에서 여섯 구절을 이어 가고 그다음 다른 악기로 넘어감. 구절마다 악기가 바뀌면 산만해서',
     /* 치고 뜯는 악기는 음 하나씩 뽑은 음판으로 엔진이 멜로디를 그 자리에서 지음. 음판은 단3도마다 한 음, 여린 것과 센 것 두 겹 */
     step:3, note:{
       '피아노':{lo:48, hi:84, slot:8, vel:[45,80], mlo:62, mhi:81, patch:'Kontakt > Cinematic Studio Piano/CSP Piano'},
@@ -86,6 +86,14 @@ const RULES={
       '첼레스타':{lo:60, hi:96, snd:12, slot:5, vel:[90], patch:'SO 원본 플레이 63 Celesta'},
       '칼림바':{lo:48, hi:84, slot:4, vel:[90], patch:'SO 명상 10 민속 악기 선율 African Kalimba'},
       '피치카토':{lo:43, hi:85, slot:3, vel:[90], patch:'SO 플레이 23 현 합주 String Ensemble Pizzicato'},
+      /* 2027-01-02 밤 형 "그럼 재료를 더 만들자". 로직 라이브러리 낱소리 녹음(EXS)을 바로 자름. 관악 셋은 이어 붊(leg): 줄 안은 머리를 건너뛰고, 같은 음이 이어지거나 넓게 뛰면 혀로 다시 붊(tg) */
+      '플루트':{db:-2, keys:[60,62,64,66,68,70,72,74,76,78,80,82,84,86,88,90,92], lo:60, hi:92, slot:5, vel:[80], leg:true, tg:true, att:0.1, joinOff:0.6, hold:4.2, rel:0.16, noArt:['bup','gup','bdown'], patch:'로직 Flute Solo(z_Legacy Orchestral) 비브라토 긴 음. 느리게 부푸는 머리만 앞당김'},
+      '클라리넷':{db:-2.5, keys:[50,52,54,56,58,60,62,64,66,68,70,72,74,76,78,80,82,84,86], lo:50, hi:86, slot:5, vel:[80], leg:true, tg:true, att:0.1, joinOff:0.6, hold:4, rel:0.16, noArt:['bup','gup','bdown'], patch:'로직 Clarinet Solo(z_Legacy Orchestral) 긴 음. 머리 앞당김'},
+      '색소폰':{db:-3, keys:[44,48,50,52,53,55,57,59,62,64,65,67,69,71,72,74,76], lo:44, hi:76, slot:5, vel:[80], leg:true, tg:true, att:0.08, joinOff:0.5, hold:3.5, rel:0.13, noArt:['gup'], patch:'로직 Tenor Sax(z_Legacy) 긴 음'},
+      '금관':{med:true, keys:[46,49,55,58,61,64,67,70,73,76,79], lo:46, hi:79, slot:4, vel:[80], patch:'로직 Funk Horn Section 긴 음(트럼펫 색소폰 트롬본이 옥타브로 겹친 녹음, 높이는 아래 음)'},
+      '합창':{med:true, keys:[43,46,49,52,54,56,58,60,62,64,66,68,70,72,74,76,78,80], lo:43, hi:80, slot:6, vel:[80], patch:'로직 Mixed Choir Ah'},
+      '뮤트기타':{med:true, keys:[40,43,45,47,48,50,52,55,57,59,60,62,64,67,69,71,72,74,76], lo:40, hi:76, slot:1, vel:[80], patch:'로직 Muted Electric Guitar, 다른 타현 두 벌'},
+      '썰매방울':{med:true, keys:[60], slot:2, vel:[45,90], unp:true, patch:'로직 Orchestral Kit Sleigh Bells 여린 것과 센 것'},
       '빈티지드럼':{med:true, keys:[36,37,38,42,46,51], slot:2, vel:[45,90], unp:true, patch:'로직 Seventies Kit 녹음(킥, 사이드스틱, 스네어, 하이햇, 연 하이햇, 라이드). 여린 겹은 여리게 친 녹음'},
       '고토':{lo:55, hi:82, slot:6, vel:[50,90], skip:[55], patch:'Japanese Koto (로직 라이브러리 그대로, SO 패치 없음). 55 는 기음이 옥타브보다 28 dB 작아 한 옥타브 위로 들려 안 씀'},
       /* 2026-12-04 16:36 형 "향피리 샤쿠하치, 아쟁산조는 다 빼야겠어. 첼로의 밴딩같이 위로 올라가는 그런 소리는 빼야겠어": 세 악기 뺌, 첼로 noArt(밑에서 올려 꺾기 bup, 위에서 꾸며 내리기 gup 안 씀) */
@@ -179,9 +187,9 @@ RULES.motion={ centerHz:3200, depthHz:2600, sweepSec:73, panSec:41, pan:0.55, sp
   why:'숨웨이브 바닥에만. 73초에 한 번 고음이 열렸다 닫히고(600~5800 Hz), 41초에 한 번 좌우로 흐름. 리프레시룸 1, 웰니스룸 0.6, 공용공간과 로비는 끔' };
 
 /* 라운지(2026-12-31 형 "라운지 추가하고 룸 추가하자") */
-RULES.lounge={ natDb:-10, swBus:-9, gap:[8,24], gkDb:0, insts:['피아노','일렉피아노','나일론기타','통기타','일렉기타','신스플럭','비브라폰','마림바','첼로','하프','오르간','아코디언','첼레스타','칼림바','피치카토'],
+RULES.lounge={ natDb:-10, swBus:-9, gap:[8,24], gkDb:0, insts:['피아노','일렉피아노','나일론기타','통기타','일렉기타','신스플럭','비브라폰','마림바','첼로','하프','오르간','아코디언','첼레스타','칼림바','피치카토','플루트','클라리넷','색소폰'],
   pool:{ clear:[['water',2],['wind',2],['birds',1]], cloudy:[['wind',2],['water',2]], rain:[['rain',3]], snow:[['snowwind',1],['water',1]], wind:[['wind',3]] },
-  styles:{jazz:2.2, bossa:2.2, citypop:1.8, lofi:1.6, ballad:1.4, blues:1.3, waltz:1.3, folk:1.2, soul:2, tango:1.4, synthwave:1.2, hook:1.2},
+  styles:{jazz:2.2, bossa:2.2, citypop:1.8, lofi:1.6, ballad:1.4, blues:1.3, waltz:1.3, folk:1.2, soul:2, tango:1.4, synthwave:1.2, hook:1.2, disco:1.3},
   why:'피아노, 일렉 피아노, 나일론 기타, 비브라폰, 마림바, 첼로, 하프가 재즈, 보사, 시티팝, 로파이 결로 자주 나옴. 자연음은 바탕보다 10 dB 아래, 멀리서 나는 것 위주. 국악기 바닥은 안 씀' };
 /* 룸: 고르는 것 셋 */
 RULES.suite={ modes:{

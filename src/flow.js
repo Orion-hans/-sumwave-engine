@@ -4,7 +4,7 @@ RULES.flow={ places:['lounge'], hold:[3,4],
   shapes:{ '큰 산':[[0,.3],[12,.45],[27,.72],[40,1],[48,.7],[55,.25],[60,.2]], '두 물결':[[0,.35],[14,.85],[27,.35],[42,1],[51,.5],[57,.2],[60,.2]], '일찍 오르는':[[0,.45],[10,.9],[24,.6],[38,.85],[49,.35],[60,.2]] },
   slot:{morning:0.85, noon:1, afternoon:0.95, evening:0.88, night:0.65},
   /* 결마다 기운. 지금 기운과 가까운 결이 더 자주 */
-  style:{call:.2, gugak:.3, minyo:.35, exotic:.45, osti:.6, float:.1, newage:.2, impress:.2, chorale:.2, romantic:.32, ballad:.34, cinematic:.38, lofi:.4, minimal:.4, classic:.45, waltz:.5, arp:.5, folk:.55, blues:.58, baroque:.6, anime:.6, kids:.6, jazz:.62, bossa:.62, soul:.7, tango:.75, synthwave:.8, hook:.88, citypop:.9}, width:0.24, floor:0.05,
+  style:{call:.2, gugak:.3, minyo:.35, exotic:.45, osti:.6, float:.1, newage:.2, impress:.2, chorale:.2, romantic:.32, ballad:.34, cinematic:.38, lofi:.4, minimal:.4, classic:.45, waltz:.5, arp:.5, folk:.55, blues:.58, baroque:.6, anime:.6, kids:.6, jazz:.62, bossa:.62, soul:.7, tango:.75, synthwave:.8, hook:.88, citypop:.9, disco:.94}, width:0.24, floor:0.05,
   gapLo:[11,22], gapHi:[2,7], recent:[0.15,0.4,0.7], piece:[0.5,0.12], bandP:[0.45,0.97], bpm:[0.95,1.05], turnMin:58.5,
   why:'한 시간이 한 묶음. 정각 뒤에는 잔잔한 결과 긴 쉼, 30~45분 둘레에는 신나는 결과 짧은 쉼과 리듬, 정각 앞에는 다시 비움. 58.5분이 지나면 새 곡을 시작하지 않아 정각에 조가 바뀔 때 곡이 잘리지 않음' };
 RULES.link={ day:0.35, max:12,

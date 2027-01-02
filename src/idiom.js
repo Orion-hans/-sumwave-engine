@@ -9,6 +9,7 @@ RULES.idiom={
     folk:{ko:'포크 켈틱 꾸밈', rh:[[0.75,0.25,0.5,0.5,1,1],[0.5,0.25,0.25,1,2],[1,0.75,0.25,2],[0.25,0.25,0.5,1,2],[1,0.5,0.5,1,1],[1.5,0.5,1,1]], leapUp:0.2, ct:['arch','wave'], amp:3, orn:'turn'},
     gugak:{ko:'국악 시김새', rh:[[3,1],[2,1,1],[4],[1.5,0.5,2],[3,0.5,0.5],[1.5,1.5,1],[-1,1,2],[2,2]], st:{'-1':34,'1':22,'-2':12,'2':8,'0':6,'3':4,'-3':5}, leapUp:0.25, ct:['fall','arch','valley'], amp:3, orn:'sigim', slow:true},
     citypop:{ko:'시티팝 당김', rh:[[1.5,1.5,1],[-0.5,1,0.5,2],[0.5,1,0.5,0.5,1.5],[1,0.5,1,1.5],[-0.5,0.5,0.5,0.5,2],[0.5,0.5,1,2],[1.5,0.5,0.5,1.5]], st:{'-1':26,'1':26,'0':14,'-2':10,'2':10,'3':5,'-3':4}, leapUp:0.3, ct:['wave','arch','fall'], amp:3, orn:'slide'},
+    disco:{ko:'누디스코', rh:[[0.5,0.5,0.5,0.5,2],[1.5,0.5,0.5,1.5],[-0.5,0.5,0.5,0.5,1,1],[0.75,0.75,0.5,2],[0.5,1,0.5,-2],[1,0.5,0.5,0.5,1.5]], st:{'-1':26,'1':24,'0':18,'-2':10,'2':12,'3':5,'-3':4}, leapUp:0.3, ct:['wave','arch','rise'], amp:3, orn:'slide', pb:[2,4]},
     bossa:{ko:'보사노바', rh:[[1.5,1,1.5],[1,0.5,1,1.5],[0.5,1,0.5,2],[1.5,0.5,2],[-1,1,0.5,1.5]], st:{'-1':30,'1':26,'0':18,'-2':10,'2':8}, leapUp:0.15, ct:['fall','wave'], amp:2},
     baroque:{ko:'바로크 시퀀스', gen:'seq', ct:['fall'], amp:3, pb:[2,4]},
     arp:{ko:'아르페지오 선율', arp:true, rh:[[0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5],[0.25,0.25,0.25,0.25,0.5,0.5,1,1],[0.5,0.5,0.5,0.5,2],[0.75,0.75,0.5,0.5,0.5,1]], st:{'1':30,'-1':30,'2':14,'-2':14,'3':4}, ct:['wave','arch','rise'], amp:4, short:0.8},
@@ -36,19 +37,22 @@ RULES.idiom={
   /* 악기마다 결 무게(작곡 앱 IDW). 피아노 일렉 피아노는 형 12월 4일 "피아노 계열은 장르폭을 확 넓히자"로 넓힘. 아쟁 편경은 엔진에서 정함. breath 는 숨 멜로디(명상 양금 주제) 몫 */
   w:{
     '피아노':{anime:4, romantic:4, classic:3, newage:3, cinematic:3, impress:3, ballad:3, citypop:3, jazz:3, bossa:3, lofi:3, soul:2, waltz:2, tango:2, blues:2, chorale:2, minimal:2, baroque:2, float:2, kids:1.5, hook:1.5, folk:1.5, exotic:1, minyo:1, gugak:1, arp:1},
-    '일렉피아노':{soul:4, citypop:4, lofi:4, jazz:3, ballad:3, float:3, bossa:3, blues:2, newage:2, hook:2, romantic:2, impress:2, minimal:1.5, synthwave:1.5, anime:1, arp:1, waltz:1, tango:1, chorale:1},
+    '일렉피아노':{disco:3, soul:4, citypop:4, lofi:4, jazz:3, ballad:3, float:3, bossa:3, blues:2, newage:2, hook:2, romantic:2, impress:2, minimal:1.5, synthwave:1.5, anime:1, arp:1, waltz:1, tango:1, chorale:1},
     '하프':{arp:4, classic:3, impress:3, anime:3, romantic:2, folk:2, waltz:2, float:1},
     '비브라폰':{jazz:4, citypop:3, lofi:3, bossa:3, ballad:2, impress:2, minimal:1, blues:1.5, float:1.5, waltz:1},
     '마림바':{minimal:4, arp:3, folk:2, hook:2, kids:1, bossa:1},
     '나일론기타':{bossa:4, tango:3, folk:3, classic:2, romantic:2, ballad:2, waltz:2},
-    '일렉기타':{soul:3, citypop:4, lofi:4, jazz:3, blues:3, ballad:2, bossa:2, synthwave:1},
+    '일렉기타':{disco:3, soul:3, citypop:4, lofi:4, jazz:3, blues:3, ballad:2, bossa:2, synthwave:1},
     '통기타':{folk:4, ballad:3, hook:3, waltz:2, newage:2, romantic:1, anime:1, kids:1, blues:1},
     '오르간':{soul:4, blues:3, chorale:3, jazz:2, ballad:2, citypop:1, lofi:1},
     '아코디언':{tango:4, waltz:4, folk:3, romantic:1, bossa:1, hook:1},
     '첼레스타':{kids:3, arp:3, impress:2, anime:2, lofi:2, minimal:2, citypop:1, waltz:1},
     '칼림바':{minimal:4, arp:3, folk:3, lofi:2, kids:2, bossa:1},
     '피치카토':{kids:3, classic:3, tango:2, waltz:2, minimal:2, baroque:2, hook:1},
-    '신스플럭':{citypop:3, synthwave:3, lofi:3, minimal:2, arp:2, hook:1.5},
+    '플루트':{bossa:4, impress:4, folk:4, classic:3, waltz:3, jazz:2, newage:2, romantic:2, anime:2, baroque:2, kids:1},
+    '클라리넷':{jazz:4, classic:4, waltz:3, romantic:3, tango:2, folk:2, kids:2, impress:2, baroque:1, ballad:1, bossa:1},
+    '색소폰':{jazz:4, soul:4, bossa:3, citypop:3, ballad:3, blues:3, lofi:3, disco:2},
+    '신스플럭':{disco:4, citypop:3, synthwave:3, lofi:3, minimal:2, arp:2, hook:1.5},
     '첼로':{romantic:4, cinematic:4, chorale:2, classic:2, ballad:2, tango:2, float:2, exotic:1},
     '고토':{gugak:3, minyo:3, float:3, minimal:1, folk:1},
     '가야금':{gugak:4, minyo:4, folk:3, anime:2, arp:2, minimal:2, baroque:1, float:1, waltz:1, exotic:1},
@@ -64,13 +68,13 @@ RULES.idiom={
   /* 시간대(작곡 앱 TPROF 다섯 때): 악기 무게, 빠르기(엔진에서 정함, 앰비언트라 작곡 앱보다 느리게), 결 기울기(엔진에서 정함) */
   slots:[['morning',0,11*60],['noon',11*60,14*60],['afternoon',14*60,17*60],['evening',17*60,19*60],['night',19*60,24*60]],
   time:{
-    morning:{inst:{'오르간':1,'아코디언':2,'첼레스타':3,'칼림바':3,'피치카토':3,'통기타':2,'일렉기타':1,'신스플럭':1,'피아노':4,'가야금':4,'양금':4,'일렉피아노':2,'거문고':1,'하프':3,'나일론기타':2,'고토':2,'마림바':2,'비브라폰':1,'첼로':1,'편경':2,'생황':2}, bpm:[72,84], lean:{classic:1.5, folk:1.5, kids:1.3, anime:1.3, impress:1.3, newage:1.3, lofi:0.6, blues:0.5, jazz:0.6}},
-    noon:{inst:{'오르간':2,'아코디언':2,'첼레스타':2,'칼림바':3,'피치카토':3,'통기타':3,'일렉기타':3,'신스플럭':3,'피아노':3,'양금':4,'가야금':3,'일렉피아노':2,'거문고':1,'마림바':3,'나일론기타':3,'비브라폰':2,'하프':2,'고토':2,'편경':1,'생황':2}, bpm:[76,90], lean:{citypop:1.6, bossa:1.5, hook:1.4, minimal:1.3, arp:1.3, waltz:1.2}},
-    afternoon:{inst:{'오르간':2,'아코디언':3,'첼레스타':2,'칼림바':2,'피치카토':2,'통기타':3,'일렉기타':3,'신스플럭':2,'피아노':3,'가야금':3,'일렉피아노':3,'양금':2,'거문고':2,'하프':2,'나일론기타':2,'첼로':2,'비브라폰':2,'고토':2,'편경':1,'생황':1}, bpm:[70,84], lean:{lofi:1.4, jazz:1.3, ballad:1.3, bossa:1.3, tango:1.2}},
-    evening:{inst:{'오르간':3,'아코디언':3,'첼레스타':2,'칼림바':2,'피치카토':1,'통기타':2,'일렉기타':3,'신스플럭':2,'일렉피아노':4,'피아노':3,'거문고':3,'가야금':3,'양금':1,'첼로':3,'비브라폰':2,'나일론기타':2,'하프':2,'고토':1,'편경':1,'생황':1}, bpm:[64,76], lean:{romantic:1.6, cinematic:1.4, jazz:1.4, blues:1.3, ballad:1.4, chorale:1.2}},
-    night:{inst:{'오르간':3,'아코디언':2,'첼레스타':3,'칼림바':2,'피치카토':1,'통기타':2,'일렉기타':3,'신스플럭':2,'일렉피아노':4,'피아노':3,'거문고':3,'가야금':2,'양금':1,'비브라폰':4,'첼로':3,'나일론기타':2,'하프':1,'편경':1,'생황':1}, bpm:[60,72], lean:{lofi:1.6, jazz:1.6, float:1.5, impress:1.4, ballad:1.2, kids:0.3, hook:0.5}}},
+    morning:{inst:{'플루트':3,'클라리넷':2,'색소폰':0.5,'오르간':1,'아코디언':2,'첼레스타':3,'칼림바':3,'피치카토':3,'통기타':2,'일렉기타':1,'신스플럭':1,'피아노':4,'가야금':4,'양금':4,'일렉피아노':2,'거문고':1,'하프':3,'나일론기타':2,'고토':2,'마림바':2,'비브라폰':1,'첼로':1,'편경':2,'생황':2}, bpm:[72,84], lean:{classic:1.5, folk:1.5, kids:1.3, anime:1.3, impress:1.3, newage:1.3, lofi:0.6, blues:0.5, jazz:0.6}},
+    noon:{inst:{'플루트':3,'클라리넷':2,'색소폰':2.5,'오르간':2,'아코디언':2,'첼레스타':2,'칼림바':3,'피치카토':3,'통기타':3,'일렉기타':3,'신스플럭':3,'피아노':3,'양금':4,'가야금':3,'일렉피아노':2,'거문고':1,'마림바':3,'나일론기타':3,'비브라폰':2,'하프':2,'고토':2,'편경':1,'생황':2}, bpm:[76,90], lean:{citypop:1.6, disco:1.4, bossa:1.5, hook:1.4, minimal:1.3, arp:1.3, waltz:1.2}},
+    afternoon:{inst:{'플루트':2,'클라리넷':3,'색소폰':2.5,'오르간':2,'아코디언':3,'첼레스타':2,'칼림바':2,'피치카토':2,'통기타':3,'일렉기타':3,'신스플럭':2,'피아노':3,'가야금':3,'일렉피아노':3,'양금':2,'거문고':2,'하프':2,'나일론기타':2,'첼로':2,'비브라폰':2,'고토':2,'편경':1,'생황':1}, bpm:[70,84], lean:{lofi:1.4, jazz:1.3, ballad:1.3, bossa:1.3, tango:1.2}},
+    evening:{inst:{'플루트':1,'클라리넷':2,'색소폰':4,'오르간':3,'아코디언':3,'첼레스타':2,'칼림바':2,'피치카토':1,'통기타':2,'일렉기타':3,'신스플럭':2,'일렉피아노':4,'피아노':3,'거문고':3,'가야금':3,'양금':1,'첼로':3,'비브라폰':2,'나일론기타':2,'하프':2,'고토':1,'편경':1,'생황':1}, bpm:[64,76], lean:{romantic:1.6, cinematic:1.4, jazz:1.4, blues:1.3, ballad:1.4, chorale:1.2}},
+    night:{inst:{'플루트':1,'클라리넷':1.5,'색소폰':3.5,'오르간':3,'아코디언':2,'첼레스타':3,'칼림바':2,'피치카토':1,'통기타':2,'일렉기타':3,'신스플럭':2,'일렉피아노':4,'피아노':3,'거문고':3,'가야금':2,'양금':1,'비브라폰':4,'첼로':3,'나일론기타':2,'하프':1,'편경':1,'생황':1}, bpm:[60,72], lean:{lofi:1.6, jazz:1.6, float:1.5, impress:1.4, ballad:1.2, kids:0.3, hook:0.5}}},
   /* 악기 음역(작곡 앱 INST lo hi, 음판이 있는 자리 안으로) 과 세기(작곡 앱 v) */
-  inst:{'피아노':{lo:57, hi:84, v:[46,66]}, '일렉피아노':{lo:55, hi:81, v:[48,66]}, '하프':{lo:50, hi:84, v:[48,70]}, '비브라폰':{lo:55, hi:86, v:[44,64]}, '마림바':{lo:50, hi:84, v:[46,66]}, '나일론기타':{lo:52, hi:79, v:[50,72]}, '일렉기타':{lo:52, hi:79, v:[48,68]}, '통기타':{lo:52, hi:79, v:[48,70]}, '오르간':{lo:55, hi:81, v:[46,62]}, '아코디언':{lo:55, hi:84, v:[46,64]}, '첼레스타':{lo:72, hi:98, v:[44,62]}, '칼림바':{lo:53, hi:82, v:[48,68]}, '피치카토':{lo:52, hi:82, v:[48,68]}, '신스플럭':{lo:60, hi:88, v:[44,64]},
+  inst:{'피아노':{lo:57, hi:84, v:[46,66]}, '일렉피아노':{lo:55, hi:81, v:[48,66]}, '하프':{lo:50, hi:84, v:[48,70]}, '비브라폰':{lo:55, hi:86, v:[44,64]}, '마림바':{lo:50, hi:84, v:[46,66]}, '나일론기타':{lo:52, hi:79, v:[50,72]}, '일렉기타':{lo:52, hi:79, v:[48,68]}, '통기타':{lo:52, hi:79, v:[48,70]}, '오르간':{lo:55, hi:81, v:[46,62]}, '아코디언':{lo:55, hi:84, v:[46,64]}, '첼레스타':{lo:72, hi:98, v:[44,62]}, '칼림바':{lo:53, hi:82, v:[48,68]}, '피치카토':{lo:52, hi:82, v:[48,68]}, '신스플럭':{lo:60, hi:88, v:[44,64]}, '플루트':{lo:64, hi:88, v:[54,74]}, '클라리넷':{lo:55, hi:82, v:[54,74]}, '색소폰':{lo:50, hi:74, v:[56,78]},
     '첼로':{lo:45, hi:72, v:[60,84]}, '고토':{lo:57, hi:79, v:[50,72]},
     '가야금':{lo:55, hi:79, v:[50,72]}, '양금':{lo:60, hi:79, v:[44,62]}, '거문고':{lo:40, hi:64, v:[56,80]}, '편경':{lo:72, hi:84, v:[50,70]}},
   /* 2026-12-04 16:36 형 "고토는 괜찮은데 너무 음이 몰려. 아시아 계열은 좀 여백이 있어야해", "나일론 기타 장식음이 너무 이상해. 그런건 빼자" */
@@ -148,8 +152,8 @@ function playIdiom(inst, st, when, out, gainDb, S){ if(S.bgm){ if(BG.run!==ENG.g
   const PL=SONG?songPlan(st.id, M, beat, r, lead, FE.end, FE.open==='hook'):null; ENG.song=PL?Object.assign(PL, {when:when, id:st.id}):null; const MP=PL?motPlan(st.id, M, pb, DNA, ENG.songN):null;
   const form=PL?PL.form:idPick(r, I.forms); const maxBeats=PL?1e9:Math.floor(I.maxSec/beat); const lib={}; const notes=[], acc=[]; let barB=PL?PL.lead*M:0; const ARC=RULES.song.arc;
   const swing=(st.id==='jazz'||(st.id==='lofi'&&(PL?ENG.gkRun%2:r()<0.5)))?0.14:0, late=(st.id==='lofi')?0.03:0; const vel0=IR.v[0]+Math.floor(r()*6), vel1=IR.v[1];
-  let accT=(inst==='피아노')?((st.id==='classic'||st.id==='baroque')?'alberti':(st.id==='romantic'||st.id==='anime'||st.id==='cinematic')?'anime':(st.id==='newage'||st.id==='minimal')?'newage':(st.id==='chorale')?'block':(['jazz','bossa','citypop','lofi','blues','ballad','soul'].indexOf(st.id)>=0)?'shell':idPick(r,['anime','newage','block','none'])):
-    (inst==='아코디언')?(st.id==='tango'?'none':idPick(r,['dyad','none'])):(inst==='일렉피아노'||inst==='비브라폰'||inst==='일렉기타'||inst==='오르간')?((['jazz','bossa','citypop','lofi','blues','soul'].indexOf(st.id)>=0)?'shell':idPick(r,['dyad','dyad','none'])):(inst==='가야금'||inst==='고토')?idPick(r,['roll','none']):(inst==='하프' && st.id!=='arp')?'harparp':(inst==='나일론기타'||inst==='통기타')?idPick(r,['finger','finger','none']):'none';
+  let accT=(inst==='피아노')?((st.id==='classic'||st.id==='baroque')?'alberti':(st.id==='romantic'||st.id==='anime'||st.id==='cinematic')?'anime':(st.id==='newage'||st.id==='minimal')?'newage':(st.id==='chorale')?'block':(['jazz','bossa','citypop','lofi','blues','ballad','soul','disco'].indexOf(st.id)>=0)?'shell':idPick(r,['anime','newage','block','none'])):
+    (inst==='아코디언')?(st.id==='tango'?'none':idPick(r,['dyad','none'])):(inst==='일렉피아노'||inst==='비브라폰'||inst==='일렉기타'||inst==='오르간')?((['jazz','bossa','citypop','lofi','blues','soul','disco'].indexOf(st.id)>=0)?'shell':idPick(r,['dyad','dyad','none'])):(inst==='가야금'||inst==='고토')?idPick(r,['roll','none']):(inst==='하프' && st.id!=='arp')?'harparp':(inst==='나일론기타'||inst==='통기타')?idPick(r,['finger','finger','none']):'none';
   if(M===3 && ['alberti','anime','newage','finger','shell','dyad','block','harparp'].indexOf(accT)>=0) accT='oompah';   /* 세 박은 쿵 짝 짝 */
   const CP=(PL && accT==='none')?songComp(st.id, inst):null; if(CP) accT=CP[1]; const AC=CP?RULES.melody.note[CP[0]]:C, AR=CP?(I.inst[CP[0]]||IR):IR;   /* 받침을 맡는 악기 */
   const wasNext=ENG.chordNext; if(!PL) chordPin(S, when, M*beat, when+I.maxSec+12);
@@ -176,7 +180,7 @@ function playIdiom(inst, st, when, out, gainDb, S){ if(S.bgm){ if(BG.run!==ENG.g
       else if(accT==='newage'){ const q=[CT[0],CT[2]||CT[1],CT[3]||CT[0]+12,CT[2]||CT[1]]; for(let j=0;j<8;j++) acc.push({b:B4+j*0.5, d:0.45, m:q[j%4], v:30+(j%4===0?5:0)}); }
       else if(accT==='block' && ((bb-barB/M)%2===0||PL)){ [CT[0],CT[1],CT[2]].forEach(function(mm,j){ if(mm) acc.push({b:B4+j*0.02, d:7.8, m:mm, v:30}); }); }
       else if(accT==='dyad' && ((bb-barB/M)%2===0||PL)){ CT.filter(function(x){ return x>=55 && x<=70; }).slice(0,2).forEach(function(mm,j){ acc.push({b:B4+j*0.03, d:7.6, m:mm, v:28}); }); }
-      else if(accT==='shell'){ const th=(K+sc[(deg+2)%7])%12, sv=(K+sc[(deg+6)%7])%12; const two=[]; for(let mm=55;mm<=70 && two.length<2;mm++) if(mm%12===th||mm%12===sv) two.push(mm); const pat=(st.id==='bossa'||st.id==='citypop')?[0,1.5,2.5]:(st.id==='jazz')?[0,2.5]:(st.id==='soul')?[0,1.75,2.5]:[0]; pat.forEach(function(x){ two.forEach(function(mm,j){ acc.push({b:B4+x+j*0.02, d:Math.min(1.4,4-x), m:mm, v:28+(x===0?4:0)}); }); }); if(CT[0]) acc.push({b:B4, d:3.6, m:CT[0], v:30}); }
+      else if(accT==='shell'){ const th=(K+sc[(deg+2)%7])%12, sv=(K+sc[(deg+6)%7])%12; const two=[]; for(let mm=55;mm<=70 && two.length<2;mm++) if(mm%12===th||mm%12===sv) two.push(mm); const pat=(st.id==='bossa'||st.id==='citypop'||st.id==='disco')?[0,1.5,2.5]:(st.id==='jazz')?[0,2.5]:(st.id==='soul')?[0,1.75,2.5]:[0]; pat.forEach(function(x){ two.forEach(function(mm,j){ acc.push({b:B4+x+j*0.02, d:Math.min(1.4,4-x), m:mm, v:28+(x===0?4:0)}); }); }); if(CT[0]) acc.push({b:B4, d:3.6, m:CT[0], v:30}); }
       else if(accT==='alberti'){ const l3=CT[0], md=CT[2]||CT[1]+7, up=(CT[1]+12<=CT[0]+19)?CT[1]+12:CT[1]; [l3,md,up,md,l3,md,up,md].forEach(function(mm,j){ acc.push({b:B4+j*0.5, d:0.45, m:mm, v:28+(j%4===0?5:0)}); }); }
       else if(accT==='harparp' && ((bb-barB/M)%2===0||PL)){ CT.concat(CT.map(function(x){ return x+12; })).filter(function(x){ return x>=AR.lo-6 && x<=AR.lo+18; }).slice(0,6).forEach(function(mm,j){ acc.push({b:B4+j*0.33, d:3, m:mm, v:30+j}); }); }
       else if(accT==='finger'){ const h3=CT.filter(function(x){ return x>=52; }).slice(0,3); [CT[0]].concat(h3).concat(h3.slice(0,2).reverse()).concat([CT[2]||CT[1]]).forEach(function(mm,j){ if(mm) acc.push({b:B4+j*0.5, d:j===0?1.8:0.9, m:mm, v:j===0?36:30}); }); }

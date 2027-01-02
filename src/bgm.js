@@ -2,34 +2,34 @@
    라운지의 곡 짜임, 밴드, 시작과 끝 꼴을 그대로 쓰고 결과 악기와 빠르기만 시간표가 정함. 바닥 신스와 자연음 없이 곡만 이어짐. 기념일은 날짜가 되면 저절로 */
 RULES.bgm={ gap:[1.2,3.5], dba:51, waitSec:20, natDb:-14, keys:[0,5,10,3,7,2,9], tuneMax:150, blend:15,
   /* 결마다 알맞은 빠르기(BPM). 계획의 느린 곡 58~100, 빠른 곡 100~140 안 */
-  tempo:{newage:[70,90], anime:[72,96], folk:[84,104], minimal:[80,100], classic:[76,100], baroque:[80,100], jazz:[106,132], bossa:[104,128], citypop:[104,120], ballad:[68,84], soul:[84,102], hook:[108,126], kids:[100,122], waltz:[100,136], lofi:[74,88], cinematic:[66,84], romantic:[64,84], chorale:[64,76], synthwave:[100,116], tango:[108,124], minyo:[92,112], arp:[80,100], impress:[66,84], blues:[88,108]},
+  tempo:{newage:[70,90], anime:[72,96], folk:[84,104], minimal:[80,100], classic:[76,100], baroque:[80,100], jazz:[106,132], bossa:[104,128], citypop:[104,120], ballad:[68,84], soul:[84,102], hook:[108,126], kids:[100,122], waltz:[100,136], lofi:[74,88], cinematic:[66,84], romantic:[64,84], chorale:[64,76], synthwave:[100,116], disco:[112,122], tango:[108,124], minyo:[92,112], arp:[80,100], impress:[66,84], blues:[88,108]},
   /* 하루 시간표: [시작, 끝, 이름, 결, 악기, 빠르기 범위] */
   day:{ wd:[
-    ['09:00','10:00','맑게 깨우기',{newage:3,folk:2.5,anime:2,classic:1},['피아노','통기타','하프','첼로','나일론기타'],[70,100]],
-    ['10:00','11:30','오전 집중',{minimal:3,classic:2.5,baroque:1.5,lofi:2,impress:1},['피아노','하프','마림바','비브라폰','일렉피아노'],[72,100]],
-    ['11:30','13:30','점심',{jazz:3,bossa:3,citypop:2.5,soul:1},['피아노','비브라폰','일렉피아노','나일론기타','일렉기타'],[100,132]],
-    ['13:30','15:00','오후 첫머리',{citypop:3,bossa:2.5,tango:1,hook:1.5,soul:1},['일렉기타','일렉피아노','나일론기타','신스플럭','마림바','아코디언'],[100,136]],
-    ['15:00','17:00','오후 집중',{classic:2,cinematic:2,ballad:2.5,romantic:2},['피아노','첼로','하프','일렉피아노'],[66,100]],
-    ['17:00','18:00','퇴근',{jazz:3,bossa:2.5,ballad:2,soul:1.5},['피아노','일렉피아노','비브라폰','나일론기타','오르간'],[78,112]]],
+    ['09:00','10:00','맑게 깨우기',{newage:3,folk:2.5,anime:2,classic:1},['피아노','통기타','하프','첼로','나일론기타','플루트'],[70,100]],
+    ['10:00','11:30','오전 집중',{minimal:3,classic:2.5,baroque:1.5,lofi:2,impress:1},['피아노','하프','마림바','비브라폰','일렉피아노','클라리넷'],[72,100]],
+    ['11:30','13:30','점심',{jazz:3,bossa:3,citypop:2.5,soul:1},['피아노','비브라폰','일렉피아노','나일론기타','일렉기타','색소폰','플루트','클라리넷'],[100,132]],
+    ['13:30','15:00','오후 첫머리',{citypop:3,bossa:2.5,tango:1,hook:1.5,soul:1,disco:1.5},['일렉기타','일렉피아노','나일론기타','신스플럭','마림바','아코디언','색소폰'],[100,136]],
+    ['15:00','17:00','오후 집중',{classic:2,cinematic:2,ballad:2.5,romantic:2},['피아노','첼로','하프','일렉피아노','클라리넷'],[66,100]],
+    ['17:00','18:00','퇴근',{jazz:3,bossa:2.5,ballad:2,soul:1.5},['피아노','일렉피아노','비브라폰','나일론기타','오르간','색소폰'],[78,112]]],
    we:[
-    ['09:00','11:00','카페 아침',{folk:3,bossa:3,newage:1.5,lofi:1},['통기타','피아노','나일론기타','칼림바','일렉피아노'],[84,115]],
-    ['11:00','14:00','붐비는 낮',{citypop:3,hook:2,soul:2,synthwave:1},['일렉기타','일렉피아노','신스플럭','마림바'],[100,130]],
-    ['14:00','17:00','오후 나들이',{jazz:3,bossa:2.5,tango:1,waltz:1.2},['피아노','비브라폰','나일론기타','아코디언','일렉기타'],[100,136]],
-    ['17:00','18:00','저녁 앞',{citypop:2.5,jazz:2,soul:2},['일렉피아노','일렉기타','피아노','오르간'],[96,120]]] },
+    ['09:00','11:00','카페 아침',{folk:3,bossa:3,newage:1.5,lofi:1},['통기타','피아노','나일론기타','칼림바','일렉피아노','플루트'],[84,115]],
+    ['11:00','14:00','붐비는 낮',{citypop:3,hook:2,soul:2,synthwave:1,disco:2.5},['일렉기타','일렉피아노','신스플럭','마림바','색소폰'],[100,130]],
+    ['14:00','17:00','오후 나들이',{jazz:3,bossa:2.5,tango:1,waltz:1.2},['피아노','비브라폰','나일론기타','아코디언','일렉기타','클라리넷','색소폰','플루트'],[100,136]],
+    ['17:00','18:00','저녁 앞',{citypop:2.5,jazz:2,soul:2},['일렉피아노','일렉기타','피아노','오르간','색소폰'],[96,120]]] },
   /* 기념일: from to 는 저절로 나오는 날(음력은 설과 추석 날에서 며칠), tunes 는 사이사이 나오는 선율과 몫 */
   ev:{
-    newyear:{ko:'새해', say:'환하게 여는 피아노와 밴드', d:[1,1], from:[1,1], to:[1,8], st:{anime:2.5,hook:2.5,soul:1.5,folk:2}, ins:['피아노','통기타','일렉피아노','하프','첼로'], bpm:[88,124], tunes:['ode','canon'], p:0.25},
+    newyear:{ko:'새해', choir:true, say:'환하게 여는 피아노와 밴드', d:[1,1], from:[1,1], to:[1,8], st:{anime:2.5,hook:2.5,soul:1.5,folk:2}, ins:['피아노','통기타','일렉피아노','하프','첼로'], bpm:[88,124], tunes:['ode','canon'], p:0.25},
     seollal:{ko:'설날', say:'가야금과 양금으로 밝게', lunar:[1,1], span:[-4,5], st:{minyo:3,folk:2.5,minimal:1.5,arp:1,waltz:1}, ins:['가야금','양금','거문고','하프','피아노'], bpm:[88,116]},
-    valentine:{ko:'발렌타인데이', say:'촛불 켠 재즈와 보사노바', d:[2,14], from:[2,8], to:[2,14], st:{jazz:3,bossa:3,ballad:2.5,soul:2}, ins:['피아노','일렉피아노','나일론기타','비브라폰','첼로'], bpm:[70,112], tunes:['canon','minuet'], p:0.2},
-    white:{ko:'화이트데이', say:'사탕처럼 가벼운 왈츠와 기타', d:[3,14], from:[3,8], to:[3,14], st:{waltz:3,folk:2,anime:2,bossa:2,kids:1}, ins:['첼레스타','통기타','피아노','하프','피치카토'], bpm:[84,124], tunes:['minuet','canon'], p:0.25},
-    blossom:{rng:true, ko:'벚꽃', say:'흩날리는 피아노와 하프', d:[4,1], from:[3,25], to:[4,10], st:{anime:3,newage:2,romantic:1.5,folk:2,waltz:1.5}, ins:['피아노','하프','통기타','첼로','첼레스타'], bpm:[74,108], tunes:['canon'], p:0.12},
+    valentine:{ko:'발렌타인데이', say:'촛불 켠 재즈와 색소폰', d:[2,14], from:[2,8], to:[2,14], st:{jazz:3,bossa:3,ballad:2.5,soul:2}, ins:['피아노','일렉피아노','나일론기타','비브라폰','첼로','색소폰'], bpm:[70,112], tunes:['canon','minuet'], p:0.2},
+    white:{ko:'화이트데이', say:'사탕처럼 가벼운 왈츠와 기타', d:[3,14], from:[3,8], to:[3,14], st:{waltz:3,folk:2,anime:2,bossa:2,kids:1}, ins:['첼레스타','통기타','피아노','하프','피치카토','플루트','클라리넷'], bpm:[84,124], tunes:['minuet','canon'], p:0.25},
+    blossom:{rng:true, ko:'벚꽃', say:'흩날리는 피아노와 하프', d:[4,1], from:[3,25], to:[4,10], st:{anime:3,newage:2,romantic:1.5,folk:2,waltz:1.5}, ins:['피아노','하프','통기타','첼로','첼레스타','플루트'], bpm:[74,108], tunes:['canon'], p:0.12},
     children:{ko:'어린이날', say:'통통 튀는 마림바와 첼레스타', d:[5,5], from:[5,1], to:[5,5], st:{kids:3.5,hook:2,folk:2,waltz:1.5}, ins:['마림바','첼레스타','칼림바','피치카토','통기타','피아노'], bpm:[100,126], tunes:['twinkle','minuet'], p:0.3},
-    family:{rng:true, ko:'가정의 달', say:'따뜻한 기타와 피아노', d:[5,8], from:[5,6], to:[5,21], st:{ballad:2.5,folk:3,soul:1.5,romantic:1.5}, ins:['통기타','피아노','첼로','나일론기타','일렉피아노'], bpm:[70,104], tunes:['canon'], p:0.12},
-    summer:{rng:true, ko:'여름 바다', say:'파도 앞 보사노바와 시티팝', d:[8,1], from:[7,15], to:[8,20], st:{bossa:3.5,citypop:3,hook:1.5}, ins:['나일론기타','일렉피아노','비브라폰','일렉기타','마림바'], bpm:[100,128], sea:true},
+    family:{rng:true, ko:'가정의 달', say:'따뜻한 기타와 피아노', d:[5,8], from:[5,6], to:[5,21], st:{ballad:2.5,folk:3,soul:1.5,romantic:1.5}, ins:['통기타','피아노','첼로','나일론기타','일렉피아노','플루트'], bpm:[70,104], tunes:['canon'], p:0.12},
+    summer:{rng:true, ko:'여름 바다', say:'파도 앞 보사노바와 시티팝', d:[8,1], from:[7,15], to:[8,20], st:{bossa:3.5,citypop:3,hook:1.5}, ins:['나일론기타','일렉피아노','비브라폰','일렉기타','마림바','플루트','색소폰'], bpm:[100,128], sea:true},
     chuseok:{ko:'추석', say:'가야금 양금과 보름달 왈츠', lunar:[8,15], span:[-6,2], st:{minyo:3,folk:2.5,waltz:1.5,minimal:1.2,arp:1}, ins:['가야금','양금','거문고','피아노','하프'], bpm:[84,112]},
-    pepero:{ko:'빼빼로데이', say:'바삭한 시티팝과 플럭', d:[11,11], from:[11,5], to:[11,11], st:{citypop:3.5,hook:2.5,soul:2,bossa:1.5}, ins:['신스플럭','일렉피아노','일렉기타','마림바','통기타'], bpm:[100,126]},
-    xmas:{ko:'크리스마스', say:'재즈 캐롤과 겨울 피아노', d:[12,25], from:[12,1], to:[12,25], st:{jazz:3,waltz:2,ballad:2,bossa:1.2,newage:1}, ins:['피아노','비브라폰','첼레스타','통기타','하프','첼로'], bpm:[72,132], tunes:['jingle','deck','wish','silent','noel','joy','wences','tannen','holly','dingdong','adeste','bethlehem'], p:0.5, bell:true},
-    yearend:{ko:'연말', say:'한 해를 돌아보는 재즈와 발라드', d:[12,31], from:[12,26], to:[12,31], st:{ballad:3,jazz:2.5,soul:2,romantic:1.5}, ins:['피아노','첼로','일렉피아노','오르간','비브라폰'], bpm:[66,108], tunes:['auld','ode'], p:0.22} },
+    pepero:{ko:'빼빼로데이', say:'바삭한 시티팝과 누디스코', d:[11,11], from:[11,5], to:[11,11], st:{citypop:3,disco:2.5,hook:2,soul:2,bossa:1}, ins:['신스플럭','일렉피아노','일렉기타','마림바','통기타'], bpm:[100,126]},
+    xmas:{ko:'크리스마스', choir:true, say:'썰매방울과 재즈 캐롤', d:[12,25], from:[12,1], to:[12,25], st:{jazz:3,waltz:2,ballad:2,bossa:1.2,newage:1}, ins:['피아노','비브라폰','첼레스타','통기타','하프','첼로','클라리넷','플루트','색소폰'], bpm:[72,132], tunes:['jingle','deck','wish','silent','noel','joy','wences','tannen','holly','dingdong','adeste','bethlehem'], p:0.5, bell:true},
+    yearend:{ko:'연말', choir:true, say:'한 해를 돌아보는 재즈와 발라드', d:[12,31], from:[12,26], to:[12,31], st:{ballad:3,jazz:2.5,soul:2,romantic:1.5}, ins:['피아노','첼로','일렉피아노','오르간','비브라폰','색소폰','클라리넷'], bpm:[66,108], tunes:['auld','ode'], p:0.22} },
   /* 선율을 부르는 결: 세 박은 왈츠, 네 박은 빠르기로 */
   tuneSt:{slow:['ballad','folk'], mid:['folk','bossa','citypop','soul','jazz'], fast:['jazz','bossa','hook','citypop']},
   why:'계획 문서의 시간대, 요일, 행사 그대로. 월요일은 빠르기 5 낮게, 금요일 16시부터 5 높게, 공휴일은 주말 시간표, 시간대 사이는 15분에 걸쳐 섞음. 캐롤 몫은 12월 1~10일 20%, 11~20일 35%, 21~25일 50%' };
@@ -50,7 +50,7 @@ function bgmDay(date, min){ const w=date.getDay(), T=RULES.bgm.day[(w===0||w===6
   const sh=w===1?-5:(w===5&&min>=960?5:0); o.bpm=o.bpm.map(function(x){ return x+sh; }); return o; }
 function carolP(date){ if(date.getMonth()!==11) return 0.5; const d=date.getDate(); return d<=10?0.2:(d<=20?0.35:0.5); }
 /* 라운지 판단 위에 얹음 */
-function bgmState(S, inp){ const R=RULES.bgm, date=inp.date, min=date.getHours()*60+date.getMinutes(); if(S.off) return S; const id=BG.cur==='day'?bgmToday(date):BG.cur, auto=BG.cur==='day'; let o; if(id){ const E=R.ev[id]; o={id:id, name:E.ko, st:Object.assign({}, E.st), ins:E.ins.slice(), bpm:E.bpm, tunes:E.tunes||[], p:E.p||0, bell:!!E.bell, sea:!!E.sea};
+function bgmState(S, inp){ const R=RULES.bgm, date=inp.date, min=date.getHours()*60+date.getMinutes(); if(S.off) return S; const id=BG.cur==='day'?bgmToday(date):BG.cur, auto=BG.cur==='day'; let o; if(id){ const E=R.ev[id]; o={id:id, name:E.ko, st:Object.assign({}, E.st), ins:E.ins.slice(), bpm:E.bpm, tunes:E.tunes||[], p:E.p||0, bell:!!E.bell, choir:!!E.choir, sea:!!E.sea};
     if(auto){ const D=bgmDay(date, min); o.name=E.ko+', '+D.name; /* 저절로일 때는 그 시간대 빠르기 쪽으로 반쯤 */ o.bpm=[0,1].map(function(q){ return (E.bpm[q]+D.bpm[q])/2; }); if(id==='xmas') o.p=carolP(date); } }
   else { const D=bgmDay(date, min); o={id:'day', name:D.name, st:D.st, ins:D.ins, bpm:D.bpm, tunes:[], p:0, bell:false}; }
   S.bgm=o; S.mode={id:'bgm', ko:'BGM, '+o.name, role:'lounge'}; S.dba=R.dba; S.insts=o.ins.filter(function(k){ return matHas(k) || !(ENG.files&&ENG.files.mel&&Object.keys(ENG.files.mel).length); }); S.gk=R.gap.slice(); S.rhythm=bandUse(S, {rhythm:true}); S.chimeOn=false; S.points=[]; S.sigOn=false; S.density=0; S.natOn=!!o.sea; S.natDb=R.natDb; if(o.sea) S.pool=[['sea',1]]; S.fx={muffle:0,cosmos:0,warp:0}; S.motion=0; S.harm={key:BG.key==null?R.keys[0]:BG.key, mode:'major'}; S.why=[['BGM', o.name+'. '+R.why]]; return S; }
@@ -73,7 +73,7 @@ function playTune(k, inst, when, out, gainDb, S){ const r=Math.random, T=tuneOf(
   const SL=[M*(bars-2), M, 0.5], W=function(b){ if(b<=SL[0]) return b; const x=Math.min(1,(b-SL[0])/SL[1]); return b+SL[1]*SL[2]*x*x/2; }; const swing=id==='jazz'?0.14:0;
   const band=bandWill(id, S); if(band){ band.set('comp', 1, lead); band.how='start'; } ENG.song={form:['받침'].concat(two?['선율','선율']:['선율']), secs:secs, ch:ch, lead:lead, tail:0, landBar:bars-1, end:'rit', W:W, bars:bars, M:M, beat:beat, when:when, id:id}; ENG.songRun=ENG.gkRun; ENG.songN=(ENG.songN||0)+1; ENG.segAt=0;
   /* 둘째 번을 받을 악기 */
-  const mates=S.insts.filter(function(x){ return x!==inst && bandReady(x) && !(RULES.melody.note[x]||{}).leg && bgmFit(k, noteRange(x))!=null; }); const who=[inst, mates.length?idPick(r, mates):inst]; const IR=RULES.idiom.inst, sw=function(b){ return b+((swing && Math.abs(b-Math.floor(b)-0.5)<1e-6)?swing:0); }; const mel=[];
+  const mates=S.insts.filter(function(x){ return x!==inst && bandReady(x) && (!(RULES.melody.note[x]||{}).leg || RULES.melody.note[x].tg) && bgmFit(k, noteRange(x))!=null; }); const who=[inst, mates.length?idPick(r, mates):inst]; const IR=RULES.idiom.inst, sw=function(b){ return b+((swing && Math.abs(b-Math.floor(b)-0.5)<1e-6)?swing:0); }; const mel=[];
   for(let x=0;x<reps;x++){ const w=who[x], z=bgmFit(k, noteRange(w)), V=(IR[w]||{v:[50,68]}).v, L=[]; T.notes.forEach(function(q){ const b=(lead+x*n)*M+q.b, strong=(q.b%M)===0, last=x===reps-1 && q.b+q.d>=(n-1)*M && q.b>=(n-1)*M; const e={b:sw(b), d:last?M:q.d*0.96, m:z+q.s, v:Math.round(V[0]+(V[1]-V[0])*(0.55+0.25*Math.sin(Math.PI*q.b/(n*M)))+(strong?4:0)+r()*4-2)}; L.push(e); mel.push(e); });
     const C0=RULES.melody.note[w], rel=RULES.idiom.rel[w]; if(C0 && C0.leg){ const lines=[]; let cur=null; L.forEach(function(q){ const t=when+W(q.b)*beat, e=when+W(q.b+q.d)*beat; if(!cur || t-cur.lastEnd>0.25*beat || t-cur.t0>9){ if(cur){ cur.end=Math.max(cur.ev[cur.ev.length-1].t+0.4, Math.min(cur.lastEnd, t-0.3)); lines.push(cur); } cur={ev:[], t0:t, lastEnd:t}; } cur.ev.push({t:t, m:q.m, v:q.v/110, art:''}); cur.lastEnd=e; }); if(cur){ cur.end=cur.lastEnd; lines.push(cur); } if(ENG.trace) lines.forEach(function(l){ l.ev.forEach(function(e,i){ ENG.trace.push({i:w, m:e.m, t:e.t, d:((l.ev[i+1]&&l.ev[i+1].t)||l.end)-e.t, v:e.v, g:gainDb}); }); }); else legRender(w, lines, when, out, gainDb); }
     else L.forEach(function(q){ playNote(w, q.m, Math.min(1, q.v/110), when+W(q.b)*beat, out, gainDb, rel?Math.max(0.12, (W(q.b+q.d)-W(q.b))*beat):Math.max(0.25, (W(q.b+q.d)-W(q.b))*beat+0.5), rel||0.5); }); }
@@ -85,10 +85,12 @@ function playTune(k, inst, when, out, gainDb, S){ const r=Math.random, T=tuneOf(
         if(arp){ const q=seg===4?[rt,s[0],s[1],s[2],s[1]+0,s[0],s[1],s[0]]:seg===3?[rt,s[0],s[1],s[2],s[1],s[0]]:seg===2?[rt,s[0],s[1],s[2]]:[rt,s[0],s[1]]; q.forEach(function(m, j){ put(b0+j*0.5, 0.9, m, (j?30:35)+r()*3); }); }
         else if(M===3){ if(!band) put(b0, 0.9, rt, 36); [1,2].forEach(function(y){ if(A.length>1 && (y===1)!==(h===0)) return; if(A.length===1||true) s.forEach(function(m){ put(b+y, 0.7, m, 29-y); }); }); }
         else { const pat=id==='bossa'||id==='citypop'?[0,1.5,2.5,3.5]:(id==='jazz'?(i%2?[0,2.5]:[0,1.5]):[0,1,2,3]); if(!band) put(b0, seg*0.9, rt, 34); pat.filter(function(y){ return y>=h*seg-1e-6 && y<(h+1)*seg-1e-6; }).concat(h&&pat.indexOf(2)<0&&!pat.some(function(y){ return y>=2; })?[2]:[]).forEach(function(y){ s.forEach(function(m){ put(b+y, id==='hook'?0.6:1.1, m, 30+r()*3); }); }); } }); } }
-  /* 썰매방울 대신 탬버린을 아주 여리게 */
-  if(S.bgm.bell && bpm>=84 && bandReady('린드럼')) for(let b=0;b<(bars-1)*M;b+=0.5) playNote('린드럼', 54, (b%1?0.13:0.2)*(0.85+0.3*r()), when+W(sw(b))*beat, out, gainDb-8, 0, 0);
+  /* 썰매방울: 빠른 곡은 8분(박에 세게, 사이는 여리게), 느린 곡은 마디 첫 박만. 그 소리가 없으면 탬버린을 아주 여리게 */
+  if(S.bgm.bell){ const sb=bandReady('썰매방울'), fast=bpm>=84; if(sb) for(let b=0;b<(bars-1)*M;b+=fast?0.5:M) playNote('썰매방울', 60, (fast?(b%1?0.3:(b%2===0?0.6:0.52)):0.4)*(0.92+0.16*r()), when+W(sw(b))*beat, out, gainDb+RULES.band.bellDb, 0, 0); else if(fast && bandReady('린드럼')) for(let b=0;b<(bars-1)*M;b+=0.5) playNote('린드럼', 54, (b%1?0.13:0.2)*(0.85+0.3*r()), when+W(sw(b))*beat, out, gainDb-8, 0, 0); }
+  /* 합창: 느린 선율의 둘째 번(한 번뿐이면 뒤 절반)에 화음을 아 로 받침 */
+  let nc=0; if(S.bgm.choir && (bpm<100||M===3) && bandReady('합창')){ const f0=two?lead+n:lead+Math.floor(n/2); for(let i=f0;i<bars;i++){ const c=ch[i], A=c.h?c.h:[c], sg=M/A.length; A.forEach(function(x, h){ const iv=BG_Q[x.q]||BG_Q.M, b0=i*M+h*sg, e0=b0+sg; iv.forEach(function(z){ let m=(K+x.r+z)%12+48; while(m<55) m+=12; const cl=mel.some(function(y){ const d=(((y.m-m)%12)+12)%12; return (d===1||d===11) && Math.min(y.b+y.d, e0)-Math.max(y.b, b0)>0.9; }); if(cl) return; const a=when+W(b0)*beat; playNote('합창', m, .4, a-0.1, out, gainDb+RULES.band.chDb+1, Math.max(0.4, (W(e0)-W(b0))*beat-0.05), 0.7); nc++; }); }); } }
   if(S.rhythm && band) try{ bandPlay(id, when, beat, bars, S, gainDb, swing, inst, band); }catch(err){ ENG.errs=(ENG.errs||[]).concat(['리듬 '+err]).slice(-10); }
-  const lenS=W(bars*M)*beat; ENG.lastPhrase={inst:inst, id:id, ko:T.ko, tune:k, bpm:bpm, form:'선율', when:when, n:mel.length, acc:ci||null, comp:ci||null, open:'받침 먼저', end:'늘이며', link:'', ioi:[]}; if(ENG.trace) ENG.dbg={tune:k, M:M, bars:bars, beat:beat, when:when, mel:mel, who:who, ci:ci, id:id, lenS:lenS}; BG.now={ko:T.ko, a:when, b:when+lenS, who:who}; return lenS+1.5; }
+  const lenS=W(bars*M)*beat; ENG.lastPhrase={inst:inst, id:id, ko:T.ko, tune:k, bpm:bpm, form:'선율', when:when, n:mel.length, acc:ci||null, comp:ci||null, open:'받침 먼저', end:'늘이며', link:'', ioi:[]}; if(ENG.trace) ENG.dbg={tune:k, M:M, bars:bars, beat:beat, when:when, mel:mel, who:who, ci:ci, id:id, lenS:lenS}; ENG.lastChoir=nc; BG.now={ko:T.ko, a:when, b:when+lenS, who:who}; return lenS+1.5; }
 function bgmFromTxt(id, now){ const d=bgmSpan(id, bgmNext(id, now).getFullYear()).a; return (d.getMonth()+1)+'월 '+d.getDate()+'일부터'; }
 /* 화면에서 고름. null 이면 그만 */
 function bgmSet(id){ BG.cur=(id==='day'||RULES.bgm.ev[id])?id:null; BG.now=null; ENG.gkLeft=0; ENG.idPrev=null; bgmSave(); }

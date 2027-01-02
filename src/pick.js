@@ -7,11 +7,11 @@ RULES.mels={
   classic:{ko:'클래식', say:'고전과 인상주의', st:['classic','baroque','chorale','impress','waltz'], g:['classic']},
   folk:{ko:'포크', say:'켈틱과 동요 걸음', st:['folk','kids','hook'], g:['folk']},
   jazz:{ko:'재즈', say:'재즈, 블루스, 소울', st:['jazz','blues','soul'], g:['jazz']},
-  latin:{ko:'보사와 시티팝', say:'보사노바, 탱고, 시티팝', st:['bossa','tango','citypop'], g:['latin']},
+  latin:{ko:'보사와 시티팝', say:'보사노바, 탱고, 시티팝', st:['bossa','tango','citypop','disco'], g:['latin']},
   east:{ko:'동양', say:'민요와 시김새', st:['gugak','minyo','exotic'], g:['east']},
   none:{ko:'없이', say:'바탕만', none:true} };
 RULES.melsSleep=['breath','space','sing','classic','none'];
-RULES.insG=[['건반',['피아노','일렉피아노','오르간','첼레스타']],['줄',['나일론기타','통기타','일렉기타','하프','첼로','피치카토']],['두드림',['비브라폰','마림바','칼림바']],['동양',['가야금','거문고','양금','고토','생황','편경']],['그 밖',['아코디언','신스플럭']]];
+RULES.insG=[['건반',['피아노','일렉피아노','오르간','첼레스타']],['줄',['나일론기타','통기타','일렉기타','하프','첼로','피치카토']],['관악',['플루트','클라리넷','색소폰']],['두드림',['비브라폰','마림바','칼림바']],['동양',['가야금','거문고','양금','고토','생황','편경']],['그 밖',['아코디언','신스플럭']]];
 /* 알아서 고를 때의 악기 밭: 단계의 힘마다 */
 RULES.insPool={ hi:['피아노','일렉피아노','통기타','나일론기타','일렉기타','마림바','비브라폰','칼림바','신스플럭','하프','가야금','양금','피치카토'], mid:['피아노','나일론기타','통기타','칼림바','마림바','하프','비브라폰','일렉피아노','가야금','첼로','양금','아코디언'], low:['피아노','첼로','하프','비브라폰','일렉피아노','나일론기타','거문고','생황','고토','첼레스타','가야금'], on:['피아노','비브라폰','하프','첼로','나일론기타'], am:['피아노','하프','나일론기타','첼레스타','통기타','마림바','칼림바','가야금'] };
 const PICK={ ins:[], mel:'', sp:'' }; try{ const o=JSON.parse(localStorage.getItem('sw_pick')||'null'); if(o){ if(Array.isArray(o.ins)) PICK.ins=o.ins.filter(function(k){ return RULES.melody.insts.indexOf(k)>=0; }); ['mel','sp'].forEach(function(k){ if(RULES.mels[o[k]]) PICK[k]=o[k]; }); } }catch(err){}
