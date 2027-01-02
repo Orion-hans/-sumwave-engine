@@ -12,6 +12,7 @@
   const params=new URLSearchParams(location.search);
   try{ const o=JSON.parse(localStorage.getItem('sw_layers')||'null'); if(o) Object.keys(LAYBY).forEach(function(k){ if(o[k]) Object.keys(LAYBY[k]).forEach(function(x){ if(typeof o[k][x]==='boolean') LAYBY[k][x]=o[k][x]; }); }); const sp=localStorage.getItem('sw_space'); if(LAYBY[sp]) UI.place=sp; const st=localStorage.getItem('sw_strength'); if(RULES.refresh.strength[st]) UI.strength=st; }catch(err){}
   if(LAYBY[params.get('space')]) UI.place=params.get('space'); if(RULES.weather[params.get('weather')]) UI.weather=UI.wx=params.get('weather'); if(RULES.suite.modes[params.get('mode')]) UI.suite=params.get('mode'); else { try{ const q=localStorage.getItem('sw_suite'); if(RULES.suite.modes[q]) UI.suite=q; }catch(err){} } try{ UI.moon=JSON.parse(localStorage.getItem('sw_moon')||'{}')||{}; }catch(err){} if(RULES.refresh.strength[params.get('strength')]) UI.strength=params.get('strength');
+  try{ UIX.fresh=!localStorage.getItem('sw_space') && !params.get('space') && params.get('guest')!=='1' && params.get('autostart')!=='1' && !/[#&]me=/.test(location.hash); }catch(err){}
   UI.layers=LAYBY[UI.place]; const layersSave=function(){ try{ localStorage.setItem('sw_layers', JSON.stringify(LAYBY)); }catch(err){} };
   /* 운영: 쉬는 날 켬 끔, 시간대, 적어 둔 날. 이 컴퓨터에 남김 */
   const DEF_MODES=RULES.modes.map(function(m){ return [m.from, m.to]; });
@@ -182,7 +183,7 @@
     const w=S.why.map(function(x){ return '<tr><td>'+esc(x[0])+'</td><td>'+esc(x[1])+'</td></tr>'; }).join(''); if(w!==lastWhy){ $('why').innerHTML='<table class="sum">'+w+'</table>'; lastWhy=w; }
     $('roomGo').textContent=(UI.roomStart==null)?'세션 시작':'세션 멈춤'; $('roomBar').style.width=(UI.roomStart==null?0:Math.min(100, 100*(inp.roomT||0)/UI.roomLen))+'%';
     $('adminMsg').textContent=S.off?(S.dayOff?'오늘은 쉬는 날: '+S.dayOff:'지금은 소리 없는 시간'):('목표 '+(+S.dba).toFixed(1)+' dBA');
-    $('wxMsg').textContent=(UI.wx==='auto')?(UI.wxNow?RULES.weather[UI.weather].ko+(UI.mm>0?', 비 '+UI.mm+' mm':'')+', 바람 '+UI.wxNow.wind.toFixed(1)+' m/s'+(UI.wxNow.temp!=null?', '+Math.round(UI.wxNow.temp)+'도':'')+' (예보, MET Norway)':(WX.err?'날씨를 못 받아 맑음으로 둠':'날씨 받는 중')):'손으로 고름';
+    $('wxMsg').textContent=(UI.wx==='auto')?(UI.wxNow?(UI.mm>0?'비 '+UI.mm+' mm, ':'')+'바람 '+UI.wxNow.wind.toFixed(1)+' m/s. '+(RULES.site.name==='지금 여기'?'지금 있는 곳':RULES.site.name)+' 예보(MET Norway)':(WX.err?'다시 물어보는 동안 맑음으로 틀어요':'')):'손으로 고름';
     $('peopleMsg').textContent=SENSOR.n!=null?'센서 '+SENSOR.n+'명':'센서 없음, 손으로 고름';
     sceneView(S, d); statusEmit(S);
     const m=meterDb(); $('meter').textContent=ENG.on?('지금 크기 대강 '+(ENG.calib+m+30).toFixed(1)+' dBA (기준 '+ENG.calib+' dBA 일 때), 출력 '+m.toFixed(1)+' dBFS'):'';
